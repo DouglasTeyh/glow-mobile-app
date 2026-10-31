@@ -4,10 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/router/app_routes.dart';
 
 class GlowBottomNav extends StatelessWidget {
-  const GlowBottomNav({
-    super.key,
-    required this.currentIndex,
-  });
+  const GlowBottomNav({super.key, required this.currentIndex});
 
   final int currentIndex;
 

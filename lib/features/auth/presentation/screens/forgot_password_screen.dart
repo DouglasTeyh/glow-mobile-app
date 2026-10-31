@@ -102,12 +102,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: colors.outline.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.check_circle_outline, color: Colors.green),
+                        const Icon(
+                          Icons.check_circle_outline,
+                          color: Colors.green,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(

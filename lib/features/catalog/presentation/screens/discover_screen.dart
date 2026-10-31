@@ -81,8 +81,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final filteredSalons = _salons.where((s) {
       if (_selectedCategory != 'Todos' &&
           !s['category'].toString().toLowerCase().contains(
-                _selectedCategory.toLowerCase(),
-              )) {
+            _selectedCategory.toLowerCase(),
+          )) {
         return false;
       }
       final query = _searchController.text.trim().toLowerCase();
@@ -138,7 +138,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         ],
                       ),
                       IconButton(
-                        icon: Icon(_showMap ? Icons.view_list : Icons.map_outlined),
+                        icon: Icon(
+                          _showMap ? Icons.view_list : Icons.map_outlined,
+                        ),
                         tooltip: _showMap ? 'Ocultar mapa' : 'Exibir mapa',
                         onPressed: () => setState(() => _showMap = !_showMap),
                       ),
@@ -170,8 +172,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         itemBuilder: (context) => [
                           const PopupMenuItem(value: 3.0, child: Text('3 km')),
                           const PopupMenuItem(value: 5.0, child: Text('5 km')),
-                          const PopupMenuItem(value: 10.0, child: Text('10 km')),
-                          const PopupMenuItem(value: 20.0, child: Text('20 km')),
+                          const PopupMenuItem(
+                            value: 10.0,
+                            child: Text('10 km'),
+                          ),
+                          const PopupMenuItem(
+                            value: 20.0,
+                            child: Text('20 km'),
+                          ),
                         ],
                       ),
                     ],
@@ -194,7 +202,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             )
                           : null,
                       filled: true,
-                      fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.4),
+                      fillColor: colors.surfaceContainerHighest.withValues(
+                        alpha: 0.4,
+                      ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
@@ -221,13 +231,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         return ChoiceChip(
                           label: Text(cat),
                           selected: isSelected,
-                          onSelected: (_) => setState(() => _selectedCategory = cat),
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = cat),
                           labelStyle: TextStyle(
-                            color: isSelected ? colors.onPrimary : colors.onSurface,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.normal,
+                            color: isSelected
+                                ? colors.onPrimary
+                                : colors.onSurface,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.normal,
                             fontSize: 12,
                           ),
-                          backgroundColor: colors.surfaceContainerHighest.withValues(alpha: 0.3),
+                          backgroundColor: colors.surfaceContainerHighest
+                              .withValues(alpha: 0.3),
                           selectedColor: colors.primary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
@@ -263,8 +279,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                           children: [
                             TileLayer(
-                              urlTemplate:
-                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                               userAgentPackageName: 'app.glow.mobile',
                             ),
                             MarkerLayer(
@@ -301,121 +316,130 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final salon = filteredSalons[index];
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 14),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              side: BorderSide(
-                                color: colors.outline.withValues(alpha: 0.3),
-                              ),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final salon = filteredSalons[index];
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 14),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(
+                              color: colors.outline.withValues(alpha: 0.3),
                             ),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(14),
-                              onTap: () => context.go(AppRoutes.salon),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Container(
-                                          width: 48,
-                                          height: 48,
-                                          decoration: BoxDecoration(
-                                            color: colors.surfaceContainerHighest,
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Icon(
-                                            Icons.storefront_outlined,
-                                            color: colors.primary,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                salon['name'] as String,
-                                                style: theme.textTheme.titleMedium?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                '${salon['address']} · ${salon['distance']}',
-                                                style: theme.textTheme.bodySmall?.copyWith(
-                                                  color: colors.onSurfaceVariant,
-                                                ),
-                                              ),
-                                            ],
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () => context.go(AppRoutes.salon),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        width: 48,
+                                        height: 48,
+                                        decoration: BoxDecoration(
+                                          color: colors.surfaceContainerHighest,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
                                           ),
                                         ),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
+                                        child: Icon(
+                                          Icons.storefront_outlined,
+                                          color: colors.primary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              salon['name'] as String,
+                                              style: theme.textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${salon['address']} · ${salon['distance']}',
+                                              style: theme.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color:
+                                                        colors.onSurfaceVariant,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: colors.primary,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: colors.primary,
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.star,
-                                                size: 14,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.star,
+                                              size: 14,
+                                              color: colors.onPrimary,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              '${salon['rating']}',
+                                              style: TextStyle(
                                                 color: colors.onPrimary,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 12,
                                               ),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                '${salon['rating']}',
-                                                style: TextStyle(
-                                                  color: colors.onPrimary,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 12),
-                                    const Divider(height: 1),
-                                    const SizedBox(height: 10),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          salon['featuredService'] as String,
-                                          style: theme.textTheme.bodyMedium?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        Text(
-                                          salon['price'] as String,
-                                          style: theme.textTheme.bodyMedium?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  const Divider(height: 1),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        salon['featuredService'] as String,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                      Text(
+                                        salon['price'] as String,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        },
-                        childCount: filteredSalons.length,
-                      ),
+                          ),
+                        );
+                      }, childCount: filteredSalons.length),
                     ),
                   ),
                 ],

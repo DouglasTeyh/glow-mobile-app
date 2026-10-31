@@ -120,7 +120,9 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                 decoration: BoxDecoration(
                   color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +150,9 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -250,20 +254,22 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
               const SizedBox(height: 20),
               // Copy-Paste box
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Text(
                   _pixCode,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
                 ),
               ),
               const SizedBox(height: 14),

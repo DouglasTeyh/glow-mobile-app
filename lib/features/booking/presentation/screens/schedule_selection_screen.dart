@@ -8,7 +8,8 @@ class ScheduleSelectionScreen extends StatefulWidget {
   const ScheduleSelectionScreen({super.key});
 
   @override
-  State<ScheduleSelectionScreen> createState() => _ScheduleSelectionScreenState();
+  State<ScheduleSelectionScreen> createState() =>
+      _ScheduleSelectionScreenState();
 }
 
 class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
@@ -117,7 +118,8 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                     ),
                     label: Text(pro),
                     selected: isSelected,
-                    onSelected: (_) => setState(() => _selectedProfessional = pro),
+                    onSelected: (_) =>
+                        setState(() => _selectedProfessional = pro),
                     selectedColor: colors.primary,
                     labelStyle: TextStyle(
                       color: isSelected ? colors.onPrimary : colors.onSurface,
@@ -151,10 +153,16 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                         width: 58,
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? colors.primary : colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                          color: isSelected
+                              ? colors.primary
+                              : colors.surfaceContainerHighest.withValues(
+                                  alpha: 0.35,
+                                ),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isSelected ? colors.primary : colors.outline.withValues(alpha: 0.3),
+                            color: isSelected
+                                ? colors.primary
+                                : colors.outline.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Column(
@@ -165,7 +173,9 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: isSelected ? colors.onPrimary : colors.onSurfaceVariant,
+                                color: isSelected
+                                    ? colors.onPrimary
+                                    : colors.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -174,7 +184,9 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w900,
-                                color: isSelected ? colors.onPrimary : colors.onSurface,
+                                color: isSelected
+                                    ? colors.onPrimary
+                                    : colors.onSurface,
                               ),
                             ),
                           ],
@@ -222,19 +234,27 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
 
                   return InkWell(
                     borderRadius: BorderRadius.circular(10),
-                    onTap: available ? () => setState(() => _selectedSlot = time) : null,
+                    onTap: available
+                        ? () => setState(() => _selectedSlot = time)
+                        : null,
                     child: Container(
                       decoration: BoxDecoration(
                         color: !available
-                            ? colors.surfaceContainerHighest.withValues(alpha: 0.2)
+                            ? colors.surfaceContainerHighest.withValues(
+                                alpha: 0.2,
+                              )
                             : isSelected
-                                ? colors.primary
-                                : colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                            ? colors.primary
+                            : colors.surfaceContainerHighest.withValues(
+                                alpha: 0.35,
+                              ),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: isSelected
                               ? colors.primary
-                              : colors.outline.withValues(alpha: available ? 0.3 : 0.1),
+                              : colors.outline.withValues(
+                                  alpha: available ? 0.3 : 0.1,
+                                ),
                         ),
                       ),
                       alignment: Alignment.center,
@@ -242,13 +262,17 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                         time,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.w500,
                           color: !available
                               ? colors.onSurfaceVariant.withValues(alpha: 0.4)
                               : isSelected
-                                  ? colors.onPrimary
-                                  : colors.onSurface,
-                          decoration: available ? null : TextDecoration.lineThrough,
+                              ? colors.onPrimary
+                              : colors.onSurface,
+                          decoration: available
+                              ? null
+                              : TextDecoration.lineThrough,
                         ),
                       ),
                     ),

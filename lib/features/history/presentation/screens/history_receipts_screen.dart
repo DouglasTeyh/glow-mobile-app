@@ -60,7 +60,9 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
   void _downloadReceipt(String id) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Comprovante PDF do agendamento $id gerado com chave criptográfica!'),
+        content: Text(
+          'Comprovante PDF do agendamento $id gerado com chave criptográfica!',
+        ),
         action: SnackBarAction(label: 'OK', onPressed: () {}),
       ),
     );
@@ -87,7 +89,8 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                       color: Colors.amber,
                       size: 32,
                     ),
-                    onPressed: () => setDlgState(() => currentRating = index + 1.0),
+                    onPressed: () =>
+                        setDlgState(() => currentRating = index + 1.0),
                   );
                 }),
               ),
@@ -102,7 +105,9 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
               onPressed: () {
                 Navigator.of(ctx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Avaliação registrada com sucesso!')),
+                  const SnackBar(
+                    content: Text('Avaliação registrada com sucesso!'),
+                  ),
                 );
               },
               child: const Text('Enviar Avaliação'),
@@ -138,7 +143,10 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),
@@ -187,7 +195,10 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
             const SizedBox(height: 12),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 itemCount: displayedList.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
@@ -199,7 +210,9 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: colors.outline.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,9 +227,14 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: isScheduled ? Colors.blue.withValues(alpha: 0.15) : Colors.green.withValues(alpha: 0.15),
+                                color: isScheduled
+                                    ? Colors.blue.withValues(alpha: 0.15)
+                                    : Colors.green.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -224,7 +242,9 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: isScheduled ? Colors.blue : Colors.green,
+                                  color: isScheduled
+                                      ? Colors.blue
+                                      : Colors.green,
                                 ),
                               ),
                             ),
@@ -274,17 +294,25 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                             if (isScheduled) ...[
                               Expanded(
                                 child: OutlinedButton.icon(
-                                  icon: const Icon(Icons.qr_code_scanner, size: 16),
+                                  icon: const Icon(
+                                    Icons.qr_code_scanner,
+                                    size: 16,
+                                  ),
                                   label: const Text('Fazer Check-in'),
-                                  onPressed: () => context.go(AppRoutes.scanner),
+                                  onPressed: () =>
+                                      context.go(AppRoutes.scanner),
                                 ),
                               ),
                             ] else ...[
                               Expanded(
                                 child: OutlinedButton.icon(
-                                  icon: const Icon(Icons.picture_as_pdf, size: 16),
+                                  icon: const Icon(
+                                    Icons.picture_as_pdf,
+                                    size: 16,
+                                  ),
                                   label: const Text('Recibo PDF'),
-                                  onPressed: () => _downloadReceipt(b['id'] as String),
+                                  onPressed: () =>
+                                      _downloadReceipt(b['id'] as String),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -292,7 +320,8 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                                 child: FilledButton.tonalIcon(
                                   icon: const Icon(Icons.star, size: 16),
                                   label: const Text('Avaliar'),
-                                  onPressed: () => _showRatingDialog(b['salon'] as String),
+                                  onPressed: () =>
+                                      _showRatingDialog(b['salon'] as String),
                                 ),
                               ),
                             ],

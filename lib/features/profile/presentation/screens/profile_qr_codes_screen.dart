@@ -29,7 +29,9 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
   void _printQrCode() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Comprovante vetorial do QR Code de balcão pronto para impressão!'),
+        content: Text(
+          'Comprovante vetorial do QR Code de balcão pronto para impressão!',
+        ),
       ),
     );
   }
@@ -54,7 +56,10 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),
@@ -83,14 +88,20 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                 decoration: BoxDecoration(
                   color: colors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
                     CircleAvatar(
                       radius: 30,
                       backgroundColor: colors.surfaceContainerHighest,
-                      child: Icon(Icons.person, size: 36, color: colors.primary),
+                      child: Icon(
+                        Icons.person,
+                        size: 36,
+                        color: colors.primary,
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -112,7 +123,10 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                           ),
                           const SizedBox(height: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: colors.primary,
                               borderRadius: BorderRadius.circular(6),
@@ -151,16 +165,25 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                     tooltip: 'Salvar Chave Pix',
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Chave Pix atualizada com sucesso!')),
+                        const SnackBar(
+                          content: Text('Chave Pix atualizada com sucesso!'),
+                        ),
                       );
                     },
                   ),
                   filled: true,
-                  fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.35),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  fillColor: colors.surfaceContainerHighest.withValues(
+                    alpha: 0.35,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: colors.outline.withValues(alpha: 0.3)),
+                    borderSide: BorderSide(
+                      color: colors.outline.withValues(alpha: 0.3),
+                    ),
                   ),
                 ),
               ),
@@ -179,7 +202,9 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                 decoration: BoxDecoration(
                   color: colors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -238,27 +263,36 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                 decoration: BoxDecoration(
                   color: colors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Column(
                   children: [
                     SwitchListTile(
                       title: const Text('Lembretes e Notificações'),
-                      subtitle: const Text('Avisos de slots e prazo de cancelamento (RF15)'),
+                      subtitle: const Text(
+                        'Avisos de slots e prazo de cancelamento (RF15)',
+                      ),
                       value: _notificationsEnabled,
-                      onChanged: (val) => setState(() => _notificationsEnabled = val),
+                      onChanged: (val) =>
+                          setState(() => _notificationsEnabled = val),
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
                       title: const Text('Tema Escuro'),
-                      subtitle: const Text('Estética Monochrome Luxury dark mode'),
+                      subtitle: const Text(
+                        'Estética Monochrome Luxury dark mode',
+                      ),
                       value: _darkMode,
                       onChanged: (val) => setState(() => _darkMode = val),
                     ),
                     const Divider(height: 1),
                     ListTile(
                       title: const Text('Painel Gerencial'),
-                      subtitle: const Text('Mudar para visão de gestor / salão'),
+                      subtitle: const Text(
+                        'Mudar para visão de gestor / salão',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.go(AppRoutes.dashboard),
                     ),

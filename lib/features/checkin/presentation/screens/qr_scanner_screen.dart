@@ -94,7 +94,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),
@@ -135,7 +138,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 decoration: BoxDecoration(
                   color: Colors.black,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.4), width: 2),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.4),
+                    width: 2,
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
@@ -151,17 +157,27 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.camera_alt_outlined, size: 48, color: Colors.white70),
+                                const Icon(
+                                  Icons.camera_alt_outlined,
+                                  size: 48,
+                                  color: Colors.white70,
+                                ),
                                 const SizedBox(height: 12),
                                 const Text(
                                   'Câmera em modo simulação',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   'Utilize o botão abaixo para testar a leitura ótica.',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ],
                             ),
@@ -190,7 +206,8 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   GlowButton(
                     label: 'Simular Leitura do QR de Balcão',
                     icon: Icons.qr_code_scanner,
-                    onPressed: () => _confirmCheckin('GLOW-BALCAO-STUDIO-NOIR-140'),
+                    onPressed: () =>
+                        _confirmCheckin('GLOW-BALCAO-STUDIO-NOIR-140'),
                   ),
                   const SizedBox(height: 8),
                   TextButton(

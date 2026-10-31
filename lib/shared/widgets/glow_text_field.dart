@@ -64,7 +64,9 @@ class _GlowTextFieldState extends State<GlowTextField> {
           onTap: widget.onTap,
           decoration: InputDecoration(
             hintText: widget.hintText,
-            prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
+            prefixIcon: widget.prefixIcon != null
+                ? Icon(widget.prefixIcon)
+                : null,
             suffixIcon: widget.isPassword
                 ? IconButton(
                     icon: Icon(
@@ -84,11 +86,15 @@ class _GlowTextFieldState extends State<GlowTextField> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colors.outline.withValues(alpha: 0.5)),
+              borderSide: BorderSide(
+                color: colors.outline.withValues(alpha: 0.5),
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colors.outline.withValues(alpha: 0.5)),
+              borderSide: BorderSide(
+                color: colors.outline.withValues(alpha: 0.5),
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),

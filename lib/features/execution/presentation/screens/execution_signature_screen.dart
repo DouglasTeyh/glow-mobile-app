@@ -10,7 +10,8 @@ class ExecutionSignatureScreen extends StatefulWidget {
   const ExecutionSignatureScreen({super.key});
 
   @override
-  State<ExecutionSignatureScreen> createState() => _ExecutionSignatureScreenState();
+  State<ExecutionSignatureScreen> createState() =>
+      _ExecutionSignatureScreenState();
 }
 
 class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
@@ -95,7 +96,10 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),
@@ -124,7 +128,9 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 decoration: BoxDecoration(
                   color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,7 +162,8 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
               // Notes
               GlowTextField(
                 label: 'Anotações da Fórmula e Produtos Utilizados',
-                hintText: 'Descreva os produtos aplicados, dosagens e instruções...',
+                hintText:
+                    'Descreva os produtos aplicados, dosagens e instruções...',
                 controller: _notesController,
                 maxLines: 3,
               ),
@@ -174,27 +181,40 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 children: [
                   Expanded(
                     child: InkWell(
-                      onTap: () => setState(() => _hasBeforePhoto = !_hasBeforePhoto),
+                      onTap: () =>
+                          setState(() => _hasBeforePhoto = !_hasBeforePhoto),
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         height: 90,
                         decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest.withValues(alpha: 0.4),
+                          color: colors.surfaceContainerHighest.withValues(
+                            alpha: 0.4,
+                          ),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: colors.outline.withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              _hasBeforePhoto ? Icons.check_circle : Icons.add_a_photo_outlined,
+                              _hasBeforePhoto
+                                  ? Icons.check_circle
+                                  : Icons.add_a_photo_outlined,
                               size: 26,
-                              color: _hasBeforePhoto ? Colors.green : colors.onSurfaceVariant,
+                              color: _hasBeforePhoto
+                                  ? Colors.green
+                                  : colors.onSurfaceVariant,
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _hasBeforePhoto ? 'Foto "Antes" anexada' : 'Adicionar "Antes"',
-                              style: theme.textTheme.labelSmall?.copyWith(fontSize: 11),
+                              _hasBeforePhoto
+                                  ? 'Foto "Antes" anexada'
+                                  : 'Adicionar "Antes"',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -204,27 +224,40 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: InkWell(
-                      onTap: () => setState(() => _hasAfterPhoto = !_hasAfterPhoto),
+                      onTap: () =>
+                          setState(() => _hasAfterPhoto = !_hasAfterPhoto),
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         height: 90,
                         decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest.withValues(alpha: 0.4),
+                          color: colors.surfaceContainerHighest.withValues(
+                            alpha: 0.4,
+                          ),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: colors.outline.withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              _hasAfterPhoto ? Icons.check_circle : Icons.add_a_photo_outlined,
+                              _hasAfterPhoto
+                                  ? Icons.check_circle
+                                  : Icons.add_a_photo_outlined,
                               size: 26,
-                              color: _hasAfterPhoto ? Colors.green : colors.onSurfaceVariant,
+                              color: _hasAfterPhoto
+                                  ? Colors.green
+                                  : colors.onSurfaceVariant,
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _hasAfterPhoto ? 'Foto "Depois" anexada' : 'Adicionar "Depois"',
-                              style: theme.textTheme.labelSmall?.copyWith(fontSize: 11),
+                              _hasAfterPhoto
+                                  ? 'Foto "Depois" anexada'
+                                  : 'Adicionar "Depois"',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -258,7 +291,10 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: colors.outline.withValues(alpha: 0.4), width: 1.5),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.4),
+                    width: 1.5,
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Signature(

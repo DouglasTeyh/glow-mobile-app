@@ -148,7 +148,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 32),
                 Row(
                   children: [
-                    Expanded(child: Divider(color: colors.outline.withValues(alpha: 0.4))),
+                    Expanded(
+                      child: Divider(
+                        color: colors.outline.withValues(alpha: 0.4),
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
@@ -160,7 +164,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    Expanded(child: Divider(color: colors.outline.withValues(alpha: 0.4))),
+                    Expanded(
+                      child: Divider(
+                        color: colors.outline.withValues(alpha: 0.4),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),

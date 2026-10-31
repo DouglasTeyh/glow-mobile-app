@@ -58,35 +58,35 @@ class GlowButton extends StatelessWidget {
       label: label,
       child: switch (variant) {
         GlowButtonVariant.primary => FilledButton(
-            onPressed: isLoading ? null : onPressed,
-            style: FilledButton.styleFrom(
-              minimumSize: minSize,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+          onPressed: isLoading ? null : onPressed,
+          style: FilledButton.styleFrom(
+            minimumSize: minSize,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: child,
           ),
+          child: child,
+        ),
         GlowButtonVariant.secondary => OutlinedButton(
-            onPressed: isLoading ? null : onPressed,
-            style: OutlinedButton.styleFrom(
-              minimumSize: minSize,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+          onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            minimumSize: minSize,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: child,
           ),
+          child: child,
+        ),
         GlowButtonVariant.text => TextButton(
-            onPressed: isLoading ? null : onPressed,
-            style: TextButton.styleFrom(
-              minimumSize: minSize,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+          onPressed: isLoading ? null : onPressed,
+          style: TextButton.styleFrom(
+            minimumSize: minSize,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: child,
           ),
+          child: child,
+        ),
       },
     );
   }

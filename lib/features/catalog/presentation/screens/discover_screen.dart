@@ -95,7 +95,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }).toList();
 
     return Scaffold(
-      extendBody: true,
       body: SafeArea(
         child: Column(
           children: [
@@ -315,7 +314,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ),
                     ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate((context, index) {
                         final salon = filteredSalons[index];

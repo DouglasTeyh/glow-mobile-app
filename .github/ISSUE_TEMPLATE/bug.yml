@@ -1,0 +1,38 @@
+name: Correção
+description: Registrar um defeito encontrado no aplicativo
+title: "fix: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição do defeito
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir a tela
+        2. Tocar no botão
+        3. Observar o erro
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo e versão
+      placeholder: Android 15, Pixel 8
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidências
+      description: Logs, prints ou vídeos.

@@ -1,0 +1,45 @@
+name: Funcionalidade
+description: Cadastrar uma entrega funcional do GLOW
+title: "feat: "
+labels:
+  - feature
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Qual problema ou requisito esta funcionalidade atende?
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Requisito relacionado
+      placeholder: RF01
+    validations:
+      required: true
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Sprint
+      options:
+        - Sprint 1
+        - Sprint 2
+        - Sprint 3
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      description: Liste os cenários que precisam funcionar para concluir a issue.
+      placeholder: |
+        - [ ] Cenário 1
+        - [ ] Cenário 2
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidências esperadas
+      description: Prints, vídeos, testes automatizados ou demonstração física.

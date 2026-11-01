@@ -7,7 +7,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: GlowApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('TELA 01'), findsOneWidget);
+    expect(find.text('GLOW'), findsOneWidget);
     expect(find.text('Entrar'), findsWidgets);
     expect(find.text('Esqueci minha senha'), findsOneWidget);
   });

@@ -121,11 +121,11 @@ class SalonProfileScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'TELA 05 · SALÃO',
+                          'Cabelo & Estética',
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                            fontSize: 10,
+                            letterSpacing: 0.5,
+                            fontSize: 11,
                           ),
                         ),
                       ),

@@ -97,15 +97,15 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: 10,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'TELA 10 · EXECUÇÃO & ASSINATURA',
+                      'TERMO DE CONSENTIMENTO',
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.0,
@@ -114,7 +114,7 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                     ),
                   ),
                   Text(
-                    'RF11 · RF12',
+                    'Assinatura Digital',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),

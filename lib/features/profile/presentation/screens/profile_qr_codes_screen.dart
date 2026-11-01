@@ -57,15 +57,15 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: 10,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'TELA 12 · PERFIL & QR',
+                      'CONTA & SEGURANÇA',
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.0,
@@ -74,7 +74,7 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                     ),
                   ),
                   Text(
-                    'IFPE Palmares',
+                    'Membro Verified',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -272,7 +272,7 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                     SwitchListTile(
                       title: const Text('Lembretes e Notificações'),
                       subtitle: const Text(
-                        'Avisos de slots e prazo de cancelamento (RF15)',
+                        'Avisos de slots e prazo de cancelamento',
                       ),
                       value: _notificationsEnabled,
                       onChanged: (val) =>

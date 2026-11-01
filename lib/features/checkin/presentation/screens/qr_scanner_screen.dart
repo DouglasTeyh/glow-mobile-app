@@ -95,15 +95,15 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: 10,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'TELA 09 · LEITOR QR',
+                      'CHECK-IN DIGITAL',
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.0,
@@ -112,7 +112,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                     ),
                   ),
                   Text(
-                    'mobile_scanner',
+                    'Câmera Ativa',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),

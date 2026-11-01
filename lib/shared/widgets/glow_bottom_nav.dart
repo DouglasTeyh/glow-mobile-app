@@ -140,7 +140,9 @@ class _LuxuryNavItem extends StatelessWidget {
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 200),
                 style: TextStyle(
-                  color: isSelected ? theme.colorScheme.onSurface : inactiveColor,
+                  color: isSelected
+                      ? theme.colorScheme.onSurface
+                      : inactiveColor,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 11,
                   letterSpacing: 0.3,

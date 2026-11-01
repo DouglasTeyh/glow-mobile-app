@@ -24,62 +24,92 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         name: AppRoutes.loginName,
-        builder: (context, state) => const LoginScreen(),
+        pageBuilder: (context, state) =>
+            _buildFadePage(key: state.pageKey, child: const LoginScreen()),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
         name: AppRoutes.forgotPasswordName,
-        builder: (context, state) => const ForgotPasswordScreen(),
+        pageBuilder: (context, state) => _buildSlideUpPage(
+          key: state.pageKey,
+          child: const ForgotPasswordScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.dashboard,
         name: AppRoutes.dashboardName,
-        builder: (context, state) => const DashboardScreen(),
+        pageBuilder: (context, state) =>
+            _buildFadePage(key: state.pageKey, child: const DashboardScreen()),
       ),
       GoRoute(
         path: AppRoutes.discover,
         name: AppRoutes.discoverName,
-        builder: (context, state) => const DiscoverScreen(),
+        pageBuilder: (context, state) =>
+            _buildFadePage(key: state.pageKey, child: const DiscoverScreen()),
       ),
       GoRoute(
         path: AppRoutes.salon,
         name: AppRoutes.salonName,
-        builder: (context, state) => const SalonProfileScreen(),
+        pageBuilder: (context, state) => _buildSlidePushPage(
+          key: state.pageKey,
+          child: const SalonProfileScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.service,
         name: AppRoutes.serviceName,
-        builder: (context, state) => const ServiceDetailsScreen(),
+        pageBuilder: (context, state) => _buildSlidePushPage(
+          key: state.pageKey,
+          child: const ServiceDetailsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.schedule,
         name: AppRoutes.scheduleName,
-        builder: (context, state) => const ScheduleSelectionScreen(),
+        pageBuilder: (context, state) => _buildSlidePushPage(
+          key: state.pageKey,
+          child: const ScheduleSelectionScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.checkout,
         name: AppRoutes.checkoutName,
-        builder: (context, state) => const CheckoutPixScreen(),
+        pageBuilder: (context, state) => _buildSlidePushPage(
+          key: state.pageKey,
+          child: const CheckoutPixScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.scanner,
         name: AppRoutes.scannerName,
-        builder: (context, state) => const QrScannerScreen(),
+        pageBuilder: (context, state) => _buildSlideUpPage(
+          key: state.pageKey,
+          child: const QrScannerScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.execution,
         name: AppRoutes.executionName,
-        builder: (context, state) => const ExecutionSignatureScreen(),
+        pageBuilder: (context, state) => _buildSlidePushPage(
+          key: state.pageKey,
+          child: const ExecutionSignatureScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.history,
         name: AppRoutes.historyName,
-        builder: (context, state) => const HistoryReceiptsScreen(),
+        pageBuilder: (context, state) => _buildFadePage(
+          key: state.pageKey,
+          child: const HistoryReceiptsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.profile,
         name: AppRoutes.profileName,
-        builder: (context, state) => const ProfileQrCodesScreen(),
+        pageBuilder: (context, state) => _buildFadePage(
+          key: state.pageKey,
+          child: const ProfileQrCodesScreen(),
+        ),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
@@ -102,3 +132,87 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ),
   );
 });
+
+Page<dynamic> _buildFadePage({required LocalKey key, required Widget child}) {
+  return CustomTransitionPage<void>(
+    key: key,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 240),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      final scaleAnimation = Tween<double>(
+        begin: 0.985,
+        end: 1.0,
+      ).animate(curved);
+
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(scale: scaleAnimation, child: child),
+      );
+    },
+  );
+}
+
+Page<dynamic> _buildSlidePushPage({
+  required LocalKey key,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: key,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 320),
+    reverseTransitionDuration: const Duration(milliseconds: 280),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final offsetAnimation = Tween<Offset>(
+        begin: const Offset(0.20, 0.0),
+        end: Offset.zero,
+      ).animate(curved);
+      final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(parent: animation, curve: const Interval(0.0, 0.8)),
+      );
+
+      return SlideTransition(
+        position: offsetAnimation,
+        child: FadeTransition(opacity: fadeAnimation, child: child),
+      );
+    },
+  );
+}
+
+Page<dynamic> _buildSlideUpPage({
+  required LocalKey key,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: key,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 300),
+    reverseTransitionDuration: const Duration(milliseconds: 250),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final offsetAnimation = Tween<Offset>(
+        begin: const Offset(0.0, 0.12),
+        end: Offset.zero,
+      ).animate(curved);
+      final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(curved);
+
+      return SlideTransition(
+        position: offsetAnimation,
+        child: FadeTransition(opacity: fadeAnimation, child: child),
+      );
+    },
+  );
+}

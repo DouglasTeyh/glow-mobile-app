@@ -130,6 +130,7 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
     }).toList();
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: const Text('Histórico & Recibos'),
         automaticallyImplyLeading: false,
@@ -195,10 +196,7 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
             const SizedBox(height: 12),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
                 itemCount: displayedList.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {

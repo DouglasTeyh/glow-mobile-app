@@ -42,14 +42,13 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      extendBody: true,
       appBar: AppBar(
         title: const Text('Meu Perfil'),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

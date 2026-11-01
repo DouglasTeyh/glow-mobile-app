@@ -95,7 +95,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }).toList();
 
     return Scaffold(
-      extendBody: true,
       body: SafeArea(
         child: Column(
           children: [
@@ -420,7 +419,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       }, childCount: filteredSalons.length),
                     ),
                   ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
                 ],
               ),
             ),

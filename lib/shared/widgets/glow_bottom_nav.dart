@@ -12,73 +12,64 @@ class GlowBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
-      child: Container(
-        height: 66,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(32),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          height: 66,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.4),
+              width: 1.2,
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              height: 66,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.40),
-                  width: 1.2,
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _FloatingNavItem(
-                    icon: Icons.explore_outlined,
-                    activeIcon: Icons.explore,
-                    label: 'Explorar',
-                    isSelected: currentIndex == 0,
-                    onTap: () {
-                      if (currentIndex != 0) {
-                        context.go(AppRoutes.discover);
-                      }
-                    },
-                  ),
-                  _FloatingNavItem(
-                    icon: Icons.calendar_today_outlined,
-                    activeIcon: Icons.calendar_today,
-                    label: 'Reservas',
-                    isSelected: currentIndex == 1,
-                    onTap: () {
-                      if (currentIndex != 1) {
-                        context.go(AppRoutes.history);
-                      }
-                    },
-                  ),
-                  _FloatingNavItem(
-                    icon: Icons.person_outline_rounded,
-                    activeIcon: Icons.person_rounded,
-                    label: 'Perfil',
-                    isSelected: currentIndex == 2,
-                    onTap: () {
-                      if (currentIndex != 2) {
-                        context.go(AppRoutes.profile);
-                      }
-                    },
-                  ),
-                ],
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _FloatingNavItem(
+                icon: Icons.explore_outlined,
+                activeIcon: Icons.explore,
+                label: 'Explorar',
+                isSelected: currentIndex == 0,
+                onTap: () {
+                  if (currentIndex != 0) {
+                    context.go(AppRoutes.discover);
+                  }
+                },
               ),
-            ),
+              _FloatingNavItem(
+                icon: Icons.calendar_today_outlined,
+                activeIcon: Icons.calendar_today,
+                label: 'Reservas',
+                isSelected: currentIndex == 1,
+                onTap: () {
+                  if (currentIndex != 1) {
+                    context.go(AppRoutes.history);
+                  }
+                },
+              ),
+              _FloatingNavItem(
+                icon: Icons.person_outline_rounded,
+                activeIcon: Icons.person_rounded,
+                label: 'Perfil',
+                isSelected: currentIndex == 2,
+                onTap: () {
+                  if (currentIndex != 2) {
+                    context.go(AppRoutes.profile);
+                  }
+                },
+              ),
+            ],
           ),
         ),
       ),

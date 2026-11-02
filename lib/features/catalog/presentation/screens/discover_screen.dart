@@ -676,6 +676,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             // Map or Salons List
             Expanded(
               child: CustomScrollView(
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
                 clipBehavior: Clip.none,
                 slivers: [
                   if (_showMap)
@@ -815,7 +818,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         top: 16,
                         left: 16,
                         right: 16,
-                        bottom: 120,
+                        bottom: 130,
                       ),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {

@@ -465,6 +465,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return Scaffold(
       extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Header
@@ -675,6 +676,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             // Map or Salons List
             Expanded(
               child: CustomScrollView(
+                clipBehavior: Clip.none,
                 slivers: [
                   if (_showMap)
                     SliverToBoxAdapter(
@@ -809,7 +811,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      padding: const EdgeInsets.only(
+                        top: 16,
+                        left: 16,
+                        right: 16,
+                        bottom: 120,
+                      ),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
                           final salon = filteredSalons[index];
@@ -940,7 +947,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         }, childCount: filteredSalons.length),
                       ),
                     ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
                 ],
               ),
             ),

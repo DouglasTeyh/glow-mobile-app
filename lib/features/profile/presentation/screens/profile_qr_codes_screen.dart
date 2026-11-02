@@ -44,8 +44,10 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
     return Scaffold(
       extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

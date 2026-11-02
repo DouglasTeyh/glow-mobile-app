@@ -132,6 +132,7 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
     return Scaffold(
       extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -207,7 +208,8 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
             const SizedBox(height: 12),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                clipBehavior: Clip.none,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
                 itemCount: displayedList.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {

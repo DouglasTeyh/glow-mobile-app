@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -50,7 +51,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.salon,
         name: AppRoutes.salonName,
-        pageBuilder: (context, state) => _buildSlidePushPage(
+        pageBuilder: (context, state) => CupertinoPage<void>(
           key: state.pageKey,
           child: const SalonProfileScreen(),
         ),
@@ -58,7 +59,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.service,
         name: AppRoutes.serviceName,
-        pageBuilder: (context, state) => _buildSlidePushPage(
+        pageBuilder: (context, state) => CupertinoPage<void>(
           key: state.pageKey,
           child: const ServiceDetailsScreen(),
         ),
@@ -66,7 +67,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.schedule,
         name: AppRoutes.scheduleName,
-        pageBuilder: (context, state) => _buildSlidePushPage(
+        pageBuilder: (context, state) => CupertinoPage<void>(
           key: state.pageKey,
           child: const ScheduleSelectionScreen(),
         ),
@@ -74,7 +75,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.checkout,
         name: AppRoutes.checkoutName,
-        pageBuilder: (context, state) => _buildSlidePushPage(
+        pageBuilder: (context, state) => CupertinoPage<void>(
           key: state.pageKey,
           child: const CheckoutPixScreen(),
         ),
@@ -90,7 +91,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.execution,
         name: AppRoutes.executionName,
-        pageBuilder: (context, state) => _buildSlidePushPage(
+        pageBuilder: (context, state) => CupertinoPage<void>(
           key: state.pageKey,
           child: const ExecutionSignatureScreen(),
         ),
@@ -137,52 +138,22 @@ Page<dynamic> _buildFadePage({required LocalKey key, required Widget child}) {
   return CustomTransitionPage<void>(
     key: key,
     child: child,
-    transitionDuration: const Duration(milliseconds: 240),
-    reverseTransitionDuration: const Duration(milliseconds: 200),
+    transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
         curve: Curves.easeOutCubic,
       );
       final scaleAnimation = Tween<double>(
-        begin: 0.985,
+        begin: 0.96,
         end: 1.0,
       ).animate(curved);
+      final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(curved);
 
       return FadeTransition(
-        opacity: curved,
+        opacity: fadeAnimation,
         child: ScaleTransition(scale: scaleAnimation, child: child),
-      );
-    },
-  );
-}
-
-Page<dynamic> _buildSlidePushPage({
-  required LocalKey key,
-  required Widget child,
-}) {
-  return CustomTransitionPage<void>(
-    key: key,
-    child: child,
-    transitionDuration: const Duration(milliseconds: 320),
-    reverseTransitionDuration: const Duration(milliseconds: 280),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      final offsetAnimation = Tween<Offset>(
-        begin: const Offset(0.20, 0.0),
-        end: Offset.zero,
-      ).animate(curved);
-      final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-        CurvedAnimation(parent: animation, curve: const Interval(0.0, 0.8)),
-      );
-
-      return SlideTransition(
-        position: offsetAnimation,
-        child: FadeTransition(opacity: fadeAnimation, child: child),
       );
     },
   );
@@ -195,24 +166,20 @@ Page<dynamic> _buildSlideUpPage({
   return CustomTransitionPage<void>(
     key: key,
     child: child,
-    transitionDuration: const Duration(milliseconds: 300),
-    reverseTransitionDuration: const Duration(milliseconds: 250),
+    transitionDuration: const Duration(milliseconds: 360),
+    reverseTransitionDuration: const Duration(milliseconds: 300),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
+        curve: Curves.fastOutSlowIn,
+        reverseCurve: Curves.fastOutSlowIn,
       );
       final offsetAnimation = Tween<Offset>(
-        begin: const Offset(0.0, 0.12),
+        begin: const Offset(0.0, 1.0),
         end: Offset.zero,
       ).animate(curved);
-      final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(curved);
 
-      return SlideTransition(
-        position: offsetAnimation,
-        child: FadeTransition(opacity: fadeAnimation, child: child),
-      );
+      return SlideTransition(position: offsetAnimation, child: child);
     },
   );
 }

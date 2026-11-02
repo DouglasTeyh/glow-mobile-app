@@ -12,52 +12,39 @@ class GlowBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: isDark
-                  ? [
-                      const Color(0xFF1E1E22).withValues(alpha: 0.75),
-                      const Color(0xFF141416).withValues(alpha: 0.60),
-                    ]
-                  : [
-                      Colors.white.withValues(alpha: 0.75),
-                      Colors.white.withValues(alpha: 0.55),
-                    ],
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
+        height: 66,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
             ),
-            border: Border(
-              top: BorderSide(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.15)
-                    : Colors.white.withValues(alpha: 0.40),
-                width: 0.5,
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Container(
+              height: 66,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.40),
+                  width: 1.2,
+                ),
               ),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-                blurRadius: 20,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            bottom: true,
-            child: SizedBox(
-              height: 60,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _FrostedNavItem(
+                  _FloatingNavItem(
                     icon: Icons.explore_outlined,
                     activeIcon: Icons.explore,
                     label: 'Explorar',
@@ -68,7 +55,7 @@ class GlowBottomNav extends StatelessWidget {
                       }
                     },
                   ),
-                  _FrostedNavItem(
+                  _FloatingNavItem(
                     icon: Icons.calendar_today_outlined,
                     activeIcon: Icons.calendar_today,
                     label: 'Reservas',
@@ -79,7 +66,7 @@ class GlowBottomNav extends StatelessWidget {
                       }
                     },
                   ),
-                  _FrostedNavItem(
+                  _FloatingNavItem(
                     icon: Icons.person_outline_rounded,
                     activeIcon: Icons.person_rounded,
                     label: 'Perfil',
@@ -100,8 +87,8 @@ class GlowBottomNav extends StatelessWidget {
   }
 }
 
-class _FrostedNavItem extends StatelessWidget {
-  const _FrostedNavItem({
+class _FloatingNavItem extends StatelessWidget {
+  const _FloatingNavItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
@@ -117,11 +104,8 @@ class _FrostedNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final selectedColor = isDark ? Colors.white : const Color(0xFF000000);
-    final unselectedColor = isDark ? Colors.white54 : Colors.black45;
+    const selectedColor = Color(0xFF000000);
+    const unselectedColor = Colors.black45;
 
     return Expanded(
       child: Semantics(
@@ -130,6 +114,7 @@ class _FrostedNavItem extends StatelessWidget {
         label: label,
         child: InkWell(
           onTap: onTap,
+          borderRadius: BorderRadius.circular(32),
           splashColor: Colors.transparent,
           highlightColor: Colors.transparent,
           child: Column(

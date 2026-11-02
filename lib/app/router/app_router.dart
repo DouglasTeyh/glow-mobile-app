@@ -6,13 +6,15 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/booking/presentation/screens/schedule_selection_screen.dart';
+import '../../features/catalog/presentation/screens/discover_screen.dart';
 import '../../features/catalog/presentation/screens/salon_profile_screen.dart';
 import '../../features/catalog/presentation/screens/service_details_screen.dart';
 import '../../features/checkin/presentation/screens/qr_scanner_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/execution/presentation/screens/execution_signature_screen.dart';
+import '../../features/history/presentation/screens/history_receipts_screen.dart';
 import '../../features/payment/presentation/screens/checkout_pix_screen.dart';
-import '../layout/main_scaffold.dart';
+import '../../features/profile/presentation/screens/profile_qr_codes_screen.dart';
 import 'app_routes.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -43,10 +45,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.discover,
         name: AppRoutes.discoverName,
-        pageBuilder: (context, state) => _buildFadePage(
-          key: state.pageKey,
-          child: const MainScaffold(initialIndex: 0),
-        ),
+        pageBuilder: (context, state) =>
+            _buildFadePage(key: state.pageKey, child: const DiscoverScreen()),
       ),
       GoRoute(
         path: AppRoutes.salon,
@@ -101,7 +101,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.historyName,
         pageBuilder: (context, state) => _buildFadePage(
           key: state.pageKey,
-          child: const MainScaffold(initialIndex: 1),
+          child: const HistoryReceiptsScreen(),
         ),
       ),
       GoRoute(
@@ -109,7 +109,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.profileName,
         pageBuilder: (context, state) => _buildFadePage(
           key: state.pageKey,
-          child: const MainScaffold(initialIndex: 2),
+          child: const ProfileQrCodesScreen(),
         ),
       ),
     ],

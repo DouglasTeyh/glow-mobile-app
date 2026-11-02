@@ -13,10 +13,10 @@ class GlowBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.transparent,
       margin: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
       height: 66,
       decoration: BoxDecoration(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(

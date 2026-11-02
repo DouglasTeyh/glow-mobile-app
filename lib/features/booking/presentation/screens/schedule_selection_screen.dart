@@ -48,7 +48,7 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Horários'),
+        title: const Text('HORÁRIOS DISPONÍVEIS'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(AppRoutes.service),

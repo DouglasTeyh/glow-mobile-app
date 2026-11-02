@@ -75,7 +75,11 @@ abstract final class AppTheme {
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.5,
+          color: foreground,
+        ),
       ),
       cardTheme: CardThemeData(
         color: background,

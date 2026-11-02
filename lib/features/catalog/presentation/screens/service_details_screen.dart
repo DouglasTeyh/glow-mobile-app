@@ -14,7 +14,7 @@ class ServiceDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detalhes do Serviço'),
+        title: const Text('DETALHES DO SERVIÇO'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(AppRoutes.salon),

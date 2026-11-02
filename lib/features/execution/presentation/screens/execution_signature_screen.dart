@@ -80,7 +80,7 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Execução & Assinatura'),
+        title: const Text('EXECUÇÃO & ASSINATURA'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(AppRoutes.dashboard),

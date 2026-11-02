@@ -71,7 +71,7 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Checkout Reserva'),
+        title: const Text('CHECKOUT PIX'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(AppRoutes.schedule),

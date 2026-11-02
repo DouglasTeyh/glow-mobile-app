@@ -13,27 +13,39 @@ class DashboardScreen extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Painel Gerencial'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.qr_code_2),
-            tooltip: 'QR de Balcão',
-            onPressed: () => context.go(AppRoutes.profile),
-          ),
-          IconButton(
-            icon: const Icon(Icons.swap_horiz),
-            tooltip: 'Alternar para visão do cliente',
-            onPressed: () => context.go(AppRoutes.discover),
-          ),
-        ],
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'PAINEL GERENCIAL',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.qr_code_2),
+                        tooltip: 'QR de Balcão',
+                        onPressed: () => context.go(AppRoutes.profile),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.swap_horiz),
+                        tooltip: 'Alternar para visão do cliente',
+                        onPressed: () => context.go(AppRoutes.discover),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

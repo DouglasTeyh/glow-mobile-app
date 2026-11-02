@@ -70,7 +70,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Check-in Presencial'),
+        title: const Text('VALIDAR CHECK-IN'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(AppRoutes.discover),

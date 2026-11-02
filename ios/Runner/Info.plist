@@ -9,9 +9,9 @@
 	<key>CFBundleDisplayName</key>
 	<string>Glow</string>
 	<key>NSCameraUsageDescription</key>
-	<string>O GLOW usa a câmera para ler o QR Code de check-in no estabelecimento.</string>
+	<string>O Glow usa a câmera para ler o QR Code de check-in no estabelecimento.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>O GLOW salva fotos de procedimentos e comprovantes quando solicitado.</string>
+	<string>O Glow salva fotos de procedimentos e comprovantes quando solicitado.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>O GLOW acessa fotos para anexar imagens de procedimentos e perfil.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

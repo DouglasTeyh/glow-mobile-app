@@ -433,6 +433,41 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         ),
                         const SizedBox(height: 8),
                         // Location list
+                        if (filteredLocations.isEmpty && filterQuery.isNotEmpty)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: colors.primary.withValues(alpha: 0.15),
+                              ),
+                              child: Icon(
+                                Icons.search,
+                                size: 18,
+                                color: colors.primary,
+                              ),
+                            ),
+                            title: Text(
+                              'Buscar por "$filterQuery"',
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            subtitle: Text(
+                              'Definir como cidade ou região ativa',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            trailing: const Icon(Icons.chevron_right, size: 18),
+                            onTap: () {
+                              setState(() {
+                                _currentCity = filterQuery;
+                                _currentAddress = filterQuery;
+                                _radiusKm = tempRadius;
+                              });
+                              Navigator.pop(modalContext);
+                            },
+                          ),
                         ...filteredLocations.map((loc) {
                           final isCurrent = _currentAddress == loc['address'];
 
@@ -533,7 +568,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       if (query.isNotEmpty) {
         final name = s['name'].toString().toLowerCase();
         final service = s['featuredService'].toString().toLowerCase();
-        return name.contains(query) || service.contains(query);
+        final city = s['city'].toString().toLowerCase();
+        final address = s['address'].toString().toLowerCase();
+        return name.contains(query) ||
+            service.contains(query) ||
+            city.contains(query) ||
+            address.contains(query);
       }
       return true;
     }).toList();

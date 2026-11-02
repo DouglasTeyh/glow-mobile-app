@@ -42,9 +42,10 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
     final colors = theme.colorScheme;
 
     return Scaffold(
+      extendBody: true,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -463,6 +463,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }).toList();
 
     return Scaffold(
+      extendBody: true,
       body: SafeArea(
         child: Column(
           children: [

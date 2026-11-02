@@ -14,56 +14,145 @@ class DiscoverScreen extends StatefulWidget {
 }
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
+  final MapController _mapController = MapController();
+  final _searchController = TextEditingController();
+
   String _selectedCategory = 'Todos';
   double _radiusKm = 5.0;
   bool _showMap = true;
-  final _searchController = TextEditingController();
 
-  final List<String> _categories = [
-    'Todos',
-    'Cabelo',
-    'Barba',
-    'Unhas',
-    'Estética',
-    'Sobrancelha',
+  // iFood-style location state
+  String _currentAddress = 'Rua da Aurora, 140';
+  String _currentCity = 'Palmares, PE';
+  LatLng _currentLocation = const LatLng(-8.6833, -35.5922);
+
+  final List<Map<String, dynamic>> _categories = const [
+    {'label': 'Todos', 'icon': Icons.auto_awesome},
+    {'label': 'Cabelo', 'icon': Icons.content_cut},
+    {'label': 'Barba', 'icon': Icons.face_retouching_natural},
+    {'label': 'Unhas', 'icon': Icons.brush_outlined},
+    {'label': 'Estética', 'icon': Icons.spa_outlined},
+    {'label': 'Sobrancelha', 'icon': Icons.remove_red_eye_outlined},
+    {'label': 'Massagem', 'icon': Icons.self_improvement_outlined},
   ];
 
-  final List<Map<String, dynamic>> _salons = [
+  final List<Map<String, dynamic>> _suggestedLocations = const [
+    {
+      'name': 'Centro',
+      'city': 'Palmares, PE',
+      'address': 'Rua da Aurora, 140',
+      'coords': LatLng(-8.6833, -35.5922),
+    },
+    {
+      'name': 'Cohab II',
+      'city': 'Palmares, PE',
+      'address': 'Av. Agamenon Magalhães, 520',
+      'coords': LatLng(-8.6890, -35.5890),
+    },
+    {
+      'name': 'Santa Rosa',
+      'city': 'Caruaru, PE',
+      'address': 'Av. Agamenon Magalhães, 1200',
+      'coords': LatLng(-8.2830, -35.9750),
+    },
+    {
+      'name': 'Maurício de Nassau',
+      'city': 'Caruaru, PE',
+      'address': 'Rua Silveira Martins, 340',
+      'coords': LatLng(-8.2810, -35.9710),
+    },
+    {
+      'name': 'Boa Viagem',
+      'city': 'Recife, PE',
+      'address': 'Av. Boa Viagem, 3100',
+      'coords': LatLng(-8.1250, -34.8980),
+    },
+    {
+      'name': 'Casa Forte',
+      'city': 'Recife, PE',
+      'address': 'Praça de Casa Forte, 450',
+      'coords': LatLng(-8.0320, -34.9180),
+    },
+  ];
+
+  final List<Map<String, dynamic>> _salons = const [
     {
       'id': 'salon-1',
       'name': 'Studio Noir Beleza',
       'category': 'Cabelo & Estética',
+      'city': 'Palmares, PE',
       'address': 'Rua da Aurora, 140',
       'distance': '800 m',
       'rating': 4.9,
       'featuredService': 'Corte + Escova',
       'price': 'R\$ 75,00',
       'isOpen': true,
-      'location': const LatLng(-8.6833, -35.5922),
+      'location': LatLng(-8.6833, -35.5922),
     },
     {
       'id': 'salon-2',
       'name': 'Barbearia Imperial',
       'category': 'Barbearia',
+      'city': 'Palmares, PE',
       'address': 'Av. Duque de Caxias, 420',
       'distance': '1.2 km',
       'rating': 4.8,
       'featuredService': 'Barboterapia Tradicional',
       'price': 'R\$ 45,00',
       'isOpen': true,
-      'location': const LatLng(-8.6845, -35.5910),
+      'location': LatLng(-8.6845, -35.5910),
     },
     {
       'id': 'salon-3',
       'name': 'Clínica Glow Estética',
       'category': 'Estética Avançada',
+      'city': 'Palmares, PE',
       'address': 'Praça Mauriti, 80',
       'distance': '1.8 km',
       'rating': 5.0,
       'featuredService': 'Limpeza de Pele Profunda',
       'price': 'R\$ 120,00',
       'isOpen': true,
-      'location': const LatLng(-8.6820, -35.5940),
+      'location': LatLng(-8.6820, -35.5940),
+    },
+    {
+      'id': 'salon-4',
+      'name': 'Grand Royal Barber',
+      'category': 'Barbearia',
+      'city': 'Caruaru, PE',
+      'address': 'Av. Agamenon Magalhães, 1200',
+      'distance': '900 m',
+      'rating': 4.9,
+      'featuredService': 'Corte Masculino Degradê',
+      'price': 'R\$ 60,00',
+      'isOpen': true,
+      'location': LatLng(-8.2830, -35.9750),
+    },
+    {
+      'id': 'salon-5',
+      'name': 'Maison de Beauté',
+      'category': 'Cabelo & Unhas',
+      'city': 'Caruaru, PE',
+      'address': 'Rua Silveira Martins, 340',
+      'distance': '1.5 km',
+      'rating': 4.8,
+      'featuredService': 'Alongamento em Gel',
+      'price': 'R\$ 110,00',
+      'isOpen': true,
+      'location': LatLng(-8.2810, -35.9710),
+    },
+    {
+      'id': 'salon-6',
+      'name': 'L\'Étoile Spa & Estética',
+      'category': 'Estética & Massagem',
+      'city': 'Recife, PE',
+      'address': 'Av. Boa Viagem, 3100',
+      'distance': '1.1 km',
+      'rating': 5.0,
+      'featuredService': 'Massagem Relaxante com Pedras',
+      'price': 'R\$ 160,00',
+      'isOpen': true,
+      'location': LatLng(-8.1250, -34.8980),
     },
   ];
 
@@ -73,18 +162,297 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     super.dispose();
   }
 
+  void _openLocationPicker() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (modalContext) {
+        String filterQuery = '';
+        double tempRadius = _radiusKm;
+
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final theme = Theme.of(context);
+            final colors = theme.colorScheme;
+
+            final filteredLocations = _suggestedLocations.where((loc) {
+              if (filterQuery.isEmpty) return true;
+              final q = filterQuery.toLowerCase();
+              return loc['name'].toString().toLowerCase().contains(q) ||
+                  loc['city'].toString().toLowerCase().contains(q) ||
+                  loc['address'].toString().toLowerCase().contains(q);
+            }).toList();
+
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Drag Handle
+                        Center(
+                          child: Container(
+                            width: 36,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: colors.outline.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Onde você está?',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () => Navigator.pop(modalContext),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        // Search bar inside modal
+                        TextField(
+                          autofocus: false,
+                          onChanged: (val) =>
+                              setModalState(() => filterQuery = val.trim()),
+                          decoration: InputDecoration(
+                            hintText: 'Buscar rua, bairro ou cidade...',
+                            prefixIcon: const Icon(Icons.search, size: 20),
+                            filled: true,
+                            fillColor: colors.surfaceContainerHighest
+                                .withValues(alpha: 0.35),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: colors.outline.withValues(alpha: 0.3),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        // Current GPS button
+                        InkWell(
+                          onTap: () {
+                            setState(() {
+                              _currentAddress = 'Localização Atual (GPS)';
+                              _currentCity = 'Palmares, PE';
+                              _currentLocation = const LatLng(
+                                -8.6833,
+                                -35.5922,
+                              );
+                              _radiusKm = tempRadius;
+                            });
+                            _mapController.move(_currentLocation, 14.5);
+                            Navigator.pop(modalContext);
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: colors.surfaceContainerHighest.withValues(
+                                alpha: 0.25,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: colors.outline.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.my_location,
+                                  color: colors.primary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Usar minha localização atual',
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      Text(
+                                        'Ativa o GPS para encontrar salões próximos',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: colors.onSurfaceVariant,
+                                              fontSize: 11,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        // Search Radius selector
+                        Text(
+                          'Raio máximo de busca: ${tempRadius.toInt()} km',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [2.0, 5.0, 10.0, 20.0].map((r) {
+                            final isSel = tempRadius == r;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text('${r.toInt()} km'),
+                                selected: isSel,
+                                onSelected: (_) {
+                                  setModalState(() => tempRadius = r);
+                                  setState(() => _radiusKm = r);
+                                },
+                                selectedColor: colors.primary,
+                                labelStyle: TextStyle(
+                                  color: isSel
+                                      ? colors.onPrimary
+                                      : colors.onSurface,
+                                  fontWeight: isSel
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Cidades e Bairros Populares',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // Location list
+                        ...filteredLocations.map((loc) {
+                          final isCurrent = _currentAddress == loc['address'];
+
+                          return ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isCurrent
+                                    ? colors.primary.withValues(alpha: 0.15)
+                                    : colors.surfaceContainerHighest.withValues(
+                                        alpha: 0.35,
+                                      ),
+                              ),
+                              child: Icon(
+                                Icons.location_city,
+                                size: 18,
+                                color: isCurrent
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                              ),
+                            ),
+                            title: Text(
+                              '${loc['name']} · ${loc['city']}',
+                              style: TextStyle(
+                                fontWeight: isCurrent
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              loc['address'] as String,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            trailing: isCurrent
+                                ? Icon(
+                                    Icons.check_circle,
+                                    color: colors.primary,
+                                    size: 20,
+                                  )
+                                : const Icon(Icons.chevron_right, size: 18),
+                            onTap: () {
+                              setState(() {
+                                _currentAddress = loc['address'] as String;
+                                _currentCity = loc['city'] as String;
+                                _currentLocation = loc['coords'] as LatLng;
+                                _radiusKm = tempRadius;
+                              });
+                              _mapController.move(_currentLocation, 14.5);
+                              Navigator.pop(modalContext);
+                            },
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    // Filter salons by location, category and search query
     final filteredSalons = _salons.where((s) {
+      // City / region filter
+      final salonCity = s['city'].toString().toLowerCase();
+      final selectedCityRoot = _currentCity
+          .split(',')
+          .first
+          .trim()
+          .toLowerCase();
+      if (!salonCity.contains(selectedCityRoot) &&
+          _currentAddress != 'Localização Atual (GPS)') {
+        return false;
+      }
+
+      // Category filter
       if (_selectedCategory != 'Todos' &&
           !s['category'].toString().toLowerCase().contains(
             _selectedCategory.toLowerCase(),
           )) {
         return false;
       }
+
+      // Query filter
       final query = _searchController.text.trim().toLowerCase();
       if (query.isNotEmpty) {
         final name = s['name'].toString().toLowerCase();
@@ -104,62 +472,86 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'DESCOBRIR SALÕES',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          _showMap ? Icons.view_list : Icons.map_outlined,
-                        ),
-                        tooltip: _showMap ? 'Ocultar mapa' : 'Exibir mapa',
-                        onPressed: () => setState(() => _showMap = !_showMap),
-                      ),
-                    ],
+                  Text(
+                    'DESCOBRIR SALÕES',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on_outlined, size: 16),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Palmares, PE · Raio ${_radiusKm.toInt()} km ativo',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
+                  const SizedBox(height: 8),
+                  // iFood-Style Location Selector Bar
+                  InkWell(
+                    onTap: _openLocationPicker,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest.withValues(
+                          alpha: 0.25,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: colors.outline.withValues(alpha: 0.25),
                         ),
                       ),
-                      const Spacer(),
-                      PopupMenuButton<double>(
-                        initialValue: _radiusKm,
-                        onSelected: (val) => setState(() => _radiusKm = val),
-                        child: Text(
-                          'Alterar raio',
-                          style: theme.textTheme.labelSmall?.copyWith(
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_on,
+                            size: 20,
                             color: colors.primary,
-                            decoration: TextDecoration.underline,
                           ),
-                        ),
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(value: 3.0, child: Text('3 km')),
-                          const PopupMenuItem(value: 5.0, child: Text('5 km')),
-                          const PopupMenuItem(
-                            value: 10.0,
-                            child: Text('10 km'),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        _currentAddress,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      size: 18,
+                                      color: colors.primary,
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  '$_currentCity · Raio ${_radiusKm.toInt()} km ativo',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const PopupMenuItem(
-                            value: 20.0,
-                            child: Text('20 km'),
+                          IconButton(
+                            icon: Icon(
+                              _showMap ? Icons.view_list : Icons.map_outlined,
+                            ),
+                            tooltip: _showMap ? 'Ocultar mapa' : 'Exibir mapa',
+                            onPressed: () =>
+                                setState(() => _showMap = !_showMap),
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   // Search Bar
@@ -194,36 +586,82 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  // Categories Carousel
+                  const SizedBox(height: 14),
+                  // Categories Carousel as CIRCLES with ICONS
                   SizedBox(
-                    height: 36,
+                    height: 84,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _categories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      separatorBuilder: (_, _) => const SizedBox(width: 14),
                       itemBuilder: (context, index) {
                         final cat = _categories[index];
-                        final isSelected = cat == _selectedCategory;
-                        return ChoiceChip(
-                          label: Text(cat),
-                          selected: isSelected,
-                          onSelected: (_) =>
-                              setState(() => _selectedCategory = cat),
-                          labelStyle: TextStyle(
-                            color: isSelected
-                                ? colors.onPrimary
-                                : colors.onSurface,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.normal,
-                            fontSize: 12,
-                          ),
-                          backgroundColor: colors.surfaceContainerHighest
-                              .withValues(alpha: 0.3),
-                          selectedColor: colors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
+                        final label = cat['label'] as String;
+                        final icon = cat['icon'] as IconData;
+                        final isSelected = label == _selectedCategory;
+
+                        return GestureDetector(
+                          onTap: () =>
+                              setState(() => _selectedCategory = label),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                width: 54,
+                                height: 54,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: isSelected
+                                      ? colors.primary
+                                      : colors.surfaceContainerHighest
+                                            .withValues(alpha: 0.35),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? colors.primary
+                                        : colors.outline.withValues(
+                                            alpha: 0.25,
+                                          ),
+                                    width: isSelected ? 2 : 1,
+                                  ),
+                                  boxShadow: isSelected
+                                      ? [
+                                          BoxShadow(
+                                            color: colors.primary.withValues(
+                                              alpha: 0.25,
+                                            ),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    icon,
+                                    size: 24,
+                                    color: isSelected
+                                        ? colors.onPrimary
+                                        : colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? colors.onSurface
+                                      : colors.onSurfaceVariant,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                            ],
                           ),
                         );
                       },
@@ -250,8 +688,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: FlutterMap(
-                          options: const MapOptions(
-                            initialCenter: LatLng(-8.6833, -35.5922),
+                          mapController: _mapController,
+                          options: MapOptions(
+                            initialCenter: _currentLocation,
                             initialZoom: 14.5,
                           ),
                           children: [
@@ -260,165 +699,247 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               userAgentPackageName: 'app.glow.mobile',
                             ),
                             MarkerLayer(
-                              markers: _salons.map((s) {
-                                return Marker(
-                                  point: s['location'] as LatLng,
-                                  width: 36,
-                                  height: 36,
-                                  child: GestureDetector(
-                                    onTap: () => context.go(AppRoutes.salon),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: colors.primary,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: colors.onPrimary,
-                                          width: 2,
+                              markers: [
+                                // User location pin
+                                Marker(
+                                  point: _currentLocation,
+                                  width: 32,
+                                  height: 32,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.blueAccent,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2.5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 2),
                                         ),
-                                      ),
-                                      child: Icon(
-                                        Icons.store,
-                                        size: 18,
-                                        color: colors.onPrimary,
-                                      ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.person_pin_circle,
+                                      size: 18,
+                                      color: Colors.white,
                                     ),
                                   ),
-                                );
-                              }).toList(),
+                                ),
+                                // Salons pins
+                                ...filteredSalons.map((s) {
+                                  return Marker(
+                                    point: s['location'] as LatLng,
+                                    width: 36,
+                                    height: 36,
+                                    child: GestureDetector(
+                                      onTap: () => context.go(AppRoutes.salon),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: colors.primary,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: colors.onPrimary,
+                                            width: 2,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withValues(
+                                                alpha: 0.25,
+                                              ),
+                                              blurRadius: 6,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Icon(
+                                          Icons.store,
+                                          size: 18,
+                                          color: colors.onPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final salon = filteredSalons[index];
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 14),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(
-                              color: colors.outline.withValues(alpha: 0.3),
+                  if (filteredSalons.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.location_off_outlined,
+                              size: 48,
+                              color: colors.onSurfaceVariant,
                             ),
-                          ),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () => context.go(AppRoutes.salon),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        width: 48,
-                                        height: 48,
-                                        decoration: BoxDecoration(
-                                          color: colors.surfaceContainerHighest,
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          Icons.storefront_outlined,
-                                          color: colors.primary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              salon['name'] as String,
-                                              style: theme.textTheme.titleMedium
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              '${salon['address']} · ${salon['distance']}',
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color:
-                                                        colors.onSurfaceVariant,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: colors.primary,
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.star,
-                                              size: 14,
-                                              color: colors.onPrimary,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              '${salon['rating']}',
-                                              style: TextStyle(
-                                                color: colors.onPrimary,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  const Divider(height: 1),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        salon['featuredService'] as String,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                      ),
-                                      Text(
-                                        salon['price'] as String,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                            const SizedBox(height: 12),
+                            Text(
+                              'Nenhum estabelecimento encontrado',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                          ),
-                        );
-                      }, childCount: filteredSalons.length),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Tente aumentar o raio de busca ou selecionar outra cidade.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton.tonal(
+                              onPressed: _openLocationPicker,
+                              child: const Text('Alterar Localização'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final salon = filteredSalons[index];
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 14),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(
+                                color: colors.outline.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: () => context.go(AppRoutes.salon),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          width: 44,
+                                          height: 44,
+                                          decoration: BoxDecoration(
+                                            color:
+                                                colors.surfaceContainerHighest,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: const Icon(Icons.storefront),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                salon['name'] as String,
+                                                style: theme
+                                                    .textTheme
+                                                    .titleMedium
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '${salon['address']} · ${salon['distance']}',
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: colors
+                                                          .onSurfaceVariant,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.primary,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.star,
+                                                size: 14,
+                                                color: colors.onPrimary,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                salon['rating'].toString(),
+                                                style: TextStyle(
+                                                  color: colors.onPrimary,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    const Divider(height: 1),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            salon['featuredService'] as String,
+                                            style: theme.textTheme.bodyMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                        ),
+                                        Text(
+                                          salon['price'] as String,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }, childCount: filteredSalons.length),
+                      ),
                     ),
-                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 96)),
                 ],
               ),
             ),

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>GLOW</string>
+	<string>Glow</string>
 	<key>NSCameraUsageDescription</key>
 	<string>O GLOW usa a câmera para ler o QR Code de check-in no estabelecimento.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

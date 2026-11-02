@@ -1,5 +1,5 @@
 abstract final class AppConstants {
-  static const appName = 'GLOW';
+  static const appName = 'Glow';
   static const tagline = 'Beleza e estética perto de você';
   static const defaultRadiusKm = 5.0;
   static const maxRadiusKm = 50.0;

@@ -5,7 +5,9 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 
 class HistoryReceiptsScreen extends StatefulWidget {
-  const HistoryReceiptsScreen({super.key});
+  const HistoryReceiptsScreen({super.key, this.showStandaloneNav = true});
+
+  final bool showStandaloneNav;
 
   @override
   State<HistoryReceiptsScreen> createState() => _HistoryReceiptsScreenState();
@@ -354,12 +356,13 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
               ),
             ),
           ),
-          const Positioned(
-            left: 20,
-            right: 20,
-            bottom: 24,
-            child: GlowBottomNav(currentIndex: 1),
-          ),
+          if (widget.showStandaloneNav)
+            const Positioned(
+              left: 20,
+              right: 20,
+              bottom: 24,
+              child: GlowBottomNav(currentIndex: 1),
+            ),
         ],
       ),
     );

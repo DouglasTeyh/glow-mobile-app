@@ -7,7 +7,9 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 
 class DiscoverScreen extends StatefulWidget {
-  const DiscoverScreen({super.key});
+  const DiscoverScreen({super.key, this.showStandaloneNav = true});
+
+  final bool showStandaloneNav;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -990,12 +992,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           ),
 
           // Camada 2: A Navbar Flutuante suspensa por cima
-          const Positioned(
-            left: 20,
-            right: 20,
-            bottom: 24,
-            child: GlowBottomNav(currentIndex: 0),
-          ),
+          if (widget.showStandaloneNav)
+            const Positioned(
+              left: 20,
+              right: 20,
+              bottom: 24,
+              child: GlowBottomNav(currentIndex: 0),
+            ),
         ],
       ),
     );

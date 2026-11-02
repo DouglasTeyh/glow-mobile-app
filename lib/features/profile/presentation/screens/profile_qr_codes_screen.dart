@@ -7,7 +7,9 @@ import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../../shared/widgets/glow_button.dart';
 
 class ProfileQrCodesScreen extends StatefulWidget {
-  const ProfileQrCodesScreen({super.key});
+  const ProfileQrCodesScreen({super.key, this.showStandaloneNav = true});
+
+  final bool showStandaloneNav;
 
   @override
   State<ProfileQrCodesScreen> createState() => _ProfileQrCodesScreenState();
@@ -323,12 +325,13 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
               ),
             ),
           ),
-          const Positioned(
-            left: 20,
-            right: 20,
-            bottom: 24,
-            child: GlowBottomNav(currentIndex: 2),
-          ),
+          if (widget.showStandaloneNav)
+            const Positioned(
+              left: 20,
+              right: 20,
+              bottom: 24,
+              child: GlowBottomNav(currentIndex: 2),
+            ),
         ],
       ),
     );

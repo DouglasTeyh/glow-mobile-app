@@ -50,7 +50,9 @@ class GlowBottomNav extends StatelessWidget {
                   label: 'Explorar',
                   isSelected: currentIndex == 0,
                   onTap: () {
-                    if (currentIndex != 0) {
+                    if (onTap != null) {
+                      onTap!(0);
+                    } else if (currentIndex != 0) {
                       context.go(AppRoutes.discover);
                     }
                   },
@@ -61,7 +63,9 @@ class GlowBottomNav extends StatelessWidget {
                   label: 'Reservas',
                   isSelected: currentIndex == 1,
                   onTap: () {
-                    if (currentIndex != 1) {
+                    if (onTap != null) {
+                      onTap!(1);
+                    } else if (currentIndex != 1) {
                       context.go(AppRoutes.history);
                     }
                   },
@@ -72,7 +76,9 @@ class GlowBottomNav extends StatelessWidget {
                   label: 'Perfil',
                   isSelected: currentIndex == 2,
                   onTap: () {
-                    if (currentIndex != 2) {
+                    if (onTap != null) {
+                      onTap!(2);
+                    } else if (currentIndex != 2) {
                       context.go(AppRoutes.profile);
                     }
                   },

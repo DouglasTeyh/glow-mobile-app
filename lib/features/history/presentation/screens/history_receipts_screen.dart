@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../shared/widgets/glow_bottom_nav.dart';
 
 class HistoryReceiptsScreen extends StatefulWidget {
   const HistoryReceiptsScreen({super.key});
@@ -345,7 +344,6 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: const GlowBottomNav(currentIndex: 1),
     );
   }
 }

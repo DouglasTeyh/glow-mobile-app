@@ -1,10 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../shared/widgets/glow_bottom_nav.dart';
+
+double _calculateDistanceKm(LatLng a, LatLng b) {
+  const p = 0.017453292519943295; // pi / 180
+  final c = 0.5 -
+      math.cos((b.latitude - a.latitude) * p) / 2 +
+      math.cos(a.latitude * p) *
+          math.cos(b.latitude * p) *
+          (1 - math.cos((b.longitude - a.longitude) * p)) /
+          2;
+  return 12742 * math.asin(math.sqrt(math.max(0.0, c)));
+}
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
@@ -18,10 +30,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   final _searchController = TextEditingController();
 
   String _selectedCategory = 'Todos';
-  double _radiusKm = 5.0;
-  bool _showMap = true;
+  double _radiusKm = 15.0;
+  bool _showMap = false;
 
-  // iFood-style location state
+  // iFood-style location state (Palmares as default)
   String _currentAddress = 'Rua da Aurora, 140';
   String _currentCity = 'Palmares, PE';
   LatLng _currentLocation = const LatLng(-8.6833, -35.5922);
@@ -50,16 +62,22 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       'coords': LatLng(-8.6890, -35.5890),
     },
     {
-      'name': 'Santa Rosa',
-      'city': 'Caruaru, PE',
-      'address': 'Av. Agamenon Magalhães, 1200',
-      'coords': LatLng(-8.2830, -35.9750),
+      'name': 'Centro',
+      'city': 'Água Preta, PE',
+      'address': 'Rua da Matriz, 55',
+      'coords': LatLng(-8.7060, -35.5310),
     },
     {
       'name': 'Maurício de Nassau',
       'city': 'Caruaru, PE',
       'address': 'Rua Silveira Martins, 340',
       'coords': LatLng(-8.2810, -35.9710),
+    },
+    {
+      'name': 'Santa Rosa',
+      'city': 'Caruaru, PE',
+      'address': 'Av. Agamenon Magalhães, 1200',
+      'coords': LatLng(-8.2830, -35.9750),
     },
     {
       'name': 'Boa Viagem',
@@ -74,16 +92,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       'coords': LatLng(-8.0320, -34.9180),
     },
     {
-      'name': 'Bairro Universitário',
-      'city': 'Garanhuns, PE',
-      'address': 'Av. Rui Barbosa, 890',
-      'coords': LatLng(-8.8900, -36.4920),
-    },
-    {
       'name': 'Centro Histórico',
       'city': 'Olinda, PE',
       'address': 'Rua do Amparo, 210',
       'coords': LatLng(-8.0130, -34.8550),
+    },
+    {
+      'name': 'Bairro Universitário',
+      'city': 'Garanhuns, PE',
+      'address': 'Av. Rui Barbosa, 890',
+      'coords': LatLng(-8.8900, -36.4920),
     },
     {
       'name': 'Orla Petrolina',
@@ -91,144 +109,294 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       'address': 'Av. Cardoso de Sá, 1500',
       'coords': LatLng(-9.3980, -40.5010),
     },
-    {
-      'name': 'Centro',
-      'city': 'Água Preta, PE',
-      'address': 'Rua da Matriz, 55',
-      'coords': LatLng(-8.7060, -35.5310),
-    },
   ];
 
   final List<Map<String, dynamic>> _salons = const [
+    // Palmares, PE (Coords ~ -8.6833, -35.5922)
     {
       'id': 'salon-1',
-      'name': 'Studio Noir Beleza',
+      'name': 'Studio Noir Beleza & Estética',
       'category': 'Cabelo & Estética',
       'city': 'Palmares, PE',
       'address': 'Rua da Aurora, 140',
-      'distance': '800 m',
       'rating': 4.9,
-      'featuredService': 'Corte + Escova',
+      'reviews': 128,
+      'featuredService': 'Corte Feminino + Escova Glow',
       'price': 'R\$ 75,00',
       'isOpen': true,
       'location': LatLng(-8.6833, -35.5922),
     },
     {
       'id': 'salon-2',
-      'name': 'Barbearia Imperial',
+      'name': 'Barbearia Dom Pedro Imperial',
       'category': 'Barbearia',
       'city': 'Palmares, PE',
       'address': 'Av. Duque de Caxias, 420',
-      'distance': '1.2 km',
       'rating': 4.8,
-      'featuredService': 'Barboterapia Tradicional',
+      'reviews': 95,
+      'featuredService': 'Barboterapia & Fade Navalhado',
       'price': 'R\$ 45,00',
       'isOpen': true,
       'location': LatLng(-8.6845, -35.5910),
     },
     {
       'id': 'salon-3',
-      'name': 'Clínica Glow Estética',
-      'category': 'Estética Avançada',
+      'name': 'Clínica Glow Estética Avançada',
+      'category': 'Estética & Massagem',
       'city': 'Palmares, PE',
       'address': 'Praça Mauriti, 80',
-      'distance': '1.8 km',
       'rating': 5.0,
-      'featuredService': 'Limpeza de Pele Profunda',
+      'reviews': 74,
+      'featuredService': 'Limpeza de Pele Profunda com Led',
       'price': 'R\$ 120,00',
       'isOpen': true,
       'location': LatLng(-8.6820, -35.5940),
     },
     {
       'id': 'salon-4',
-      'name': 'Grand Royal Barber',
+      'name': 'Espaço VIP Hair Design',
+      'category': 'Cabelo & Unhas',
+      'city': 'Palmares, PE',
+      'address': 'Av. Agamenon Magalhães, 520',
+      'rating': 4.9,
+      'reviews': 83,
+      'featuredService': 'Selagem Orgânica & Manicure',
+      'price': 'R\$ 135,00',
+      'isOpen': true,
+      'location': LatLng(-8.6890, -35.5890),
+    },
+    {
+      'id': 'salon-5',
+      'name': 'Glow Nails & Lash Studio',
+      'category': 'Unhas & Sobrancelha',
+      'city': 'Palmares, PE',
+      'address': 'Rua José Bonifácio, 210',
+      'rating': 4.8,
+      'reviews': 62,
+      'featuredService': 'Alongamento em Fibra + Brow Lamination',
+      'price': 'R\$ 90,00',
+      'isOpen': true,
+      'location': LatLng(-8.6860, -35.5870),
+    },
+
+    // Água Preta, PE (~8 km de Palmares)
+    {
+      'id': 'salon-6',
+      'name': 'Barbearia da Mata Sul',
+      'category': 'Barbearia',
+      'city': 'Água Preta, PE',
+      'address': 'Rua da Matriz, 55',
+      'rating': 4.7,
+      'reviews': 49,
+      'featuredService': 'Corte Social & Barba Tradicional',
+      'price': 'R\$ 40,00',
+      'isOpen': true,
+      'location': LatLng(-8.7060, -35.5310),
+    },
+    {
+      'id': 'salon-7',
+      'name': 'Flor de Lis Spa & Cabelos',
+      'category': 'Cabelo & Massagem',
+      'city': 'Água Preta, PE',
+      'address': 'Av. Barão de Garanhuns, 120',
+      'rating': 4.9,
+      'reviews': 58,
+      'featuredService': 'Escova Modeladora & Drenagem',
+      'price': 'R\$ 65,00',
+      'isOpen': true,
+      'location': LatLng(-8.7040, -35.5330),
+    },
+
+    // Caruaru, PE (~55 km de Palmares)
+    {
+      'id': 'salon-8',
+      'name': 'Grand Royal Barber Shop',
       'category': 'Barbearia',
       'city': 'Caruaru, PE',
       'address': 'Av. Agamenon Magalhães, 1200',
-      'distance': '900 m',
       'rating': 4.9,
-      'featuredService': 'Corte Masculino Degradê',
+      'reviews': 210,
+      'featuredService': 'Corte Degradê & Toalha Quente',
       'price': 'R\$ 60,00',
       'isOpen': true,
       'location': LatLng(-8.2830, -35.9750),
     },
     {
-      'id': 'salon-5',
-      'name': 'Maison de Beauté',
+      'id': 'salon-9',
+      'name': 'Maison de Beauté Caruaru',
       'category': 'Cabelo & Unhas',
       'city': 'Caruaru, PE',
       'address': 'Rua Silveira Martins, 340',
-      'distance': '1.5 km',
       'rating': 4.8,
-      'featuredService': 'Alongamento em Gel',
+      'reviews': 185,
+      'featuredService': 'Alongamento em Gel & Esmaltação',
       'price': 'R\$ 110,00',
       'isOpen': true,
       'location': LatLng(-8.2810, -35.9710),
     },
     {
-      'id': 'salon-6',
-      'name': 'L\'Étoile Spa & Estética',
+      'id': 'salon-10',
+      'name': 'Studio Divas Cabelo & Estética',
+      'category': 'Cabelo & Estética',
+      'city': 'Caruaru, PE',
+      'address': 'Rua Projetada, 75',
+      'rating': 4.9,
+      'reviews': 142,
+      'featuredService': 'Cronograma Capilar Premium & Escova',
+      'price': 'R\$ 130,00',
+      'isOpen': true,
+      'location': LatLng(-8.2750, -35.9680),
+    },
+    {
+      'id': 'salon-11',
+      'name': 'Espaço Renovar Dermo & Spa',
+      'category': 'Estética & Massagem',
+      'city': 'Caruaru, PE',
+      'address': 'Rua 15 de Novembro, 410',
+      'rating': 5.0,
+      'reviews': 118,
+      'featuredService': 'Peeling de Diamante & Massagem Sueca',
+      'price': 'R\$ 150,00',
+      'isOpen': true,
+      'location': LatLng(-8.2855, -35.9725),
+    },
+
+    // Recife, PE (~105 km de Palmares)
+    {
+      'id': 'salon-12',
+      'name': 'L\'Étoile Spa & Estética Premium',
       'category': 'Estética & Massagem',
       'city': 'Recife, PE',
       'address': 'Av. Boa Viagem, 3100',
-      'distance': '1.1 km',
       'rating': 5.0,
-      'featuredService': 'Massagem Relaxante com Pedras',
+      'reviews': 310,
+      'featuredService': 'Massagem Relaxante com Pedras Quentes',
       'price': 'R\$ 160,00',
       'isOpen': true,
       'location': LatLng(-8.1250, -34.8980),
     },
     {
-      'id': 'salon-7',
-      'name': 'Espaço Beleza & Arte',
-      'category': 'Cabelo & Barba',
-      'city': 'Garanhuns, PE',
-      'address': 'Av. Rui Barbosa, 890',
-      'distance': '750 m',
+      'id': 'salon-13',
+      'name': 'Ateliê dos Cachos & Cor',
+      'category': 'Cabelo',
+      'city': 'Recife, PE',
+      'address': 'Praça de Casa Forte, 450',
       'rating': 4.9,
-      'featuredService': 'Selagem Orgânica & Barboterapia',
+      'reviews': 245,
+      'featuredService': 'Corte a Seco Cachos & Tratamento Acidificante',
       'price': 'R\$ 95,00',
       'isOpen': true,
-      'location': LatLng(-8.8900, -36.4920),
+      'location': LatLng(-8.0320, -34.9180),
     },
     {
-      'id': 'salon-8',
+      'id': 'salon-14',
+      'name': 'Doutor Barba Gentleman Club',
+      'category': 'Barbearia',
+      'city': 'Recife, PE',
+      'address': 'Av. Conselheiro Aguiar, 1500',
+      'rating': 4.8,
+      'reviews': 190,
+      'featuredService': 'Barboterapia com Ozônio & Pigmentação',
+      'price': 'R\$ 70,00',
+      'isOpen': true,
+      'location': LatLng(-8.0980, -34.8870),
+    },
+    {
+      'id': 'salon-15',
+      'name': 'Royal Beauty Lounge',
+      'category': 'Cabelo & Sobrancelha',
+      'city': 'Recife, PE',
+      'address': 'Rua da Hora, 620',
+      'rating': 4.9,
+      'reviews': 160,
+      'featuredService': 'Design de Sobrancelha + Make Express',
+      'price': 'R\$ 120,00',
+      'isOpen': true,
+      'location': LatLng(-8.0410, -34.9010),
+    },
+
+    // Olinda, PE (~7 km do Recife)
+    {
+      'id': 'salon-16',
       'name': 'Ateliê dos Cachos Olinda',
       'category': 'Cabelo',
       'city': 'Olinda, PE',
       'address': 'Rua do Amparo, 210',
-      'distance': '600 m',
       'rating': 5.0,
+      'reviews': 130,
       'featuredService': 'Tratamento & Corte Especial Cachos',
       'price': 'R\$ 85,00',
       'isOpen': true,
       'location': LatLng(-8.0130, -34.8550),
     },
     {
-      'id': 'salon-9',
+      'id': 'salon-17',
+      'name': 'Barbearia Quatro Cantos',
+      'category': 'Barbearia',
+      'city': 'Olinda, PE',
+      'address': 'Rua de São Bento, 145',
+      'rating': 4.8,
+      'reviews': 112,
+      'featuredService': 'Corte Clássico & Alinhamento de Barba',
+      'price': 'R\$ 50,00',
+      'isOpen': true,
+      'location': LatLng(-8.0160, -34.8520),
+    },
+
+    // Garanhuns, PE
+    {
+      'id': 'salon-18',
+      'name': 'Espaço Beleza & Arte Suíça',
+      'category': 'Cabelo & Barba',
+      'city': 'Garanhuns, PE',
+      'address': 'Av. Rui Barbosa, 890',
+      'rating': 4.9,
+      'reviews': 105,
+      'featuredService': 'Selagem Orgânica & Barboterapia',
+      'price': 'R\$ 95,00',
+      'isOpen': true,
+      'location': LatLng(-8.8900, -36.4920),
+    },
+    {
+      'id': 'salon-19',
+      'name': 'Studio Bella Estética Avançada',
+      'category': 'Estética & Unhas',
+      'city': 'Garanhuns, PE',
+      'address': 'Rua XV de Novembro, 102',
+      'rating': 4.9,
+      'reviews': 88,
+      'featuredService': 'Revitalização Facial & Unhas em Gel',
+      'price': 'R\$ 105,00',
+      'isOpen': true,
+      'location': LatLng(-8.8920, -36.4950),
+    },
+
+    // Petrolina, PE
+    {
+      'id': 'salon-20',
       'name': 'Vale Estética & Bronze',
       'category': 'Estética & Sobrancelha',
       'city': 'Petrolina, PE',
       'address': 'Av. Cardoso de Sá, 1500',
-      'distance': '1.3 km',
       'rating': 4.8,
+      'reviews': 140,
       'featuredService': 'Design de Sobrancelha & Peeling',
       'price': 'R\$ 70,00',
       'isOpen': true,
       'location': LatLng(-9.3980, -40.5010),
     },
     {
-      'id': 'salon-10',
-      'name': 'Barbearia da Mata Sul',
-      'category': 'Barbearia & Cabelo',
-      'city': 'Água Preta, PE',
-      'address': 'Rua da Matriz, 55',
-      'distance': '400 m',
-      'rating': 4.7,
-      'featuredService': 'Corte Navalhado & Barba',
-      'price': 'R\$ 40,00',
+      'id': 'salon-21',
+      'name': 'Barbearia do Sertão Velho Chico',
+      'category': 'Barbearia',
+      'city': 'Petrolina, PE',
+      'address': 'Rua Souza Filho, 420',
+      'rating': 4.9,
+      'reviews': 96,
+      'featuredService': 'Corte Navalhado & Barba Terapia',
+      'price': 'R\$ 50,00',
       'isOpen': true,
-      'location': LatLng(-8.7060, -35.5310),
+      'location': LatLng(-9.3940, -40.5050),
     },
   ];
 
@@ -248,6 +416,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       builder: (modalContext) {
         String filterQuery = '';
         double tempRadius = _radiusKm;
+        LatLng tempCoords = _currentLocation;
 
         return StatefulBuilder(
           builder: (context, setModalState) {
@@ -261,6 +430,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   loc['city'].toString().toLowerCase().contains(q) ||
                   loc['address'].toString().toLowerCase().contains(q);
             }).toList();
+
+            int salonsCountInRadius(double r, LatLng coords) {
+              return _salons.where((s) {
+                final d = _calculateDistanceKm(coords, s['location'] as LatLng);
+                return d <= r;
+              }).length;
+            }
 
             return Padding(
               padding: EdgeInsets.only(
@@ -308,7 +484,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           onChanged: (val) =>
                               setModalState(() => filterQuery = val.trim()),
                           decoration: InputDecoration(
-                            hintText: 'Buscar rua, bairro ou cidade...',
+                            hintText: 'Buscar cidade, bairro ou rua...',
                             prefixIcon: const Icon(Icons.search, size: 20),
                             filled: true,
                             fillColor: colors.surfaceContainerHighest
@@ -338,7 +514,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               );
                               _radiusKm = tempRadius;
                             });
-                            _mapController.move(_currentLocation, 14.5);
+                            if (_showMap) {
+                              _mapController.move(_currentLocation, 14.5);
+                            }
                             Navigator.pop(modalContext);
                           },
                           borderRadius: BorderRadius.circular(12),
@@ -367,14 +545,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Usar minha localização atual',
+                                        'Usar minha localização atual (GPS)',
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               fontWeight: FontWeight.w700,
                                             ),
                                       ),
                                       Text(
-                                        'Ativa o GPS para encontrar salões próximos',
+                                        'Palmares, PE · Centro',
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
                                               color: colors.onSurfaceVariant,
@@ -389,39 +567,55 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                         ),
                         const SizedBox(height: 18),
-                        // Search Radius selector
-                        Text(
-                          'Raio máximo de busca: ${tempRadius.toInt()} km',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        // Search Radius selector with dynamic counts
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Raio máximo: ${tempRadius.toInt()} km',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              '${salonsCountInRadius(tempRadius, tempCoords)} salões no alcance',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
-                        Row(
-                          children: [2.0, 5.0, 10.0, 20.0].map((r) {
-                            final isSel = tempRadius == r;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text('${r.toInt()} km'),
-                                selected: isSel,
-                                onSelected: (_) {
-                                  setModalState(() => tempRadius = r);
-                                  setState(() => _radiusKm = r);
-                                },
-                                selectedColor: colors.primary,
-                                labelStyle: TextStyle(
-                                  color: isSel
-                                      ? colors.onPrimary
-                                      : colors.onSurface,
-                                  fontWeight: isSel
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  fontSize: 12,
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [5.0, 15.0, 30.0, 50.0, 100.0].map((r) {
+                              final isSel = tempRadius == r;
+                              final count = salonsCountInRadius(r, tempCoords);
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text('${r.toInt()} km ($count)'),
+                                  selected: isSel,
+                                  onSelected: (_) {
+                                    setModalState(() => tempRadius = r);
+                                    setState(() => _radiusKm = r);
+                                  },
+                                  selectedColor: colors.primary,
+                                  labelStyle: TextStyle(
+                                    color: isSel
+                                        ? colors.onPrimary
+                                        : colors.onSurface,
+                                    fontWeight: isSel
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    fontSize: 12,
+                                  ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
+                              );
+                            }).toList(),
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -432,7 +626,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        // Location list
+                        // Dynamic custom search if no match
                         if (filteredLocations.isEmpty && filterQuery.isNotEmpty)
                           ListTile(
                             contentPadding: EdgeInsets.zero,
@@ -460,11 +654,32 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             ),
                             trailing: const Icon(Icons.chevron_right, size: 18),
                             onTap: () {
+                              final q = filterQuery.toLowerCase();
+                              final match = _salons.firstWhere(
+                                (s) =>
+                                    s['city'].toString().toLowerCase().contains(q) ||
+                                    s['name'].toString().toLowerCase().contains(q),
+                                orElse: () => _suggestedLocations.firstWhere(
+                                  (l) => l['city'].toString().toLowerCase().contains(q),
+                                  orElse: () => {
+                                    'city': filterQuery,
+                                    'location': _currentLocation,
+                                  },
+                                ),
+                              );
+                              final foundCoords = (match['location'] ??
+                                  match['coords'] ??
+                                  _currentLocation) as LatLng;
+
                               setState(() {
-                                _currentCity = filterQuery;
+                                _currentCity = (match['city'] ?? filterQuery) as String;
                                 _currentAddress = filterQuery;
+                                _currentLocation = foundCoords;
                                 _radiusKm = tempRadius;
                               });
+                              if (_showMap) {
+                                _mapController.move(_currentLocation, 14.0);
+                              }
                               Navigator.pop(modalContext);
                             },
                           ),
@@ -519,7 +734,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 _currentLocation = loc['coords'] as LatLng;
                                 _radiusKm = tempRadius;
                               });
-                              _mapController.move(_currentLocation, 14.5);
+                              if (_showMap) {
+                                _mapController.move(_currentLocation, 14.5);
+                              }
                               Navigator.pop(modalContext);
                             },
                           );
@@ -541,80 +758,72 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    // Filter salons by location, category and search query
-    final filteredSalons = _salons.where((s) {
-      // City / region filter
-      final salonCity = s['city'].toString().toLowerCase();
-      final selectedCityRoot = _currentCity
-          .split(',')
-          .first
-          .trim()
-          .toLowerCase();
-      if (!salonCity.contains(selectedCityRoot) &&
-          _currentAddress != 'Localização Atual (GPS)') {
-        return false;
-      }
+    // Filter salons by real Haversine distance, category and query
+    final filteredSalons = _salons
+        .map((s) {
+          final loc = s['location'] as LatLng;
+          final distKm = _calculateDistanceKm(_currentLocation, loc);
+          return {
+            ...s,
+            'computedDist': distKm,
+          };
+        })
+        .where((s) {
+          final distKm = s['computedDist'] as double;
 
-      // Category filter
-      if (_selectedCategory != 'Todos' &&
-          !s['category'].toString().toLowerCase().contains(
-            _selectedCategory.toLowerCase(),
-          )) {
-        return false;
-      }
+          // Delimitação estrita do raio de busca
+          if (distKm > _radiusKm) {
+            return false;
+          }
 
-      // Query filter
-      final query = _searchController.text.trim().toLowerCase();
-      if (query.isNotEmpty) {
-        final name = s['name'].toString().toLowerCase();
-        final service = s['featuredService'].toString().toLowerCase();
-        final city = s['city'].toString().toLowerCase();
-        final address = s['address'].toString().toLowerCase();
-        return name.contains(query) ||
-            service.contains(query) ||
-            city.contains(query) ||
-            address.contains(query);
-      }
-      return true;
-    }).toList();
+          // Filtro de categoria
+          if (_selectedCategory != 'Todos' &&
+              !s['category'].toString().toLowerCase().contains(
+                _selectedCategory.toLowerCase(),
+              )) {
+            return false;
+          }
+
+          // Filtro de busca textual
+          final query = _searchController.text.trim().toLowerCase();
+          if (query.isNotEmpty) {
+            final name = s['name'].toString().toLowerCase();
+            final service = s['featuredService'].toString().toLowerCase();
+            final city = s['city'].toString().toLowerCase();
+            final address = s['address'].toString().toLowerCase();
+            final category = s['category'].toString().toLowerCase();
+            return name.contains(query) ||
+                service.contains(query) ||
+                city.contains(query) ||
+                address.contains(query) ||
+                category.contains(query);
+          }
+          return true;
+        })
+        .toList()
+      ..sort((a, b) {
+        final distA = a['computedDist'] as double;
+        final distB = b['computedDist'] as double;
+        return distA.compareTo(distB);
+      });
 
     return Scaffold(
       extendBody: true,
       body: SafeArea(
         child: Column(
           children: [
-            // Header
+            // Top Section (Location, Search bar, Categories)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'DESCOBRIR SALÕES',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  // iFood-Style Location Selector Bar
+                  // iFood-style Location Selector Bar
                   InkWell(
                     onTap: _openLocationPicker,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest.withValues(
-                          alpha: 0.25,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: colors.outline.withValues(alpha: 0.25),
-                        ),
-                      ),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
                           Icon(
@@ -632,24 +841,23 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                     Flexible(
                                       child: Text(
                                         _currentAddress,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.bodyMedium
+                                        style: theme.textTheme.titleSmall
                                             ?.copyWith(
                                               fontWeight: FontWeight.w800,
                                             ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                     const SizedBox(width: 4),
                                     Icon(
-                                      Icons.keyboard_arrow_down_rounded,
+                                      Icons.keyboard_arrow_down,
                                       size: 18,
                                       color: colors.primary,
                                     ),
                                   ],
                                 ),
                                 Text(
-                                  '$_currentCity · Raio ${_radiusKm.toInt()} km ativo',
+                                  '$_currentCity · Raio de ${_radiusKm.toInt()} km',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                     fontSize: 11,
@@ -660,23 +868,30 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                           IconButton(
                             icon: Icon(
-                              _showMap ? Icons.view_list : Icons.map_outlined,
+                              _showMap ? Icons.view_agenda_outlined : Icons.map_outlined,
+                              color: colors.primary,
                             ),
                             tooltip: _showMap ? 'Ocultar mapa' : 'Exibir mapa',
-                            onPressed: () =>
-                                setState(() => _showMap = !_showMap),
+                            onPressed: () {
+                              setState(() => _showMap = !_showMap);
+                              if (_showMap) {
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  _mapController.move(_currentLocation, 14.0);
+                                });
+                              }
+                            },
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   // Search Bar
                   TextField(
                     controller: _searchController,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      hintText: 'Buscar cortes, sobrancelhas...',
+                      hintText: 'Buscar cortes, barbas, unhas, clínicas...',
                       prefixIcon: const Icon(Icons.search, size: 20),
                       suffixIcon: _searchController.text.isNotEmpty
                           ? IconButton(
@@ -703,8 +918,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  // Categories Carousel as CIRCLES with ICONS
+                  const SizedBox(height: 12),
+                  // Categories Carousel
                   SizedBox(
                     height: 84,
                     child: ListView.separated(
@@ -788,6 +1003,60 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               ),
             ),
             const Divider(height: 1),
+            // Header stats & interactive toggle
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      setState(() => _showMap = !_showMap);
+                      if (_showMap) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          _mapController.move(_currentLocation, 14.0);
+                        });
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _showMap
+                                ? Icons.view_agenda_outlined
+                                : Icons.map_outlined,
+                            size: 16,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            _showMap ? 'Ver Lista' : 'Ver Mapa',
+                            style: TextStyle(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             // Map or Salons List
             Expanded(
               child: CustomScrollView(
@@ -795,10 +1064,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   if (_showMap)
                     SliverToBoxAdapter(
                       child: Container(
-                        height: 160,
-                        margin: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                        height: 220,
+                        margin: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: colors.outline.withValues(alpha: 0.3),
                           ),
@@ -808,16 +1077,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           mapController: _mapController,
                           options: MapOptions(
                             initialCenter: _currentLocation,
-                            initialZoom: 14.5,
+                            initialZoom: 14.0,
                           ),
                           children: [
                             TileLayer(
-                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                               userAgentPackageName: 'app.glow.mobile',
                             ),
                             MarkerLayer(
                               markers: [
-                                // User location pin
+                                // Current Location Pin
                                 Marker(
                                   point: _currentLocation,
                                   width: 32,
@@ -847,7 +1117,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                     ),
                                   ),
                                 ),
-                                // Salons pins
+                                // Salons Pins
                                 ...filteredSalons.map((s) {
                                   return Marker(
                                     point: s['location'] as LatLng,
@@ -909,7 +1179,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Tente aumentar o raio de busca ou selecionar outra cidade.',
+                              'Aumente o raio (${_radiusKm.toInt()} km) ou selecione outra cidade.',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
@@ -917,7 +1187,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             const SizedBox(height: 16),
                             FilledButton.tonal(
                               onPressed: _openLocationPicker,
-                              child: const Text('Alterar Localização'),
+                              child: const Text('Ajustar Raio / Localização'),
                             ),
                           ],
                         ),
@@ -925,10 +1195,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
                           final salon = filteredSalons[index];
+                          final distKm = salon['computedDist'] as double;
+                          final distLabel = distKm < 1.0
+                              ? '${(distKm * 1000).round()} m'
+                              : '${distKm.toStringAsFixed(1)} km';
+
                           return Card(
                             margin: const EdgeInsets.only(bottom: 14),
                             elevation: 0,
@@ -968,23 +1243,38 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Text(
-                                                salon['name'] as String,
-                                                style: theme
-                                                    .textTheme
-                                                    .titleMedium
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w700,
+                                              Row(
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                      salon['name'] as String,
+                                                      style: theme
+                                                          .textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
                                                     ),
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  const Icon(
+                                                    Icons.verified,
+                                                    size: 16,
+                                                    color: Colors.blueAccent,
+                                                  ),
+                                                ],
                                               ),
-                                              const SizedBox(height: 2),
+                                              const SizedBox(height: 3),
                                               Text(
-                                                '${salon['address']} · ${salon['distance']}',
+                                                '${salon['address']} · ${salon['city']} · $distLabel',
                                                 style: theme.textTheme.bodySmall
                                                     ?.copyWith(
                                                       color: colors
                                                           .onSurfaceVariant,
+                                                      fontSize: 11,
                                                     ),
                                               ),
                                             ],
@@ -1044,6 +1334,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                           style: theme.textTheme.bodyMedium
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w800,
+                                                color: colors.primary,
                                               ),
                                         ),
                                       ],
@@ -1063,7 +1354,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: const GlowBottomNav(currentIndex: 0),
     );
   }
 }

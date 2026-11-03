@@ -52,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 const SizedBox(height: 24),
                 Text(
-                  'GLOW',
+                  'Glow',
                   style: theme.textTheme.headlineLarge?.copyWith(
                     fontWeight: FontWeight.w900,
                     letterSpacing: 4.0,

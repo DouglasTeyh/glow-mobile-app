@@ -866,21 +866,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               ],
                             ),
                           ),
-                          IconButton(
-                            icon: Icon(
-                              _showMap ? Icons.view_agenda_outlined : Icons.map_outlined,
-                              color: colors.primary,
-                            ),
-                            tooltip: _showMap ? 'Ocultar mapa' : 'Exibir mapa',
-                            onPressed: () {
-                              setState(() => _showMap = !_showMap);
-                              if (_showMap) {
-                                WidgetsBinding.instance.addPostFrameCallback((_) {
-                                  _mapController.move(_currentLocation, 14.0);
-                                });
-                              }
-                            },
-                          ),
                         ],
                       ),
                     ),

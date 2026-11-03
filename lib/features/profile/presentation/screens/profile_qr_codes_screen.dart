@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../../shared/widgets/glow_button.dart';
 
 class ProfileQrCodesScreen extends StatefulWidget {
@@ -316,7 +315,6 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const GlowBottomNav(currentIndex: 2),
     );
   }
 }

@@ -15,20 +15,30 @@ import '../../features/execution/presentation/screens/execution_signature_screen
 import '../../features/history/presentation/screens/history_receipts_screen.dart';
 import '../../features/payment/presentation/screens/checkout_pix_screen.dart';
 import '../../features/profile/presentation/screens/profile_qr_codes_screen.dart';
+import '../../shared/widgets/glow_bottom_nav.dart';
 import 'app_routes.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.login,
     routes: [
-      GoRoute(path: '/', redirect: (context, state) => AppRoutes.login),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/',
+        redirect: (context, state) => AppRoutes.login,
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.login,
         name: AppRoutes.loginName,
         pageBuilder: (context, state) =>
             _buildFadePage(key: state.pageKey, child: const LoginScreen()),
       ),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.forgotPassword,
         name: AppRoutes.forgotPasswordName,
         pageBuilder: (context, state) => _buildSlideUpPage(
@@ -37,18 +47,66 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.dashboard,
         name: AppRoutes.dashboardName,
         pageBuilder: (context, state) =>
             _buildFadePage(key: state.pageKey, child: const DashboardScreen()),
       ),
-      GoRoute(
-        path: AppRoutes.discover,
-        name: AppRoutes.discoverName,
-        pageBuilder: (context, state) =>
-            _buildFadePage(key: state.pageKey, child: const DiscoverScreen()),
+      // Persistent Shell with steady floating navbar
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return Scaffold(
+            extendBody: true,
+            body: navigationShell,
+            bottomNavigationBar: GlowBottomNav(
+              currentIndex: navigationShell.currentIndex,
+              onTap: (index) => navigationShell.goBranch(
+                index,
+                initialLocation: index == navigationShell.currentIndex,
+              ),
+            ),
+          );
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.discover,
+                name: AppRoutes.discoverName,
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: DiscoverScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.history,
+                name: AppRoutes.historyName,
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: HistoryReceiptsScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                name: AppRoutes.profileName,
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: ProfileQrCodesScreen(),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
+      // Detail flows pushed onto root navigator with native Cupertino transitions
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.salon,
         name: AppRoutes.salonName,
         pageBuilder: (context, state) => CupertinoPage<void>(
@@ -57,6 +115,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.service,
         name: AppRoutes.serviceName,
         pageBuilder: (context, state) => CupertinoPage<void>(
@@ -65,6 +124,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.schedule,
         name: AppRoutes.scheduleName,
         pageBuilder: (context, state) => CupertinoPage<void>(
@@ -73,6 +133,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.checkout,
         name: AppRoutes.checkoutName,
         pageBuilder: (context, state) => CupertinoPage<void>(
@@ -81,6 +142,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.scanner,
         name: AppRoutes.scannerName,
         pageBuilder: (context, state) => _buildSlideUpPage(
@@ -89,27 +151,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.execution,
         name: AppRoutes.executionName,
         pageBuilder: (context, state) => CupertinoPage<void>(
           key: state.pageKey,
           child: const ExecutionSignatureScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.history,
-        name: AppRoutes.historyName,
-        pageBuilder: (context, state) => _buildFadePage(
-          key: state.pageKey,
-          child: const HistoryReceiptsScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.profile,
-        name: AppRoutes.profileName,
-        pageBuilder: (context, state) => _buildFadePage(
-          key: state.pageKey,
-          child: const ProfileQrCodesScreen(),
         ),
       ),
     ],

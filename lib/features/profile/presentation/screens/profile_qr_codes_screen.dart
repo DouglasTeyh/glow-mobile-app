@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/theme_provider.dart';
 import '../../../../shared/widgets/glow_button.dart';
 
-class ProfileQrCodesScreen extends StatefulWidget {
+class ProfileQrCodesScreen extends ConsumerStatefulWidget {
   const ProfileQrCodesScreen({super.key});
 
   @override
-  State<ProfileQrCodesScreen> createState() => _ProfileQrCodesScreenState();
+  ConsumerState<ProfileQrCodesScreen> createState() =>
+      _ProfileQrCodesScreenState();
 }
 
-class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
+class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
   final _pixKeyController = TextEditingController(
     text: 'douglas.tranquilino@pix.ifpe.edu.br',
   );
   bool _notificationsEnabled = true;
-  bool _darkMode = false;
 
   @override
   void dispose() {
@@ -288,8 +290,12 @@ class _ProfileQrCodesScreenState extends State<ProfileQrCodesScreen> {
                       subtitle: const Text(
                         'Estética Monochrome Luxury dark mode',
                       ),
-                      value: _darkMode,
-                      onChanged: (val) => setState(() => _darkMode = val),
+                      value: ref.watch(themeModeProvider) == ThemeMode.dark,
+                      onChanged: (val) {
+                        ref
+                            .read(themeModeProvider.notifier)
+                            .setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
+                      },
                     ),
                     const Divider(height: 1),
                     ListTile(

@@ -19,6 +19,19 @@ class GlowBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final bgColor = isDark
+        ? const Color(0xFF1C1C1E).withValues(alpha: 0.85)
+        : Colors.white.withValues(alpha: 0.88);
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.15)
+        : Colors.black.withValues(alpha: 0.08);
+    final shadowColor = isDark
+        ? Colors.black.withValues(alpha: 0.5)
+        : Colors.black.withValues(alpha: 0.08);
+
     return Container(
       margin: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
       height: 66,
@@ -27,8 +40,8 @@ class GlowBottomNav extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 20,
+            color: shadowColor,
+            blurRadius: isDark ? 24 : 20,
             offset: const Offset(0, 10),
           ),
         ],
@@ -36,14 +49,14 @@ class GlowBottomNav extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
             height: 66,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.35),
+              color: bgColor,
               borderRadius: BorderRadius.circular(32),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: borderColor,
                 width: 1.2,
               ),
             ),
@@ -56,6 +69,7 @@ class GlowBottomNav extends StatelessWidget {
                     activeIcon: _items[i].activeIcon,
                     label: _items[i].label,
                     isSelected: currentIndex == i,
+                    isDark: isDark,
                     onTap: () {
                       if (onTap != null) {
                         onTap!(i);
@@ -79,6 +93,7 @@ class _FloatingNavItem extends StatelessWidget {
     required this.activeIcon,
     required this.label,
     required this.isSelected,
+    required this.isDark,
     required this.onTap,
   });
 
@@ -86,12 +101,13 @@ class _FloatingNavItem extends StatelessWidget {
   final IconData activeIcon;
   final String label;
   final bool isSelected;
+  final bool isDark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    const selectedColor = Color(0xFF000000);
-    const unselectedColor = Colors.black45;
+    final selectedColor = isDark ? Colors.white : const Color(0xFF000000);
+    final unselectedColor = isDark ? const Color(0xFF8E8E93) : Colors.black45;
 
     return Expanded(
       child: Semantics(

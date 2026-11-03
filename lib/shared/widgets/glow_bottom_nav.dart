@@ -32,53 +32,65 @@ class GlowBottomNav extends StatelessWidget {
         ? Colors.black.withValues(alpha: 0.5)
         : Colors.black.withValues(alpha: 0.08);
 
-    return Container(
-      margin: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
-      height: 66,
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: [
-          BoxShadow(
-            color: shadowColor,
-            blurRadius: isDark ? 24 : 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            height: 66,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: borderColor,
-                width: 1.2,
-              ),
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return SafeArea(
+      top: false,
+      left: false,
+      right: false,
+      bottom: true,
+      child: Container(
+        margin: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          bottom: bottomInset > 0 ? 8 : 16,
+        ),
+        height: 64,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(
+              color: shadowColor,
+              blurRadius: isDark ? 24 : 20,
+              offset: const Offset(0, 8),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int i = 0; i < _items.length; i++)
-                  _FloatingNavItem(
-                    icon: _items[i].icon,
-                    activeIcon: _items[i].activeIcon,
-                    label: _items[i].label,
-                    isSelected: currentIndex == i,
-                    isDark: isDark,
-                    onTap: () {
-                      if (onTap != null) {
-                        onTap!(i);
-                      } else if (currentIndex != i) {
-                        context.go(_items[i].route);
-                      }
-                    },
-                  ),
-              ],
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              height: 64,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(
+                  color: borderColor,
+                  width: 1.2,
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int i = 0; i < _items.length; i++)
+                    _FloatingNavItem(
+                      icon: _items[i].icon,
+                      activeIcon: _items[i].activeIcon,
+                      label: _items[i].label,
+                      isSelected: currentIndex == i,
+                      isDark: isDark,
+                      onTap: () {
+                        if (onTap != null) {
+                          onTap!(i);
+                        } else if (currentIndex != i) {
+                          context.go(_items[i].route);
+                        }
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
         ),

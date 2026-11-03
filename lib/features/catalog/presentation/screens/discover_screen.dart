@@ -39,7 +39,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   LatLng _currentLocation = const LatLng(-8.6833, -35.5922);
 
   final List<Map<String, dynamic>> _categories = const [
-    {'label': 'Todos', 'icon': Icons.auto_awesome},
+    {'label': 'Todos', 'icon': Icons.grid_view_rounded},
     {'label': 'Cabelo', 'icon': Icons.content_cut},
     {'label': 'Barba', 'icon': Icons.face_retouching_natural},
     {'label': 'Unhas', 'icon': Icons.brush_outlined},

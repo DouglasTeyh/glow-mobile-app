@@ -22,7 +22,7 @@ class GlowPlaceholderScreen extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('GLOW')),
+      appBar: AppBar(title: const Text('Glow')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),

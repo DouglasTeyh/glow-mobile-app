@@ -161,7 +161,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
-      appBar: AppBar(title: const Text('GLOW')),
+      appBar: AppBar(title: const Text('Glow')),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

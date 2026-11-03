@@ -11,6 +11,12 @@ class GlowBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int>? onTap;
 
+  static const _items = [
+    (icon: Icons.explore_outlined, activeIcon: Icons.explore, label: 'Explorar', route: AppRoutes.discover),
+    (icon: Icons.calendar_today_outlined, activeIcon: Icons.calendar_today, label: 'Reservas', route: AppRoutes.history),
+    (icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Perfil', route: AppRoutes.profile),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -44,45 +50,20 @@ class GlowBottomNav extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _FloatingNavItem(
-                  icon: Icons.explore_outlined,
-                  activeIcon: Icons.explore,
-                  label: 'Explorar',
-                  isSelected: currentIndex == 0,
-                  onTap: () {
-                    if (onTap != null) {
-                      onTap!(0);
-                    } else if (currentIndex != 0) {
-                      context.go(AppRoutes.discover);
-                    }
-                  },
-                ),
-                _FloatingNavItem(
-                  icon: Icons.calendar_today_outlined,
-                  activeIcon: Icons.calendar_today,
-                  label: 'Reservas',
-                  isSelected: currentIndex == 1,
-                  onTap: () {
-                    if (onTap != null) {
-                      onTap!(1);
-                    } else if (currentIndex != 1) {
-                      context.go(AppRoutes.history);
-                    }
-                  },
-                ),
-                _FloatingNavItem(
-                  icon: Icons.person_outline_rounded,
-                  activeIcon: Icons.person_rounded,
-                  label: 'Perfil',
-                  isSelected: currentIndex == 2,
-                  onTap: () {
-                    if (onTap != null) {
-                      onTap!(2);
-                    } else if (currentIndex != 2) {
-                      context.go(AppRoutes.profile);
-                    }
-                  },
-                ),
+                for (int i = 0; i < _items.length; i++)
+                  _FloatingNavItem(
+                    icon: _items[i].icon,
+                    activeIcon: _items[i].activeIcon,
+                    label: _items[i].label,
+                    isSelected: currentIndex == i,
+                    onTap: () {
+                      if (onTap != null) {
+                        onTap!(i);
+                      } else if (currentIndex != i) {
+                        context.go(_items[i].route);
+                      }
+                    },
+                  ),
               ],
             ),
           ),

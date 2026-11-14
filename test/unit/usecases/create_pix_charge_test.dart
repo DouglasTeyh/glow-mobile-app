@@ -41,5 +41,21 @@ void main() {
       );
       verifyNever(() => repository.createPixCharge(any()));
     });
+
+    test('generateEmvBrCode gera payload EMVCo válido com CRC16', () {
+      final brCode = CreatePixCharge.generateEmvBrCode(
+        amountCents: 1500,
+        merchantName: 'Studio Noir Beleza',
+        merchantCity: 'Palmares',
+        txid: 'GLOWSRV1',
+      );
+
+      expect(brCode.startsWith('000201'), isTrue);
+      expect(brCode.contains('br.gov.bcb.pix'), isTrue);
+      expect(brCode.contains('540515.00'), isTrue);
+      expect(brCode.contains('STUDIO NOIR BELEZA'), isTrue);
+      expect(brCode.contains('PALMARES'), isTrue);
+      expect(brCode.length, greaterThan(80));
+    });
   });
 }

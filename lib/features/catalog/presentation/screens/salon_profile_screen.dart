@@ -1,54 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
+import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
-class SalonProfileScreen extends StatelessWidget {
+class SalonProfileScreen extends ConsumerWidget {
   const SalonProfileScreen({super.key});
 
+  static const List<SelectedServiceData> _catalogServices = [
+    SelectedServiceData(
+      id: 'srv-1',
+      name: 'Corte Feminino + Escova Modeladora',
+      description:
+          'Lavagem especial com shampoo hidratante, corte personalizado de acordo com o visagismo do cliente e finalização com escova modeladora e protetor térmico premium.',
+      durationMinutes: 45,
+      priceCents: 7500,
+      category: 'Cabelo',
+    ),
+    SelectedServiceData(
+      id: 'srv-2',
+      name: 'Corte Degradê / Fade Navalhado',
+      description:
+          'Corte degradê na zero ou navalhado com acabamento de precisão, lavagem refrescante e modelagem com pomada matte.',
+      durationMinutes: 35,
+      priceCents: 4000,
+      category: 'Cabelo',
+    ),
+    SelectedServiceData(
+      id: 'srv-3',
+      name: 'Barboterapia & Toalha Quente',
+      description:
+          'Ritual clássico de barbearia com vapor de ozônio, toalha quente aromática, navalha descartável e pós-barba calmante.',
+      durationMinutes: 30,
+      priceCents: 3500,
+      category: 'Barba',
+    ),
+    SelectedServiceData(
+      id: 'srv-4',
+      name: 'Design de Sobrancelha com Henna',
+      description:
+          'Mapeamento geométrico facial, epilação de alta precisão com linha egípcia e aplicação opcional de henna natural.',
+      durationMinutes: 30,
+      priceCents: 3000,
+      category: 'Estética',
+    ),
+    SelectedServiceData(
+      id: 'srv-5',
+      name: 'Manicure & Pedicure Completo',
+      description:
+          'Cuticulagem combinada, esfoliação hidratante para pés e mãos, massagem relaxante e esmaltação de longa duração.',
+      durationMinutes: 60,
+      priceCents: 5500,
+      category: 'Unhas',
+    ),
+  ];
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-
-    final services = [
-      {
-        'id': 'srv-1',
-        'name': 'Corte Feminino + Escova',
-        'duration': '45 min',
-        'price': 'R\$ 75,00',
-        'category': 'Cabelo',
-      },
-      {
-        'id': 'srv-2',
-        'name': 'Corte Degradê / Fade',
-        'duration': '35 min',
-        'price': 'R\$ 40,00',
-        'category': 'Cabelo',
-      },
-      {
-        'id': 'srv-3',
-        'name': 'Barboterapia & Toalha Quente',
-        'duration': '30 min',
-        'price': 'R\$ 35,00',
-        'category': 'Barba',
-      },
-      {
-        'id': 'srv-4',
-        'name': 'Design de Sobrancelha',
-        'duration': '25 min',
-        'price': 'R\$ 30,00',
-        'category': 'Estética',
-      },
-      {
-        'id': 'srv-5',
-        'name': 'Manicure & Pedicure Completo',
-        'duration': '50 min',
-        'price': 'R\$ 55,00',
-        'category': 'Unhas',
-      },
-    ];
+    final salon = ref.watch(bookingFlowProvider).salon;
 
     return Scaffold(
       body: CustomScrollView(
@@ -89,11 +102,15 @@ class SalonProfileScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.storefront, size: 54, color: colors.primary),
                       const SizedBox(height: 8),
-                      Text(
-                        'STUDIO NOIR BELEZA',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          letterSpacing: 2.0,
-                          fontWeight: FontWeight.w900,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Text(
+                          salon.name.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
                     ],
@@ -121,7 +138,7 @@ class SalonProfileScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Cabelo & Estética',
+                          salon.category,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
@@ -134,13 +151,13 @@ class SalonProfileScreen extends StatelessWidget {
                           const Icon(Icons.star, size: 18, color: Colors.amber),
                           const SizedBox(width: 4),
                           Text(
-                            '4.9',
+                            salon.rating.toStringAsFixed(1),
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           Text(
-                            ' (128 avaliações)',
+                            ' (${salon.reviews} avaliações)',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
@@ -151,7 +168,7 @@ class SalonProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Studio Noir Beleza & Spa',
+                    salon.name,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -163,7 +180,7 @@ class SalonProfileScreen extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          'Rua da Aurora, 140 · Centro, Palmares - PE',
+                          '${salon.address} · ${salon.city}',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -184,7 +201,7 @@ class SalonProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Aberto agora · Fecha às 19:00',
+                        'Aberto agora · Fecha às 18:00',
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -196,7 +213,15 @@ class SalonProfileScreen extends StatelessWidget {
                     label: 'Ver rota no mapa externo',
                     variant: GlowButtonVariant.secondary,
                     icon: Icons.directions_outlined,
-                    onPressed: () {},
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Rota GPS traçada para ${salon.address}, ${salon.city}',
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -264,7 +289,7 @@ class SalonProfileScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${services.length} disponíveis',
+                        '${_catalogServices.length} disponíveis',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -275,10 +300,10 @@ class SalonProfileScreen extends StatelessWidget {
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: services.length,
+                    itemCount: _catalogServices.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      final item = services[index];
+                      final item = _catalogServices[index];
                       return Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
@@ -294,21 +319,21 @@ class SalonProfileScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    item['name'] as String,
+                                    item.name,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${item['duration']} · ${item['category']}',
+                                    '${item.durationMinutes} min · ${item.category} · Sinal Pix: ${item.formattedDeposit}',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    item['price'] as String,
+                                    item.formattedPrice,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -317,7 +342,12 @@ class SalonProfileScreen extends StatelessWidget {
                               ),
                             ),
                             FilledButton(
-                              onPressed: () => context.go(AppRoutes.service),
+                              onPressed: () {
+                                ref
+                                    .read(bookingFlowProvider.notifier)
+                                    .selectService(item);
+                                context.go(AppRoutes.service);
+                              },
                               child: const Text('Detalhes'),
                             ),
                           ],

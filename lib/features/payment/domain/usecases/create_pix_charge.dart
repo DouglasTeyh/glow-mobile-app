@@ -64,15 +64,15 @@ class CreatePixCharge {
     );
 
     final payloadWithoutCrc =
-        emvField('00', '01') +
-        merchantAccount +
-        emvField('52', '0000') +
-        emvField('53', '986') +
-        emvField('54', amountFormatted) +
-        emvField('58', 'BR') +
-        emvField('59', safeName) +
-        emvField('60', safeCity) +
-        additionalData +
+        '${emvField('00', '01')}'
+        '$merchantAccount'
+        '${emvField('52', '0000')}'
+        '${emvField('53', '986')}'
+        '${emvField('54', amountFormatted)}'
+        '${emvField('58', 'BR')}'
+        '${emvField('59', safeName)}'
+        '${emvField('60', safeCity)}'
+        '$additionalData'
         '6304';
 
     final crc = computeCrc16(payloadWithoutCrc);

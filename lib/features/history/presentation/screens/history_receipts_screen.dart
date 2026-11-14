@@ -1,60 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/database/database_providers.dart';
+import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
-class HistoryReceiptsScreen extends StatefulWidget {
+class HistoryReceiptsScreen extends ConsumerStatefulWidget {
   const HistoryReceiptsScreen({super.key});
 
   @override
-  State<HistoryReceiptsScreen> createState() => _HistoryReceiptsScreenState();
+  ConsumerState<HistoryReceiptsScreen> createState() =>
+      _HistoryReceiptsScreenState();
 }
 
-class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
+class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
   int _tabIndex = 0;
-
-  final _bookings = [
-    {
-      'id': 'bk-01',
-      'salon': 'Studio Noir Beleza',
-      'service': 'Corte Feminino + Escova',
-      'professional': 'Lucas P.',
-      'date': 'Hoje, 31 de Outubro',
-      'time': '10:30',
-      'total': 'R\$ 75,00',
-      'deposit': 'R\$ 15,00 (Pago via Pix)',
-      'status': 'Confirmado',
-      'isScheduled': true,
-    },
-    {
-      'id': 'bk-02',
-      'salon': 'Studio Noir Beleza',
-      'service': 'Hidratação Profunda Argan',
-      'professional': 'Carla M.',
-      'date': '18 de Outubro, 2026',
-      'time': '14:00',
-      'total': 'R\$ 80,00',
-      'deposit': 'R\$ 16,00 (Pago via Pix)',
-      'status': 'Concluído',
-      'isScheduled': false,
-      'hasReceipt': true,
-      'rating': 5.0,
-    },
-    {
-      'id': 'bk-03',
-      'salon': 'Barbearia Imperial',
-      'service': 'Barboterapia & Toalha Quente',
-      'professional': 'Mateus Silva',
-      'date': '05 de Outubro, 2026',
-      'time': '16:30',
-      'total': 'R\$ 45,00',
-      'deposit': 'R\$ 9,00 (Pago via Pix)',
-      'status': 'Concluído',
-      'isScheduled': false,
-      'hasReceipt': true,
-      'rating': 4.8,
-    },
-  ];
 
   void _downloadReceipt(String id) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -69,7 +30,7 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
 
   void _showRatingDialog(String salon) {
     double currentRating = 5.0;
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDlgState) => AlertDialog(
@@ -121,8 +82,17 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final bookings = ref.watch(bookingFlowProvider).bookingsHistory;
+    final syncState = ref.watch(offlineSyncControllerProvider);
 
-    final displayedList = _bookings.where((b) {
+    final scheduledCount = bookings
+        .where((b) => b['isScheduled'] == true)
+        .length;
+    final completedCount = bookings
+        .where((b) => b['isScheduled'] == false)
+        .length;
+
+    final displayedList = bookings.where((b) {
       if (_tabIndex == 0) return b['isScheduled'] == true;
       if (_tabIndex == 1) return b['isScheduled'] == false;
       return false;
@@ -145,6 +115,27 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                       letterSpacing: 1.5,
                     ),
                   ),
+                  if (syncState.pendingItems.isNotEmpty)
+                    TextButton.icon(
+                      icon: const Icon(Icons.sync, size: 16),
+                      label: Text(
+                        'Sincronizar (${syncState.pendingItems.length})',
+                      ),
+                      onPressed: () async {
+                        final count = await ref
+                            .read(offlineSyncControllerProvider.notifier)
+                            .syncPendingOperations();
+                        if (context.mounted && count > 0) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '$count reserva(s) sincronizada(s) do Drift para nuvem!',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                 ],
               ),
             ),
@@ -187,7 +178,7 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                 children: [
                   Expanded(
                     child: ChoiceChip(
-                      label: const Center(child: Text('Agendados (1)')),
+                      label: Center(child: Text('Agendados ($scheduledCount)')),
                       selected: _tabIndex == 0,
                       onSelected: (_) => setState(() => _tabIndex = 0),
                     ),
@@ -195,7 +186,9 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: ChoiceChip(
-                      label: const Center(child: Text('Concluídos (2)')),
+                      label: Center(
+                        child: Text('Concluídos ($completedCount)'),
+                      ),
                       selected: _tabIndex == 1,
                       onSelected: (_) => setState(() => _tabIndex = 1),
                     ),
@@ -228,12 +221,16 @@ class _HistoryReceiptsScreenState extends State<HistoryReceiptsScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              b['salon'] as String,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
+                            Expanded(
+                              child: Text(
+                                b['salon'] as String,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,

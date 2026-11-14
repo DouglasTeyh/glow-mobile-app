@@ -1,27 +1,57 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/database/database_providers.dart';
 import '../../../../shared/widgets/glow_button.dart';
+import '../../../booking/presentation/providers/booking_flow_provider.dart';
+import '../../domain/usecases/create_pix_charge.dart';
 
-class CheckoutPixScreen extends StatefulWidget {
+class CheckoutPixScreen extends ConsumerStatefulWidget {
   const CheckoutPixScreen({super.key});
 
   @override
-  State<CheckoutPixScreen> createState() => _CheckoutPixScreenState();
+  ConsumerState<CheckoutPixScreen> createState() => _CheckoutPixScreenState();
 }
 
-class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
-  static const _pixCode =
-      '00020126580014br.gov.bcb.pix0136123e4567-e89b-12d3-a456-426614174000520400005303986540515.005802BR5918STUDIO NOIR BELEZA6008PALMARES62070503***6304ABCD';
-
+class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
   bool _copied = false;
   bool _isProcessing = false;
+  int _remainingSeconds = 600; // 10:00 minutos
+  Timer? _countdownTimer;
 
-  void _copyToClipboard() {
-    Clipboard.setData(const ClipboardData(text: _pixCode));
+  @override
+  void initState() {
+    super.initState();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      if (_remainingSeconds > 0) {
+        setState(() => _remainingSeconds--);
+      } else {
+        timer.cancel();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  String get _formattedCountdown {
+    final minutes = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_remainingSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  void _copyToClipboard(String pixCode) {
+    Clipboard.setData(ClipboardData(text: pixCode));
     setState(() => _copied = true);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -31,43 +61,83 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
     );
   }
 
-  void _simulatePayment() {
+  Future<void> _confirmPayment(String pixCode) async {
     setState(() => _isProcessing = true);
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (!mounted) return;
-      setState(() => _isProcessing = false);
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => AlertDialog(
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.green),
-              SizedBox(width: 8),
-              Text('Reserva Confirmada!'),
-            ],
-          ),
-          content: const Text(
-            'Seu sinal de R\$ 15,00 via Pix foi compensado. O slot está garantido na agenda do Studio Noir Beleza.',
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                context.go(AppRoutes.history);
-              },
-              child: const Text('Ver Meus Agendamentos'),
+    final isOffline = ref.read(isOfflineProvider);
+    final bookingRecord = ref
+        .read(bookingFlowProvider.notifier)
+        .confirmCurrentBooking(isOffline: isOffline);
+
+    if (isOffline) {
+      await ref
+          .read(offlineSyncControllerProvider.notifier)
+          .enqueueOperation(
+            entity: 'bookings',
+            operation: 'CREATE_AND_CONFIRM_PIX',
+            payload: {
+              ...bookingRecord,
+              'pix_payload': pixCode,
+            },
+          );
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    setState(() => _isProcessing = false);
+
+    final flow = ref.read(bookingFlowProvider);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(
+              isOffline ? Icons.cloud_upload_outlined : Icons.check_circle,
+              color: isOffline ? Colors.orange : Colors.green,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isOffline
+                    ? 'Salvo na Fila Offline!'
+                    : 'Reserva Confirmada!',
+              ),
             ),
           ],
         ),
-      );
-    });
+        content: Text(
+          isOffline
+              ? 'Modo Avião ativo: seu agendamento e o sinal de ${flow.service.formattedDeposit} foram gravados no banco local SQLite (Drift) e serão sincronizados automaticamente ao reconectar.'
+              : 'Seu sinal de ${flow.service.formattedDeposit} via Pix foi compensado. O slot está garantido na agenda de ${flow.salon.name}.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.go(AppRoutes.history);
+            },
+            child: const Text('Ver Meus Agendamentos'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final flow = ref.watch(bookingFlowProvider);
+    final isOffline = ref.watch(isOfflineProvider);
+    final dayInfo = BookingFlowState.scheduleDays[flow.selectedDayIndex];
+
+    final pixCode = CreatePixCharge.generateEmvBrCode(
+      amountCents: flow.service.depositCents,
+      merchantName: flow.salon.name,
+      merchantCity: flow.salon.city.split(',').first,
+      txid: 'GLOW${flow.service.id.replaceAll('-', '').toUpperCase()}',
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -96,7 +166,9 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'PAGAMENTO INSTANTÂNEO',
+                      isOffline
+                          ? 'MODO OFFLINE (DRIFT SQLITE)'
+                          : 'PAGAMENTO INSTANTÂNEO',
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.0,
@@ -144,8 +216,8 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              // Values breakdown
+              const SizedBox(height: 16),
+              // Booking Summary & Values breakdown
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -155,7 +227,23 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                   ),
                 ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      '${flow.salon.name} · ${flow.selectedProfessional}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${flow.service.name} (${dayInfo['day']} ${dayInfo['num']}/11 às ${flow.selectedSlotTime})',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Divider(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -166,7 +254,7 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                           ),
                         ),
                         Text(
-                          'R\$ 75,00',
+                          flow.service.formattedPrice,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -184,7 +272,7 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                           ),
                         ),
                         Text(
-                          'R\$ 15,00',
+                          flow.service.formattedDeposit,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w900,
                             color: colors.primary,
@@ -203,7 +291,7 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                           ),
                         ),
                         Text(
-                          'R\$ 60,00',
+                          flow.service.formattedRemaining,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
@@ -230,7 +318,7 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                     ],
                   ),
                   child: QrImageView(
-                    data: _pixCode,
+                    data: pixCode,
                     version: QrVersions.auto,
                     size: 190.0,
                     backgroundColor: Colors.white,
@@ -244,7 +332,7 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                   const Icon(Icons.timer_outlined, size: 16),
                   const SizedBox(width: 4),
                   Text(
-                    'Expiração: 10:00 minutos',
+                    'Expiração: $_formattedCountdown minutos',
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -266,7 +354,7 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                   ),
                 ),
                 child: Text(
-                  _pixCode,
+                  pixCode,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
@@ -277,14 +365,14 @@ class _CheckoutPixScreenState extends State<CheckoutPixScreen> {
                 label: _copied ? 'Código Pix Copiado!' : 'Copiar Código Pix',
                 variant: GlowButtonVariant.secondary,
                 icon: _copied ? Icons.check : Icons.copy,
-                onPressed: _copyToClipboard,
+                onPressed: () => _copyToClipboard(pixCode),
               ),
               const SizedBox(height: 12),
               GlowButton(
                 label: 'Confirmar Pagamento (Simular)',
                 isLoading: _isProcessing,
                 icon: Icons.check_circle_outline,
-                onPressed: _simulatePayment,
+                onPressed: () => _confirmPayment(pixCode),
               ),
             ],
           ),

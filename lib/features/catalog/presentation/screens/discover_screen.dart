@@ -2,10 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/database/database_providers.dart';
+import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
 double _calculateDistanceKm(LatLng a, LatLng b) {
   const p = 0.017453292519943295; // pi / 180
@@ -18,14 +21,14 @@ double _calculateDistanceKm(LatLng a, LatLng b) {
   return 12742 * math.asin(math.sqrt(math.max(0.0, c)));
 }
 
-class DiscoverScreen extends StatefulWidget {
+class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
 
   @override
-  State<DiscoverScreen> createState() => _DiscoverScreenState();
+  ConsumerState<DiscoverScreen> createState() => _DiscoverScreenState();
 }
 
-class _DiscoverScreenState extends State<DiscoverScreen> {
+class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   final MapController _mapController = MapController();
   final _searchController = TextEditingController();
 
@@ -818,58 +821,169 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // iFood-style Location Selector Bar
-                  InkWell(
-                    onTap: _openLocationPicker,
-                    borderRadius: BorderRadius.circular(12),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.location_on,
-                            size: 20,
-                            color: colors.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  // iFood-style Location Selector Bar + Airplane Mode Toggle
+                  Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: _openLocationPicker,
+                          borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
                               children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        _currentAddress,
-                                        style: theme.textTheme.titleSmall
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Icon(
-                                      Icons.keyboard_arrow_down,
-                                      size: 18,
-                                      color: colors.primary,
-                                    ),
-                                  ],
+                                Icon(
+                                  Icons.location_on,
+                                  size: 20,
+                                  color: colors.primary,
                                 ),
-                                Text(
-                                  '$_currentCity · Raio de ${_radiusKm.toInt()} km',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                    fontSize: 11,
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              _currentAddress,
+                                              style: theme.textTheme.titleSmall
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            Icons.keyboard_arrow_down,
+                                            size: 18,
+                                            color: colors.primary,
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        '$_currentCity · Raio de ${_radiusKm.toInt()} km',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: colors.onSurfaceVariant,
+                                              fontSize: 11,
+                                            ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () async {
+                          final currentlyOffline = ref.read(isOfflineProvider);
+                          ref.read(airplaneModeProvider.notifier).toggle();
+                          if (currentlyOffline) {
+                            final synced = await ref
+                                .read(offlineSyncControllerProvider.notifier)
+                                .syncPendingOperations();
+                            if (context.mounted && synced > 0) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    '$synced reserva(s) da fila Drift sincronizada(s) com o servidor!',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ref.watch(isOfflineProvider)
+                                ? colors.primary
+                                : colors.surfaceContainerHighest.withValues(
+                                    alpha: 0.45,
+                                  ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: colors.outline.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                ref.watch(isOfflineProvider)
+                                    ? Icons.airplanemode_active
+                                    : Icons.cloud_done_outlined,
+                                size: 14,
+                                color: ref.watch(isOfflineProvider)
+                                    ? colors.onPrimary
+                                    : colors.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                ref.watch(isOfflineProvider)
+                                    ? 'Offline (${ref.watch(offlineSyncControllerProvider).pendingItems.length})'
+                                    : 'Online',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: ref.watch(isOfflineProvider)
+                                      ? colors.onPrimary
+                                      : colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (ref.watch(isOfflineProvider)) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest.withValues(
+                          alpha: 0.5,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: colors.outline.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.storage_rounded,
+                            size: 16,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Modo Avião Ativo · Catálogo carregado do cache SQLite (Drift). Agendamentos entram na fila offline.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ),
+                  ],
                   const SizedBox(height: 10),
                   // Search Bar
                   TextField(
@@ -1200,7 +1314,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                             ),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(16),
-                              onTap: () => context.go(AppRoutes.salon),
+                              onTap: () {
+                                ref
+                                    .read(bookingFlowProvider.notifier)
+                                    .selectSalon(salon);
+                                context.go(AppRoutes.salon);
+                              },
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
                                 child: Column(

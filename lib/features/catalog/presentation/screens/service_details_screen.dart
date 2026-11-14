@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
+import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
-class ServiceDetailsScreen extends StatelessWidget {
+class ServiceDetailsScreen extends ConsumerWidget {
   const ServiceDetailsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final flow = ref.watch(bookingFlowProvider);
+    final salon = flow.salon;
+    final service = flow.service;
 
     return Scaffold(
       appBar: AppBar(
@@ -39,7 +44,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'SERVIÇO EXCLUSIVO',
+                      service.category.toUpperCase(),
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.0,
@@ -47,18 +52,21 @@ class ServiceDetailsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(
-                    'Studio Noir Beleza',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      salon.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               Text(
-                'Corte Feminino + Escova Modeladora',
+                service.name,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -81,7 +89,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                         const Icon(Icons.schedule, size: 16),
                         const SizedBox(width: 6),
                         Text(
-                          '45 minutos',
+                          '${service.durationMinutes} minutos',
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -100,7 +108,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'R\$ 75,00',
+                      service.formattedPrice,
                       style: TextStyle(
                         color: colors.onPrimary,
                         fontWeight: FontWeight.bold,
@@ -138,7 +146,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Para confirmar seu agendamento, é cobrado um sinal de 20% (R\$ 15,00) via Pix no momento da reserva. O valor é 100% deduzido no atendimento presencial.',
+                      'Para confirmar seu agendamento, é cobrado um sinal de 20% (${service.formattedDeposit}) via Pix no momento da reserva. O valor é 100% deduzido no atendimento presencial.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                         height: 1.4,
@@ -157,7 +165,7 @@ class ServiceDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Lavagem especial com shampoo hidratante, corte personalizado de acordo com o visagismo do cliente e finalização com escova modeladora e protetor térmico premium.',
+                service.description,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                   height: 1.5,
@@ -178,6 +186,10 @@ class ServiceDetailsScreen extends StatelessWidget {
                     name: 'Lucas P.',
                     specialty: 'Master Stylist',
                     rating: '4.9',
+                    isSelected: flow.selectedProfessional == 'Lucas P.',
+                    onTap: () => ref
+                        .read(bookingFlowProvider.notifier)
+                        .selectProfessional('Lucas P.'),
                     colors: colors,
                     theme: theme,
                   ),
@@ -186,6 +198,10 @@ class ServiceDetailsScreen extends StatelessWidget {
                     name: 'Carla M.',
                     specialty: 'Colorista & Visagista',
                     rating: '5.0',
+                    isSelected: flow.selectedProfessional == 'Carla M.',
+                    onTap: () => ref
+                        .read(bookingFlowProvider.notifier)
+                        .selectProfessional('Carla M.'),
                     colors: colors,
                     theme: theme,
                   ),
@@ -226,6 +242,8 @@ class _ProfessionalCard extends StatelessWidget {
     required this.name,
     required this.specialty,
     required this.rating,
+    required this.isSelected,
+    required this.onTap,
     required this.colors,
     required this.theme,
   });
@@ -233,56 +251,70 @@ class _ProfessionalCard extends StatelessWidget {
   final String name;
   final String specialty;
   final String rating;
+  final bool isSelected;
+  final VoidCallback onTap;
   final ColorScheme colors;
   final ThemeData theme;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: colors.surfaceContainerHighest,
-              child: Icon(Icons.person, color: colors.primary),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? colors.primary.withValues(alpha: 0.08)
+                : null,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected
+                  ? colors.primary
+                  : colors.outline.withValues(alpha: 0.3),
+              width: isSelected ? 1.8 : 1.0,
             ),
-            const SizedBox(height: 8),
-            Text(
-              name,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+          ),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: colors.surfaceContainerHighest,
+                child: Icon(Icons.person, color: colors.primary),
               ),
-            ),
-            Text(
-              specialty,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                fontSize: 10,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.star, size: 12, color: Colors.amber),
-                const SizedBox(width: 2),
-                Text(
-                  rating,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11,
-                  ),
+              const SizedBox(height: 8),
+              Text(
+                name,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
-            ),
-          ],
+              ),
+              Text(
+                specialty,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 10,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.star, size: 12, color: Colors.amber),
+                  const SizedBox(width: 2),
+                  Text(
+                    rating,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

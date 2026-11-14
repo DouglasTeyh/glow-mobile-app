@@ -1,50 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
+import '../providers/booking_flow_provider.dart';
 
-class ScheduleSelectionScreen extends StatefulWidget {
+class ScheduleSelectionScreen extends ConsumerWidget {
   const ScheduleSelectionScreen({super.key});
 
-  @override
-  State<ScheduleSelectionScreen> createState() =>
-      _ScheduleSelectionScreenState();
-}
-
-class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
-  String _selectedProfessional = 'Lucas P.';
-  int _selectedDayIndex = 1;
-  String _selectedSlot = '10:30';
-
-  final List<String> _professionals = ['Lucas P.', 'Carla M.'];
-
-  final List<Map<String, String>> _days = [
-    {'day': 'SEG', 'num': '26'},
-    {'day': 'TER', 'num': '27'},
-    {'day': 'QUA', 'num': '28'},
-    {'day': 'QUI', 'num': '29'},
-    {'day': 'SEX', 'num': '30'},
-    {'day': 'SÁB', 'num': '31'},
-  ];
-
-  final List<Map<String, dynamic>> _slots = [
-    {'time': '09:00', 'available': true},
-    {'time': '09:45', 'available': false},
-    {'time': '10:30', 'available': true},
-    {'time': '11:15', 'available': true},
-    {'time': '13:30', 'available': true},
-    {'time': '14:15', 'available': false},
-    {'time': '15:00', 'available': true},
-    {'time': '15:45', 'available': true},
-    {'time': '16:30', 'available': false},
-    {'time': '17:15', 'available': true},
-  ];
+  static const List<String> _professionals = ['Lucas P.', 'Carla M.'];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final flow = ref.watch(bookingFlowProvider);
+    final notifier = ref.read(bookingFlowProvider.notifier);
+    final slots = flow.computeCurrentSlots();
+    final days = BookingFlowState.scheduleDays;
 
     return Scaffold(
       appBar: AppBar(
@@ -81,18 +55,21 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                       ),
                     ),
                   ),
-                  Text(
-                    'Studio Noir Beleza',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colors.onSurfaceVariant,
+                  Flexible(
+                    child: Text(
+                      flow.salon.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
-                'Procedimento: Corte Feminino + Escova (45 min)',
+                'Procedimento: ${flow.service.name} (${flow.service.durationMinutes} min)',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -109,7 +86,7 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
               Wrap(
                 spacing: 12,
                 children: _professionals.map((pro) {
-                  final isSelected = pro == _selectedProfessional;
+                  final isSelected = pro == flow.selectedProfessional;
                   return ChoiceChip(
                     avatar: Icon(
                       Icons.person_outline,
@@ -118,8 +95,7 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                     ),
                     label: Text(pro),
                     selected: isSelected,
-                    onSelected: (_) =>
-                        setState(() => _selectedProfessional = pro),
+                    onSelected: (_) => notifier.selectProfessional(pro),
                     selectedColor: colors.primary,
                     labelStyle: TextStyle(
                       color: isSelected ? colors.onPrimary : colors.onSurface,
@@ -130,7 +106,7 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
               ),
               const SizedBox(height: 24),
               Text(
-                'DATA (OUTUBRO / 2026)',
+                'DATA (NOVEMBRO / 2026)',
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,
@@ -141,14 +117,14 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                 height: 72,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: _days.length,
+                  itemCount: days.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
-                    final item = _days[index];
-                    final isSelected = index == _selectedDayIndex;
+                    final item = days[index];
+                    final isSelected = index == flow.selectedDayIndex;
                     return InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => setState(() => _selectedDayIndex = index),
+                      onTap: () => notifier.selectDayIndex(index),
                       child: Container(
                         width: 58,
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -208,7 +184,7 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                     ),
                   ),
                   Text(
-                    'Duração: 45 min',
+                    'Duração: ${flow.service.durationMinutes} min',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -225,18 +201,16 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                   crossAxisSpacing: 10,
                   childAspectRatio: 2.3,
                 ),
-                itemCount: _slots.length,
+                itemCount: slots.length,
                 itemBuilder: (context, index) {
-                  final slot = _slots[index];
-                  final time = slot['time'] as String;
-                  final available = slot['available'] as bool;
-                  final isSelected = time == _selectedSlot && available;
+                  final slot = slots[index];
+                  final time = slot.time;
+                  final available = slot.available;
+                  final isSelected = time == flow.selectedSlotTime && available;
 
                   return InkWell(
                     borderRadius: BorderRadius.circular(10),
-                    onTap: available
-                        ? () => setState(() => _selectedSlot = time)
-                        : null,
+                    onTap: available ? () => notifier.selectSlotTime(time) : null,
                     child: Container(
                       decoration: BoxDecoration(
                         color: !available
@@ -279,7 +253,36 @@ class _ScheduleSelectionScreenState extends State<ScheduleSelectionScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 36),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: colors.outline.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.event_available,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Slot selecionado: ${days[flow.selectedDayIndex]['day']} ${days[flow.selectedDayIndex]['num']}/11 às ${flow.selectedSlotTime} com ${flow.selectedProfessional} · Sinal Pix: ${flow.service.formattedDeposit}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
               GlowButton(
                 label: 'Avançar para Sinal →',
                 icon: Icons.lock_outline,

@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/theme_provider.dart';
+import '../../../../core/database/database_providers.dart';
 import '../../../../shared/widgets/glow_button.dart';
 
 class ProfileQrCodesScreen extends ConsumerStatefulWidget {
@@ -295,6 +296,35 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                         ref
                             .read(themeModeProvider.notifier)
                             .setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
+                      },
+                    ),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      title: const Text('Modo Avião (Simulador Offline)'),
+                      subtitle: Text(
+                        ref.watch(isOfflineProvider)
+                            ? 'Lendo cache local Drift SQLite · ${ref.watch(offlineSyncControllerProvider).pendingItems.length} na fila'
+                            : 'Conectado · Sincronização automática ativa',
+                      ),
+                      value: ref.watch(airplaneModeProvider),
+                      onChanged: (val) async {
+                        ref
+                            .read(airplaneModeProvider.notifier)
+                            .setAirplaneMode(val);
+                        if (!val) {
+                          final synced = await ref
+                              .read(offlineSyncControllerProvider.notifier)
+                              .syncPendingOperations();
+                          if (context.mounted && synced > 0) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '$synced operação(ões) da fila offline sincronizada(s) com sucesso!',
+                                ),
+                              ),
+                            );
+                          }
+                        }
                       },
                     ),
                     const Divider(height: 1),

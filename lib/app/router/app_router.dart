@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../features/admin/presentation/screens/superadmin_approval_screen.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/auth/presentation/screens/auth_welcome_screen.dart';
 import '../../features/auth/presentation/screens/force_password_change_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/booking/presentation/screens/schedule_selection_screen.dart';
 import '../../features/catalog/presentation/screens/discover_screen.dart';
 import '../../features/catalog/presentation/screens/salon_profile_screen.dart';
@@ -73,6 +75,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.welcome,
+        name: AppRoutes.welcomeName,
+        pageBuilder: (context, state) =>
+            _buildFadePage(key: state.pageKey, child: const AuthWelcomeScreen()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.register,
+        name: AppRoutes.registerName,
+        pageBuilder: (context, state) =>
+            _buildSlideUpPage(key: state.pageKey, child: const RegisterScreen()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.login,
         name: AppRoutes.loginName,
         pageBuilder: (context, state) =>
@@ -96,22 +112,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return Scaffold(
-            extendBody: true,
-            body: Container(
-              decoration: const BoxDecoration(
-                gradient: AppColors.stationaryGradient,
-              ),
-              child: navigationShell,
-            ),
-            bottomNavigationBar: GlowBottomNav(
-              currentIndex: navigationShell.currentIndex,
-              onTap: (index) => navigationShell.goBranch(
-                index,
-                initialLocation: index == navigationShell.currentIndex,
-              ),
-            ),
-          );
+          return _ShellScaffold(navigationShell: navigationShell);
         },
         branches: [
           StatefulShellBranch(
@@ -322,4 +323,31 @@ Page<dynamic> _buildFluidFadePage({
       );
     },
   );
+}
+
+class _ShellScaffold extends ConsumerWidget {
+  const _ShellScaffold({required this.navigationShell});
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDockVisible = ref.watch(dockVisibilityProvider);
+    return Scaffold(
+      extendBody: true,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.stationaryGradient,
+        ),
+        child: navigationShell,
+      ),
+      bottomNavigationBar: GlowBottomNav(
+        currentIndex: navigationShell.currentIndex,
+        isVisible: isDockVisible,
+        onTap: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        ),
+      ),
+    );
+  }
 }

@@ -141,3 +141,4 @@ final offlineSyncControllerProvider =
     NotifierProvider<OfflineSyncController, OfflineSyncQueueState>(
       OfflineSyncController.new,
     );
+

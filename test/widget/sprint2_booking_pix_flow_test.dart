@@ -7,7 +7,7 @@ import 'package:glow/features/catalog/presentation/screens/service_details_scree
 import 'package:glow/features/payment/presentation/screens/checkout_pix_screen.dart';
 
 void main() {
-  group('Sprint 2 — Telas 6, 7 e 8 (Agendamento & Checkout Pix)', () {
+  group('Sprint 2 — Telas 6, 7 e 8 (Agendamento & Checkout Asaas Split)', () {
     testWidgets('Tela 6 exibe detalhes do serviço e sinal anti-no-show de 20%', (
       tester,
     ) async {
@@ -43,7 +43,7 @@ void main() {
     );
 
     testWidgets(
-      'Tela 8 exibe QR Code Pix, valores de sinal (20%) e timer de expiração',
+      'Tela 8 exibe seletor de modalidade, forma de pagamento, valores e QR Code',
       (tester) async {
         await tester.pumpWidget(
           const ProviderScope(
@@ -51,11 +51,21 @@ void main() {
           ),
         );
 
-        expect(find.text('CHECKOUT PIX'), findsOneWidget);
-        expect(find.text('Taxa Anti-No-Show'), findsOneWidget);
-        expect(find.text('Sinal Pix (20%):'), findsOneWidget);
-        expect(find.textContaining('15,00'), findsOneWidget);
+        expect(find.text('CHECKOUT & PAGAMENTO'), findsOneWidget);
+        expect(find.text('Sinal Anti-No-Show (20%)'), findsOneWidget);
+        expect(find.text('Pagamento Integral (100%)'), findsOneWidget);
+        expect(find.text('Pix Instantâneo'), findsOneWidget);
+        expect(find.text('Cartão (Crédito)'), findsOneWidget);
+        expect(find.textContaining('15,00'), findsWidgets);
         expect(find.textContaining('Expiração:'), findsOneWidget);
+
+        await tester.tap(find.text('Cartão (Crédito)'));
+        await tester.pump();
+        expect(find.text('DADOS DO CARTÃO'), findsOneWidget);
+
+        await tester.tap(find.text('Pagamento Integral (100%)'));
+        await tester.pump();
+        expect(find.textContaining('75,00'), findsWidgets);
       },
     );
 

@@ -8,9 +8,12 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
+import '../../domain/entities/checkout_quote.dart';
 import '../../domain/usecases/create_pix_charge.dart';
+import '../providers/payment_providers.dart';
 
 class CheckoutPixScreen extends ConsumerStatefulWidget {
   const CheckoutPixScreen({super.key});
@@ -20,10 +23,20 @@ class CheckoutPixScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
+  PaymentScope _scope = PaymentScope.deposit20Percent;
+  CheckoutPaymentMethod _method = CheckoutPaymentMethod.pix;
+  int _installments = 1;
+  bool _showSplitBreakdown = false;
+
   bool _copied = false;
   bool _isProcessing = false;
-  int _remainingSeconds = 600; // 10:00 minutos
+  int _remainingSeconds = 600;
   Timer? _countdownTimer;
+
+  final _cardNumberController = TextEditingController(text: '4532 1178 9012 3456');
+  final _cardHolderController = TextEditingController(text: 'DOUGLAS TRANQUILINO');
+  final _cardExpiryController = TextEditingController(text: '12/28');
+  final _cardCvvController = TextEditingController(text: '889');
 
   @override
   void initState() {
@@ -41,6 +54,10 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _cardNumberController.dispose();
+    _cardHolderController.dispose();
+    _cardExpiryController.dispose();
+    _cardCvvController.dispose();
     super.dispose();
   }
 
@@ -61,31 +78,57 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
     );
   }
 
-  Future<void> _confirmPayment(String pixCode) async {
+  Future<void> _processPayment(CheckoutQuote quote, String pixCode) async {
     setState(() => _isProcessing = true);
     final isOffline = ref.read(isOfflineProvider);
+    final flow = ref.read(bookingFlowProvider);
+
     final bookingRecord = ref
         .read(bookingFlowProvider.notifier)
         .confirmCurrentBooking(isOffline: isOffline);
 
-    if (isOffline) {
-      await ref
-          .read(offlineSyncControllerProvider.notifier)
-          .enqueueOperation(
-            entity: 'bookings',
-            operation: 'CREATE_AND_CONFIRM_PIX',
-            payload: {
-              ...bookingRecord,
-              'pix_payload': pixCode,
-            },
-          );
+    if (!isOffline) {
+      final glowApi = ref.read(glowApiPaymentDataSourceProvider);
+      await glowApi.checkout(
+        bookingId: bookingRecord['id'] as String,
+        salonWalletId: 'wal_studio_noir_001',
+        salonName: flow.salon.name,
+        customerName: 'Douglas Tranquilino',
+        customerEmail: 'douglas@glow.app',
+        customerCpfCnpj: '05689123400',
+        totalServiceCents: flow.service.priceCents,
+        scope: _scope,
+        method: _method,
+        mode: FeePayerMode.absorbedBySalon,
+        installments: _installments,
+        cardData: _method == CheckoutPaymentMethod.card
+            ? {
+                'holderName': _cardHolderController.text,
+                'number': _cardNumberController.text,
+                'expiryMonth': '12',
+                'expiryYear': '2028',
+                'ccv': _cardCvvController.text,
+              }
+            : null,
+      );
+    } else {
+      await ref.read(offlineSyncControllerProvider.notifier).enqueueOperation(
+        entity: 'bookings',
+        operation: 'CREATE_AND_CONFIRM_PAYMENT',
+        payload: {
+          ...bookingRecord,
+          'pix_payload': pixCode,
+          'method': _method.name,
+          'scope': _scope.name,
+          'finalChargeCents': quote.finalChargeCents,
+        },
+      );
     }
 
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
     setState(() => _isProcessing = false);
 
-    final flow = ref.read(bookingFlowProvider);
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -99,17 +142,15 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                isOffline
-                    ? 'Salvo na Fila Offline!'
-                    : 'Reserva Confirmada!',
+                isOffline ? 'Salvo na Fila Offline!' : 'Reserva Confirmada!',
               ),
             ),
           ],
         ),
         content: Text(
           isOffline
-              ? 'Modo Avião ativo: seu agendamento e o sinal de ${flow.service.formattedDeposit} foram gravados no banco local SQLite (Drift) e serão sincronizados automaticamente ao reconectar.'
-              : 'Seu sinal de ${flow.service.formattedDeposit} via Pix foi compensado. O slot está garantido na agenda de ${flow.salon.name}.',
+              ? 'Modo Avião ativo: sua reserva de ${Formatters.currencyFromCents(quote.finalChargeCents)} foi gravada no SQLite (Drift) e será liquidada via Asaas ao reconectar.'
+              : 'Seu pagamento de ${Formatters.currencyFromCents(quote.finalChargeCents)} via ${_method == CheckoutPaymentMethod.pix ? 'Pix' : 'Cartão'} foi compensado com Split Asaas. Slot garantido em ${flow.salon.name}.',
         ),
         actions: [
           FilledButton(
@@ -132,8 +173,17 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
     final isOffline = ref.watch(isOfflineProvider);
     final dayInfo = BookingFlowState.scheduleDays[flow.selectedDayIndex];
 
+    final quoteEngine = ref.watch(calculateCheckoutQuoteProvider);
+    final quote = quoteEngine.call(
+      totalServiceCents: flow.service.priceCents,
+      scope: _scope,
+      method: _method,
+      mode: FeePayerMode.absorbedBySalon,
+      installments: _installments,
+    );
+
     final pixCode = CreatePixCharge.generateEmvBrCode(
-      amountCents: flow.service.depositCents,
+      amountCents: quote.finalChargeCents,
       merchantName: flow.salon.name,
       merchantCity: flow.salon.city.split(',').first,
       txid: 'GLOW${flow.service.id.replaceAll('-', '').toUpperCase()}',
@@ -141,7 +191,7 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CHECKOUT PIX'),
+        title: const Text('CHECKOUT & PAGAMENTO'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(AppRoutes.schedule),
@@ -157,18 +207,13 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      isOffline
-                          ? 'MODO OFFLINE (DRIFT SQLITE)'
-                          : 'PAGAMENTO INSTANTÂNEO',
+                      isOffline ? 'MODO OFFLINE (DRIFT SQLITE)' : 'ASAAS SPLIT ENGINE',
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.0,
@@ -186,45 +231,211 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              // Anti-no-show policy box
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: colors.outline.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Taxa Anti-No-Show',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Pague 20% do serviço via Pix para assegurar seu slot. O montante é deduzido no atendimento presencial.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
+              Text(
+                'MODALIDADE DE PAGAMENTO',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
                 ),
               ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      label: 'Selecionar pagamento de sinal de 20 por cento',
+                      button: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => setState(() => _scope = PaymentScope.deposit20Percent),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: _scope == PaymentScope.deposit20Percent
+                                ? colors.primary
+                                : colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: _scope == PaymentScope.deposit20Percent
+                                  ? colors.primary
+                                  : colors.outline.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Sinal Anti-No-Show (20%)',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: _scope == PaymentScope.deposit20Percent
+                                  ? colors.onPrimary
+                                  : colors.onSurface,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Semantics(
+                      label: 'Selecionar pagamento integral de 100 por cento',
+                      button: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => setState(() => _scope = PaymentScope.full100Percent),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: _scope == PaymentScope.full100Percent
+                                ? colors.primary
+                                : colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: _scope == PaymentScope.full100Percent
+                                  ? colors.primary
+                                  : colors.outline.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Pagamento Integral (100%)',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: _scope == PaymentScope.full100Percent
+                                  ? colors.onPrimary
+                                  : colors.onSurface,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
-              // Booking Summary & Values breakdown
+              Text(
+                'FORMA DE PAGAMENTO',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      label: 'Selecionar pagamento instantâneo por Pix',
+                      button: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => setState(() => _method = CheckoutPaymentMethod.pix),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: _method == CheckoutPaymentMethod.pix
+                                ? colors.primary
+                                : colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: _method == CheckoutPaymentMethod.pix
+                                  ? colors.primary
+                                  : colors.outline.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.pix,
+                                size: 16,
+                                color: _method == CheckoutPaymentMethod.pix
+                                    ? colors.onPrimary
+                                    : colors.onSurface,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Pix Instantâneo',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _method == CheckoutPaymentMethod.pix
+                                      ? colors.onPrimary
+                                      : colors.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Semantics(
+                      label: 'Selecionar pagamento por Cartão de Crédito ou Débito',
+                      button: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => setState(() => _method = CheckoutPaymentMethod.card),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: _method == CheckoutPaymentMethod.card
+                                ? colors.primary
+                                : colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: _method == CheckoutPaymentMethod.card
+                                  ? colors.primary
+                                  : colors.outline.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.credit_card,
+                                size: 16,
+                                color: _method == CheckoutPaymentMethod.card
+                                    ? colors.onPrimary
+                                    : colors.onSurface,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Cartão (Crédito)',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _method == CheckoutPaymentMethod.card
+                                      ? colors.onPrimary
+                                      : colors.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: colors.outline.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,25 +450,21 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '${flow.service.name} (${dayInfo['day']} ${dayInfo['num']}/11 às ${flow.selectedSlotTime})',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const Divider(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Serviço Total:',
+                          'Valor do Procedimento:',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
                         ),
                         Text(
-                          flow.service.formattedPrice,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          Formatters.currencyFromCents(quote.totalServiceCents),
+                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -266,13 +473,11 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Sinal Pix (20%):',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          'Valor Cobrado Agora (${_scope == PaymentScope.deposit20Percent ? "20%" : "100%"}):',
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          flow.service.formattedDeposit,
+                          Formatters.currencyFromCents(quote.finalChargeCents),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w900,
                             color: colors.primary,
@@ -280,100 +485,271 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                         ),
                       ],
                     ),
-                    const Divider(height: 16),
+                    const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Saldo presencial:',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                          'Taxa de Conveniência ao Cliente:',
+                          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                         ),
                         Text(
-                          flow.service.formattedRemaining,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
+                          'R\$ 0,00 (Preço de Balcão)',
+                          style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Saldo Restante no Salão:',
+                          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                        Text(
+                          Formatters.currencyFromCents(quote.remainingAtSalonCents),
+                          style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              // QR Code Card
-              Center(
+              const SizedBox(height: 12),
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => setState(() => _showSplitBreakdown = !_showSplitBreakdown),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+                    color: colors.surfaceContainerHighest.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: colors.outline.withValues(alpha: 0.2)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.pie_chart_outline, size: 16, color: colors.primary),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Divisão de Repasse Asaas Split',
+                            style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                      Icon(
+                        _showSplitBreakdown ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                        size: 18,
                       ),
                     ],
                   ),
-                  child: QrImageView(
-                    data: pixCode,
-                    version: QrVersions.auto,
-                    size: 190.0,
-                    backgroundColor: Colors.white,
-                  ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.timer_outlined, size: 16),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Expiração: $_formattedCountdown minutos',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+              if (_showSplitBreakdown) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHighest.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: colors.outline.withValues(alpha: 0.2)),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Valor Bruto Transacionado:'),
+                          Text(Formatters.currencyFromCents(quote.finalChargeCents)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Taxa Gateway Asaas:'),
+                          Text('- ${Formatters.currencyFromCents(quote.asaasEstimatedFeeCents)}'),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Retenção Master GLOW:'),
+                          Text(
+                            '- ${Formatters.currencyFromCents(quote.glowNetProfitCents)}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Repasse Líquido Salão (Split):', style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            Formatters.currencyFromCents(quote.salonNetPayoutCents),
+                            style: TextStyle(fontWeight: FontWeight.w900, color: colors.primary),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              if (_method == CheckoutPaymentMethod.pix) ...[
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: QrImageView(
+                      data: pixCode,
+                      version: QrVersions.auto,
+                      size: 190.0,
+                      backgroundColor: Colors.white,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              // Copy-Paste box
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
                 ),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: colors.outline.withValues(alpha: 0.3),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.timer_outlined, size: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Expiração: $_formattedCountdown minutos',
+                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  ),
+                  child: Text(
+                    pixCode,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
                   ),
                 ),
-                child: Text(
-                  pixCode,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                const SizedBox(height: 12),
+                GlowButton(
+                  label: _copied ? 'Código Pix Copiado!' : 'Copiar Código Pix',
+                  variant: GlowButtonVariant.secondary,
+                  icon: _copied ? Icons.check : Icons.copy,
+                  onPressed: () => _copyToClipboard(pixCode),
                 ),
-              ),
-              const SizedBox(height: 14),
+              ] else ...[
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colors.outline.withValues(alpha: 0.3)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'DADOS DO CARTÃO',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _cardNumberController,
+                        decoration: const InputDecoration(
+                          labelText: 'Número do Cartão',
+                          prefixIcon: Icon(Icons.credit_card),
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _cardHolderController,
+                        decoration: const InputDecoration(
+                          labelText: 'Nome Impresso no Cartão',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _cardExpiryController,
+                              decoration: const InputDecoration(
+                                labelText: 'Validade (MM/AA)',
+                                prefixIcon: Icon(Icons.date_range),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: _cardCvvController,
+                              decoration: const InputDecoration(
+                                labelText: 'CVV',
+                                prefixIcon: Icon(Icons.security),
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<int>(
+                        initialValue: _installments,
+                        decoration: const InputDecoration(
+                          labelText: 'Parcelas',
+                          prefixIcon: Icon(Icons.format_list_numbered),
+                        ),
+                        items: List.generate(6, (i) {
+                          final count = i + 1;
+                          final part = quote.finalChargeCents / count / 100.0;
+                          return DropdownMenuItem(
+                            value: count,
+                            child: Text(
+                              '$count x de R\$ ${part.toStringAsFixed(2)}',
+                            ),
+                          );
+                        }),
+                        onChanged: (val) {
+                          if (val != null) setState(() => _installments = val);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
               GlowButton(
-                label: _copied ? 'Código Pix Copiado!' : 'Copiar Código Pix',
-                variant: GlowButtonVariant.secondary,
-                icon: _copied ? Icons.check : Icons.copy,
-                onPressed: () => _copyToClipboard(pixCode),
-              ),
-              const SizedBox(height: 12),
-              GlowButton(
-                label: 'Confirmar Pagamento (Simular)',
+                label: 'Confirmar Pagamento (${Formatters.currencyFromCents(quote.finalChargeCents)})',
                 isLoading: _isProcessing,
                 icon: Icons.check_circle_outline,
-                onPressed: () => _confirmPayment(pixCode),
+                onPressed: () => _processPayment(quote, pixCode),
               ),
+              const SizedBox(height: 20),
             ],
           ),
         ),

@@ -335,3 +335,4 @@ final bookingFlowProvider =
     NotifierProvider<BookingFlowNotifier, BookingFlowState>(
       BookingFlowNotifier.new,
     );
+

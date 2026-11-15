@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
+import 'force_password_change_screen.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController(text: 'cliente@glow.app');
   final _passwordController = TextEditingController(text: '123456');
@@ -28,9 +30,22 @@ class _LoginScreenState extends State<LoginScreen> {
   void _handleLogin({String? destination}) {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
+      final email = _emailController.text.trim().toLowerCase();
       Future.delayed(const Duration(milliseconds: 300), () {
         if (!mounted) return;
         setState(() => _isLoading = false);
+
+        if (email.endsWith('@glow.com')) {
+          ref.read(authActiveUserEmailProvider.notifier).state = email;
+          if (email.startsWith('admin')) {
+            context.go(AppRoutes.adminApprovals);
+            return;
+          }
+          ref.read(authMustChangePasswordProvider.notifier).state = true;
+          context.go(AppRoutes.forcePasswordChange);
+          return;
+        }
+
         context.go(destination ?? AppRoutes.discover);
       });
     }
@@ -114,6 +129,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   icon: Icons.g_mobiledata_rounded,
                   onPressed: () => _handleLogin(),
                 ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => context.push(AppRoutes.onboarding),
+                  icon: const Icon(Icons.app_registration_rounded),
+                  label: const Text('Cadastrar Estabelecimento (Parceiro)'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 32),
                 Row(
                   children: [
@@ -168,6 +195,22 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: () {
                         _emailController.text = 'gestor@glow.app';
                         _handleLogin(destination: AppRoutes.dashboard);
+                      },
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.shield_outlined, size: 16),
+                      label: const Text('SuperAdmin'),
+                      onPressed: () {
+                        _emailController.text = 'admin@glow.com';
+                        _handleLogin(destination: AppRoutes.adminApprovals);
+                      },
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.lock_reset, size: 16),
+                      label: const Text('1º Acesso @glow.com'),
+                      onPressed: () {
+                        _emailController.text = 'lucas272006.studionoir@glow.com';
+                        _handleLogin();
                       },
                     ),
                   ],

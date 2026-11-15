@@ -9,7 +9,11 @@ import '../providers/booking_flow_provider.dart';
 class ScheduleSelectionScreen extends ConsumerWidget {
   const ScheduleSelectionScreen({super.key});
 
-  static const List<String> _professionals = ['Lucas P.', 'Carla M.'];
+  static const List<String> _professionals = [
+    'Qualquer Profissional',
+    'Lucas P.',
+    'Carla M.',
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

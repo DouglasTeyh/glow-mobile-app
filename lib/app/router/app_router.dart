@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/presentation/screens/superadmin_approval_screen.dart';
+import '../../features/auth/presentation/screens/force_password_change_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/booking/presentation/screens/schedule_selection_screen.dart';
@@ -13,6 +15,7 @@ import '../../features/checkin/presentation/screens/qr_scanner_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/execution/presentation/screens/execution_signature_screen.dart';
 import '../../features/history/presentation/screens/history_receipts_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_wizard_screen.dart';
 import '../../features/payment/presentation/screens/checkout_pix_screen.dart';
 import '../../features/profile/presentation/screens/profile_qr_codes_screen.dart';
 import '../../shared/widgets/glow_bottom_nav.dart';
@@ -24,11 +27,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.login,
+    redirect: (context, state) {
+      final mustChange = ref.watch(authMustChangePasswordProvider);
+      if (mustChange && state.matchedLocation != AppRoutes.forcePasswordChange) {
+        return AppRoutes.forcePasswordChange;
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/',
         redirect: (context, state) => AppRoutes.login,
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.forcePasswordChange,
+        name: AppRoutes.forcePasswordChangeName,
+        pageBuilder: (context, state) => _buildSlideUpPage(
+          key: state.pageKey,
+          child: const ForcePasswordChangeScreen(),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.onboarding,
+        name: AppRoutes.onboardingName,
+        pageBuilder: (context, state) => _buildSlideUpPage(
+          key: state.pageKey,
+          child: const OnboardingWizardScreen(),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.adminApprovals,
+        name: AppRoutes.adminApprovalsName,
+        pageBuilder: (context, state) => _buildFadePage(
+          key: state.pageKey,
+          child: const SuperAdminApprovalScreen(),
+        ),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
@@ -53,7 +90,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) =>
             _buildFadePage(key: state.pageKey, child: const DashboardScreen()),
       ),
-      // Persistent Shell with steady floating navbar
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return Scaffold(
@@ -104,7 +140,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      // Detail flows pushed onto root navigator with native Cupertino transitions
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.salon,

@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 class FloatingCapsuleDockItem {
   final IconData icon;
   final String label;
+  final Key? key;
 
   const FloatingCapsuleDockItem({
     required this.icon,
     required this.label,
+    this.key,
   });
 }
 
@@ -92,69 +94,48 @@ class _CapsuleItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      key: item.key,
       behavior: HitTestBehavior.opaque,
+      onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
+        duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
         height: 46,
-        width: isSelected ? null : 46,
         padding: EdgeInsets.symmetric(horizontal: isSelected ? 16 : 0),
+        constraints: const BoxConstraints(minWidth: 46),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : const Color(0xFF18181B),
           borderRadius: BorderRadius.circular(23),
         ),
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                item.icon,
-                color: isSelected ? Colors.black : const Color(0xFF71717A),
-                size: 20,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(
+              item.icon,
+              color: isSelected ? const Color(0xFF09090B) : const Color(0xFF71717A),
+              size: 20,
+            ),
+            if (isSelected) ...[
+              const SizedBox(width: 8),
+              Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF09090B),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                  height: 1.1,
+                ),
               ),
-              AnimatedSize(
-                alignment: Alignment.centerLeft,
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                child: isSelected
-                    ? AnimatedOpacity(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOut,
-                        opacity: 1.0,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                item.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : SizedBox.shrink(
-                        child: Opacity(
-                          opacity: 0.0,
-                          child: Text(
-                            item.label,
-                            style: const TextStyle(fontSize: 1),
-                          ),
-                        ),
-                      ),
+            ] else
+              SizedBox.shrink(
+                child: Text(item.label),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

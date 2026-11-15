@@ -17,15 +17,15 @@ void main() {
     await db.close();
   });
 
-  test('fetchOwnerDashboard retorna sumario completo com equipe', () async {
-    final summary = await dataSource.fetchOwnerDashboard('est_studio_noir');
+  test('fetchOwnerDashboard retorna sumario limpo quando offline', () async {
+    final summary = await dataSource.fetchOwnerDashboard('est_01');
 
-    expect(summary.establishmentName, contains('Studio Noir'));
-    expect(summary.grossRevenueCents, greaterThan(0));
-    expect(summary.netSalonRevenueCents, greaterThan(0));
-    expect(summary.totalStaffCommissionsCents, greaterThan(0));
-    expect(summary.employees.length, greaterThanOrEqualTo(2));
-    expect(summary.pendingAdvanceRequests, isNotEmpty);
+    expect(summary.establishmentName, 'Painel Financeiro');
+    expect(summary.grossRevenueCents, 0);
+    expect(summary.netSalonRevenueCents, 0);
+    expect(summary.totalStaffCommissionsCents, 0);
+    expect(summary.employees, isEmpty);
+    expect(summary.pendingAdvanceRequests, isEmpty);
   });
 
   test('settleCounter com CASH_TO_EMPLOYEE calcula deducao de caixa', () async {
@@ -85,12 +85,12 @@ void main() {
     expect(rejected, isTrue);
   });
 
-  test('fetchEmployeeDashboard retorna perfil e metricas individuais', () async {
-    final lucas = await dataSource.fetchEmployeeDashboard('est_studio_noir', '12345678901');
-    expect(lucas.employeeName, 'Lucas P.');
-    expect(lucas.availableBalanceCents, greaterThan(0));
-    expect(lucas.creditLimitCents, greaterThan(0));
-    expect(lucas.payoutCycle, PayoutCycle.semanal);
+  test('fetchEmployeeDashboard retorna perfil e metricas limpas quando offline', () async {
+    final emp = await dataSource.fetchEmployeeDashboard('est_01', '12345678901');
+    expect(emp.employeeName, 'Profissional');
+    expect(emp.availableBalanceCents, 0);
+    expect(emp.creditLimitCents, greaterThan(0));
+    expect(emp.payoutCycle, PayoutCycle.semanal);
   });
 }
 

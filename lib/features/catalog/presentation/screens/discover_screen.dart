@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -8,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
@@ -115,290 +120,112 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     },
   ];
 
-  final List<Map<String, dynamic>> _salons = const [
-    {
-      'id': 'salon-1',
-      'name': 'Studio Noir Beleza & Estética',
-      'category': 'Cabelo & Estética',
-      'city': 'Palmares, PE',
-      'address': 'Rua da Aurora, 140',
-      'rating': 4.9,
-      'reviews': 128,
-      'featuredService': 'Corte Feminino + Escova Glow',
-      'price': 'R\$ 75,00',
-      'isOpen': true,
-      'location': LatLng(-8.6833, -35.5922),
-    },
-    {
-      'id': 'salon-2',
-      'name': 'Barbearia Dom Pedro Imperial',
-      'category': 'Barbearia',
-      'city': 'Palmares, PE',
-      'address': 'Av. Duque de Caxias, 420',
-      'rating': 4.8,
-      'reviews': 95,
-      'featuredService': 'Barboterapia & Fade Navalhado',
-      'price': 'R\$ 45,00',
-      'isOpen': true,
-      'location': LatLng(-8.6845, -35.5910),
-    },
-    {
-      'id': 'salon-3',
-      'name': 'Clínica Glow Estética Avançada',
-      'category': 'Estética & Massagem',
-      'city': 'Palmares, PE',
-      'address': 'Praça Mauriti, 80',
-      'rating': 5.0,
-      'reviews': 74,
-      'featuredService': 'Limpeza de Pele Profunda com Led',
-      'price': 'R\$ 120,00',
-      'isOpen': true,
-      'location': LatLng(-8.6820, -35.5940),
-    },
-    {
-      'id': 'salon-4',
-      'name': 'Espaço VIP Hair Design',
-      'category': 'Cabelo & Unhas',
-      'city': 'Palmares, PE',
-      'address': 'Av. Agamenon Magalhães, 520',
-      'rating': 4.9,
-      'reviews': 83,
-      'featuredService': 'Selagem Orgânica & Manicure',
-      'price': 'R\$ 135,00',
-      'isOpen': true,
-      'location': LatLng(-8.6890, -35.5890),
-    },
-    {
-      'id': 'salon-5',
-      'name': 'Glow Nails & Lash Studio',
-      'category': 'Unhas & Sobrancelha',
-      'city': 'Palmares, PE',
-      'address': 'Rua José Bonifácio, 210',
-      'rating': 4.8,
-      'reviews': 62,
-      'featuredService': 'Alongamento em Fibra + Brow Lamination',
-      'price': 'R\$ 90,00',
-      'isOpen': true,
-      'location': LatLng(-8.6860, -35.5870),
-    },
+  List<Map<String, dynamic>> _salons = [];
+  Timer? _dockDebounceTimer;
 
-    {
-      'id': 'salon-6',
-      'name': 'Barbearia da Mata Sul',
-      'category': 'Barbearia',
-      'city': 'Água Preta, PE',
-      'address': 'Rua da Matriz, 55',
-      'rating': 4.7,
-      'reviews': 49,
-      'featuredService': 'Corte Social & Barba Tradicional',
-      'price': 'R\$ 40,00',
-      'isOpen': true,
-      'location': LatLng(-8.7060, -35.5310),
-    },
-    {
-      'id': 'salon-7',
-      'name': 'Flor de Lis Spa & Cabelos',
-      'category': 'Cabelo & Massagem',
-      'city': 'Água Preta, PE',
-      'address': 'Av. Barão de Garanhuns, 120',
-      'rating': 4.9,
-      'reviews': 58,
-      'featuredService': 'Escova Modeladora & Drenagem',
-      'price': 'R\$ 65,00',
-      'isOpen': true,
-      'location': LatLng(-8.7040, -35.5330),
-    },
+  @override
+  void initState() {
+    super.initState();
+    _loadLiveEstablishments();
+  }
 
-    {
-      'id': 'salon-8',
-      'name': 'Grand Royal Barber Shop',
-      'category': 'Barbearia',
-      'city': 'Caruaru, PE',
-      'address': 'Av. Agamenon Magalhães, 1200',
-      'rating': 4.9,
-      'reviews': 210,
-      'featuredService': 'Corte Degradê & Toalha Quente',
-      'price': 'R\$ 60,00',
-      'isOpen': true,
-      'location': LatLng(-8.2830, -35.9750),
-    },
-    {
-      'id': 'salon-9',
-      'name': 'Maison de Beauté Caruaru',
-      'category': 'Cabelo & Unhas',
-      'city': 'Caruaru, PE',
-      'address': 'Rua Silveira Martins, 340',
-      'rating': 4.8,
-      'reviews': 185,
-      'featuredService': 'Alongamento em Gel & Esmaltação',
-      'price': 'R\$ 110,00',
-      'isOpen': true,
-      'location': LatLng(-8.2810, -35.9710),
-    },
-    {
-      'id': 'salon-10',
-      'name': 'Studio Divas Cabelo & Estética',
-      'category': 'Cabelo & Estética',
-      'city': 'Caruaru, PE',
-      'address': 'Rua Projetada, 75',
-      'rating': 4.9,
-      'reviews': 142,
-      'featuredService': 'Cronograma Capilar Premium & Escova',
-      'price': 'R\$ 130,00',
-      'isOpen': true,
-      'location': LatLng(-8.2750, -35.9680),
-    },
-    {
-      'id': 'salon-11',
-      'name': 'Espaço Renovar Dermo & Spa',
-      'category': 'Estética & Massagem',
-      'city': 'Caruaru, PE',
-      'address': 'Rua 15 de Novembro, 410',
-      'rating': 5.0,
-      'reviews': 118,
-      'featuredService': 'Peeling de Diamante & Massagem Sueca',
-      'price': 'R\$ 150,00',
-      'isOpen': true,
-      'location': LatLng(-8.2855, -35.9725),
-    },
+  Future<void> _loadLiveEstablishments() async {
+    try {
+      final db = ref.read(appDatabaseProvider);
+      final cached = await db.getCachedEstablishments();
+      if (cached.isNotEmpty && mounted) {
+        setState(() {
+          _salons = cached.map((c) => {
+            'id': c.id,
+            'name': c.name,
+            'category': c.category.isNotEmpty ? c.category : 'Cabelo',
+            'city': 'Palmares, PE',
+            'address': c.address,
+            'rating': c.rating > 0 ? c.rating : 5.0,
+            'reviews': 0,
+            'featuredService': 'Serviço cadastrado',
+            'price': 'A consultar',
+            'isOpen': c.isOpen,
+            'location': LatLng(c.latitude ?? -8.6833, c.longitude ?? -35.5897),
+          }).toList();
+        });
+      }
 
-    {
-      'id': 'salon-12',
-      'name': 'L\'Étoile Spa & Estética Premium',
-      'category': 'Estética & Massagem',
-      'city': 'Recife, PE',
-      'address': 'Av. Boa Viagem, 3100',
-      'rating': 5.0,
-      'reviews': 310,
-      'featuredService': 'Massagem Relaxante com Pedras Quentes',
-      'price': 'R\$ 160,00',
-      'isOpen': true,
-      'location': LatLng(-8.1250, -34.8980),
-    },
-    {
-      'id': 'salon-13',
-      'name': 'Ateliê dos Cachos & Cor',
-      'category': 'Cabelo',
-      'city': 'Recife, PE',
-      'address': 'Praça de Casa Forte, 450',
-      'rating': 4.9,
-      'reviews': 245,
-      'featuredService': 'Corte a Seco Cachos & Tratamento Acidificante',
-      'price': 'R\$ 95,00',
-      'isOpen': true,
-      'location': LatLng(-8.0320, -34.9180),
-    },
-    {
-      'id': 'salon-14',
-      'name': 'Doutor Barba Gentleman Club',
-      'category': 'Barbearia',
-      'city': 'Recife, PE',
-      'address': 'Av. Conselheiro Aguiar, 1500',
-      'rating': 4.8,
-      'reviews': 190,
-      'featuredService': 'Barboterapia com Ozônio & Pigmentação',
-      'price': 'R\$ 70,00',
-      'isOpen': true,
-      'location': LatLng(-8.0980, -34.8870),
-    },
-    {
-      'id': 'salon-15',
-      'name': 'Royal Beauty Lounge',
-      'category': 'Cabelo & Sobrancelha',
-      'city': 'Recife, PE',
-      'address': 'Rua da Hora, 620',
-      'rating': 4.9,
-      'reviews': 160,
-      'featuredService': 'Design de Sobrancelha + Make Express',
-      'price': 'R\$ 120,00',
-      'isOpen': true,
-      'location': LatLng(-8.0410, -34.9010),
-    },
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
+      final req = await client.getUrl(Uri.parse('http://127.0.0.1:8000/api/v1/establishments'));
+      final res = await req.close();
+      if (res.statusCode == 200) {
+        final body = await res.transform(utf8.decoder).join();
+        final list = jsonDecode(body) as List<dynamic>;
+        final List<Map<String, dynamic>> loaded = [];
+        final List<LocalEstablishmentsCompanion> dbCompanions = [];
+        final now = DateTime.now();
 
-    {
-      'id': 'salon-16',
-      'name': 'Ateliê dos Cachos Olinda',
-      'category': 'Cabelo',
-      'city': 'Olinda, PE',
-      'address': 'Rua do Amparo, 210',
-      'rating': 5.0,
-      'reviews': 130,
-      'featuredService': 'Tratamento & Corte Especial Cachos',
-      'price': 'R\$ 85,00',
-      'isOpen': true,
-      'location': LatLng(-8.0130, -34.8550),
-    },
-    {
-      'id': 'salon-17',
-      'name': 'Barbearia Quatro Cantos',
-      'category': 'Barbearia',
-      'city': 'Olinda, PE',
-      'address': 'Rua de São Bento, 145',
-      'rating': 4.8,
-      'reviews': 112,
-      'featuredService': 'Corte Clássico & Alinhamento de Barba',
-      'price': 'R\$ 50,00',
-      'isOpen': true,
-      'location': LatLng(-8.0160, -34.8520),
-    },
+        for (final item in list) {
+          final map = item as Map<String, dynamic>;
+          final estId = map['establishmentId']?.toString() ?? '';
+          final name = map['establishmentName']?.toString() ?? '';
+          final lat = (map['latitude'] as num?)?.toDouble() ?? -8.6833;
+          final lng = (map['longitude'] as num?)?.toDouble() ?? -35.5897;
+          final address = map['addressSummary']?.toString() ?? '';
+          final city = map['city']?.toString() ?? 'Palmares, PE';
 
-    {
-      'id': 'salon-18',
-      'name': 'Espaço Beleza & Arte Suíça',
-      'category': 'Cabelo & Barba',
-      'city': 'Garanhuns, PE',
-      'address': 'Av. Rui Barbosa, 890',
-      'rating': 4.9,
-      'reviews': 105,
-      'featuredService': 'Selagem Orgânica & Barboterapia',
-      'price': 'R\$ 95,00',
-      'isOpen': true,
-      'location': LatLng(-8.8900, -36.4920),
-    },
-    {
-      'id': 'salon-19',
-      'name': 'Studio Bella Estética Avançada',
-      'category': 'Estética & Unhas',
-      'city': 'Garanhuns, PE',
-      'address': 'Rua XV de Novembro, 102',
-      'rating': 4.9,
-      'reviews': 88,
-      'featuredService': 'Revitalização Facial & Unhas em Gel',
-      'price': 'R\$ 105,00',
-      'isOpen': true,
-      'location': LatLng(-8.8920, -36.4950),
-    },
+          String featSrv = 'Serviços cadastrados';
+          String priceLabel = 'A consultar';
+          if (map['services'] is List && (map['services'] as List).isNotEmpty) {
+            final s0 = (map['services'] as List).first as Map<String, dynamic>;
+            featSrv = s0['name']?.toString() ?? featSrv;
+            final pr = (s0['fullPrice'] as num?)?.toDouble();
+            if (pr != null) {
+              priceLabel = 'R\$ ${pr.toStringAsFixed(2).replaceAll(".", ",")}';
+            }
+          }
 
-    {
-      'id': 'salon-20',
-      'name': 'Vale Estética & Bronze',
-      'category': 'Estética & Sobrancelha',
-      'city': 'Petrolina, PE',
-      'address': 'Av. Cardoso de Sá, 1500',
-      'rating': 4.8,
-      'reviews': 140,
-      'featuredService': 'Design de Sobrancelha & Peeling',
-      'price': 'R\$ 70,00',
-      'isOpen': true,
-      'location': LatLng(-9.3980, -40.5010),
-    },
-    {
-      'id': 'salon-21',
-      'name': 'Barbearia do Sertão Velho Chico',
-      'category': 'Barbearia',
-      'city': 'Petrolina, PE',
-      'address': 'Rua Souza Filho, 420',
-      'rating': 4.9,
-      'reviews': 96,
-      'featuredService': 'Corte Navalhado & Barba Terapia',
-      'price': 'R\$ 50,00',
-      'isOpen': true,
-      'location': LatLng(-9.3940, -40.5050),
-    },
-  ];
+          loaded.add({
+            'id': estId,
+            'name': name,
+            'category': 'Cabelo & Estética',
+            'city': city,
+            'address': address,
+            'rating': 5.0,
+            'reviews': 0,
+            'featuredService': featSrv,
+            'price': priceLabel,
+            'isOpen': true,
+            'location': LatLng(lat, lng),
+            'raw': map,
+          });
+
+          dbCompanions.add(
+            LocalEstablishmentsCompanion.insert(
+              id: estId,
+              name: name,
+              category: const Value('Cabelo & Estética'),
+              address: Value(address),
+              latitude: Value(lat),
+              longitude: Value(lng),
+              rating: const Value(5.0),
+              isOpen: const Value(true),
+              cachedAt: now,
+            ),
+          );
+        }
+
+        if (mounted) {
+          setState(() {
+            _salons = loaded;
+          });
+        }
+        if (dbCompanions.isNotEmpty) {
+          await db.cacheEstablishments(dbCompanions);
+        }
+      }
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
+    _dockDebounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -810,14 +637,30 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         ),
         child: SafeArea(
           bottom: false,
-          child: NotificationListener<UserScrollNotification>(
+          child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
-              if (notification.direction == ScrollDirection.reverse) {
-                if (ref.read(dockVisibilityProvider)) {
-                  ref.read(dockVisibilityProvider.notifier).state = false;
+              if (notification is ScrollUpdateNotification) {
+                final delta = notification.scrollDelta;
+                if (delta != null && delta > 2.0) {
+                  if (ref.read(dockVisibilityProvider)) {
+                    ref.read(dockVisibilityProvider.notifier).state = false;
+                  }
+                  _dockDebounceTimer?.cancel();
+                  _dockDebounceTimer = Timer(const Duration(milliseconds: 180), () {
+                    if (mounted && !ref.read(dockVisibilityProvider)) {
+                      ref.read(dockVisibilityProvider.notifier).state = true;
+                    }
+                  });
+                } else if (delta != null && delta < -1.0) {
+                  _dockDebounceTimer?.cancel();
+                  if (!ref.read(dockVisibilityProvider)) {
+                    ref.read(dockVisibilityProvider.notifier).state = true;
+                  }
                 }
-              } else if (notification.direction == ScrollDirection.forward ||
-                  notification.metrics.pixels <= 10) {
+              } else if (notification is ScrollEndNotification ||
+                  (notification is UserScrollNotification &&
+                      notification.direction == ScrollDirection.idle)) {
+                _dockDebounceTimer?.cancel();
                 if (!ref.read(dockVisibilityProvider)) {
                   ref.read(dockVisibilityProvider.notifier).state = true;
                 }
@@ -1184,65 +1027,288 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ),
                   ),
                 ),
-                SliverPersistentHeader(
+                SliverAppBar(
                   pinned: true,
-                  delegate: _DiscoverStickyFilterDelegate(
-                    searchController: _searchController,
-                    onSearchChanged: (_) => setState(() {}),
-                    categories: _categories,
-                    selectedCategory: _selectedCategory,
-                    onCategorySelected: (cat) => setState(() => _selectedCategory = cat),
-                    establishmentCount: filteredSalons.length,
-                    radiusKm: _radiusKm,
-                    showMap: _showMap,
-                    onToggleMap: () {
-                      setState(() => _showMap = !_showMap);
-                      if (_showMap) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _mapController.move(_currentLocation, 14.0);
-                        });
-                      }
-                    },
+                  floating: false,
+                  automaticallyImplyLeading: false,
+                  toolbarHeight: 156,
+                  collapsedHeight: 156,
+                  expandedHeight: 156,
+                  backgroundColor: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: Container(
+                      color: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            height: 46,
+                            child: TextField(
+                              controller: _searchController,
+                              onChanged: (_) => setState(() {}),
+                              style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                              decoration: InputDecoration(
+                                hintText: 'Buscar salões, cortes, barbearias...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF71717A),
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.search,
+                                  size: 18,
+                                  color: Color(0xFF71717A),
+                                ),
+                                suffixIcon: _searchController.text.isNotEmpty
+                                    ? IconButton(
+                                        icon: const Icon(Icons.clear, size: 16),
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          setState(() {});
+                                        },
+                                      )
+                                    : null,
+                                filled: true,
+                                fillColor: const Color(0xFFF4F4F5),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: const BorderSide(color: Color(0xFFE4E4E7), width: 1),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: const BorderSide(color: Color(0xFFE4E4E7), width: 1),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: const BorderSide(color: Color(0xFF09090B), width: 1),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            height: 36,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: _categories.length,
+                              separatorBuilder: (_, _) => const SizedBox(width: 8),
+                              itemBuilder: (context, index) {
+                                final cat = _categories[index];
+                                final label = cat['label'] as String;
+                                final icon = cat['icon'] as IconData;
+                                final isSelected = label == _selectedCategory;
+
+                                return GestureDetector(
+                                  onTap: () => setState(() => _selectedCategory = label),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    curve: Curves.easeOutCubic,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? const Color(0xFF09090B)
+                                          : const Color(0xFFF4F4F5),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? const Color(0xFF09090B)
+                                            : const Color(0xFFE4E4E7),
+                                        width: 1.0,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          icon,
+                                          size: 13,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : const Color(0xFF71717A),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          label,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w700
+                                                : FontWeight.w600,
+                                            color: isSelected
+                                                ? Colors.white
+                                                : const Color(0xFF09090B),
+                                            letterSpacing: 0.2,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            height: 24,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                      color: Color(0xFF71717A),
+                                      letterSpacing: 0.2,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                InkWell(
+                                  onTap: () {
+                                    setState(() => _showMap = !_showMap);
+                                    if (_showMap) {
+                                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                                        _mapController.move(_currentLocation, 14.0);
+                                      });
+                                    }
+                                  },
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 4,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          _showMap
+                                              ? Icons.unfold_less_rounded
+                                              : Icons.unfold_more_rounded,
+                                          size: 13,
+                                          color: AppColors.obsidianBlack,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          _showMap ? 'Compactar' : 'Expandir Mapa',
+                                          style: const TextStyle(
+                                            color: AppColors.obsidianBlack,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 11,
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                    if (filteredSalons.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(
+                if (filteredSalons.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 32, 24, 48),
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(28),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: const Color(0xFFE4E4E7), width: 1),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 16,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.location_off_outlined,
-                                size: 44,
-                                color: AppColors.textMuted,
+                              Container(
+                                width: 60,
+                                height: 60,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF4F4F5),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.storefront_outlined,
+                                  size: 28,
+                                  color: Color(0xFF09090B),
+                                ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 18),
                               const Text(
-                                'Nenhum estabelecimento encontrado',
+                                'Nenhum estabelecimento ativo na região',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                  color: Color(0xFF09090B),
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Cadastre o primeiro salão ou barbearia e aprove no painel SuperAdmin para operar no mapa.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Color(0xFF71717A),
                                   fontSize: 13,
-                                  color: AppColors.textPrimary,
+                                  height: 1.4,
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Aumente o raio (${_radiusKm.toInt()} km) ou busque outra cidade.',
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 11,
+                              const SizedBox(height: 22),
+                              InkWell(
+                                onTap: () => context.push(AppRoutes.onboarding),
+                                borderRadius: BorderRadius.circular(24),
+                                child: Container(
+                                  height: 48,
+                                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF09090B),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Text(
+                                    'Cadastrar Estabelecimento Agora',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                              FilledButton.tonal(
-                                onPressed: _openLocationPicker,
-                                child: const Text('Ajustar Raio / Localização'),
                               ),
                             ],
                           ),
                         ),
-                      )
+                      ),
+                    ),
+                  )
                     else
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -1462,233 +1528,4 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           ),
         );
   }
-}
-
-class _DiscoverStickyFilterDelegate extends SliverPersistentHeaderDelegate {
-  _DiscoverStickyFilterDelegate({
-    required this.searchController,
-    required this.onSearchChanged,
-    required this.categories,
-    required this.selectedCategory,
-    required this.onCategorySelected,
-    required this.establishmentCount,
-    required this.radiusKm,
-    required this.showMap,
-    required this.onToggleMap,
-  });
-
-  final TextEditingController searchController;
-  final ValueChanged<String> onSearchChanged;
-  final List<Map<String, dynamic>> categories;
-  final String selectedCategory;
-  final ValueChanged<String> onCategorySelected;
-  final int establishmentCount;
-  final double radiusKm;
-  final bool showMap;
-  final VoidCallback onToggleMap;
-
-  static const double _headerHeight = 156.0;
-
-  @override
-  double get minExtent => _headerHeight;
-
-  @override
-  double get maxExtent => _headerHeight;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Container(
-      height: _headerHeight,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: shrinkOffset > 0 || overlapsContent
-                ? const Color(0xFFF4F4F5)
-                : Colors.transparent,
-            width: 1.0,
-          ),
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 48,
-            child: TextField(
-              controller: searchController,
-              onChanged: onSearchChanged,
-              style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-              decoration: InputDecoration(
-                hintText: 'Buscar salões, cortes, barbearias...',
-                hintStyle: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF71717A),
-                ),
-                prefixIcon: const Icon(
-                  Icons.search,
-                  size: 18,
-                  color: Color(0xFF71717A),
-                ),
-                suffixIcon: searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 16),
-                        onPressed: () {
-                          searchController.clear();
-                          onSearchChanged('');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: const Color(0xFFF4F4F5),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: Color(0xFFE4E4E7), width: 1),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: Color(0xFFE4E4E7), width: 1),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: Color(0xFF09090B), width: 1),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 38,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: categories.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final cat = categories[index];
-                final label = cat['label'] as String;
-                final icon = cat['icon'] as IconData;
-                final isSelected = label == selectedCategory;
-
-                return GestureDetector(
-                  onTap: () => onCategorySelected(label),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFF09090B)
-                          : const Color(0xFFF4F4F5),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF09090B)
-                            : const Color(0xFFE4E4E7),
-                        width: 1.0,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          icon,
-                          size: 13,
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF71717A),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w600,
-                            color: isSelected
-                                ? Colors.white
-                                : const Color(0xFF09090B),
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 26,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '$establishmentCount estabelecimentos no raio de ${radiusKm.toInt()} km',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11,
-                      color: Color(0xFF71717A),
-                      letterSpacing: 0.2,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: onToggleMap,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 4,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          showMap
-                              ? Icons.unfold_less_rounded
-                              : Icons.unfold_more_rounded,
-                          size: 13,
-                          color: AppColors.obsidianBlack,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          showMap ? 'Compactar' : 'Expandir Mapa',
-                          style: const TextStyle(
-                            color: AppColors.obsidianBlack,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 11,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _DiscoverStickyFilterDelegate oldDelegate) => true;
 }

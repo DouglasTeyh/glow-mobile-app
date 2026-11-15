@@ -6,7 +6,7 @@ import 'package:glow/features/financial/presentation/screens/owner_dashboard_scr
 import 'package:glow/features/financial/presentation/widgets/team_notification_center_sheet.dart';
 
 void main() {
-  testWidgets('OwnerDashboardScreen exibe metricas gerais, equipe e vale pendente', (tester) async {
+  testWidgets('OwnerDashboardScreen exibe metricas gerais e estrutura de gestao', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(home: OwnerDashboardScreen()),
@@ -20,9 +20,6 @@ void main() {
     expect(find.text('LÍQUIDO DA EMPRESA'), findsOneWidget);
     expect(find.text('LUCRO REAL DO DONO'), findsOneWidget);
     expect(find.text('PERFORMANCE & SALDOS DA EQUIPE'), findsOneWidget);
-    expect(find.text('Lucas P.'), findsWidgets);
-    expect(find.text('Carla M.'), findsWidgets);
-    expect(find.textContaining('PAGAR FUNCIONÁRIO'), findsWidgets);
   });
 
   testWidgets('EmployeeDashboardScreen exibe saldos, metricas e botao de adiantamento', (tester) async {

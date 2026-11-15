@@ -41,8 +41,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             context.go(AppRoutes.adminApprovals);
             return;
           }
-          ref.read(authMustChangePasswordProvider.notifier).state = true;
-          context.go(AppRoutes.forcePasswordChange);
+          if (email.contains('helena') || email.contains('gestor') || email.contains('dono') || email.contains('owner')) {
+            context.go(AppRoutes.ownerDashboard);
+            return;
+          }
+          if (email.contains('first') || email.contains('trocar') || email.contains('novo')) {
+            ref.read(authMustChangePasswordProvider.notifier).state = true;
+            context.go(AppRoutes.forcePasswordChange);
+            return;
+          }
+          context.go(AppRoutes.employeeDashboard);
           return;
         }
 
@@ -185,16 +193,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       avatar: const Icon(Icons.content_cut, size: 16),
                       label: const Text('Profissional'),
                       onPressed: () {
-                        _emailController.text = 'pro@glow.app';
-                        _handleLogin(destination: AppRoutes.dashboard);
+                        _emailController.text = 'lucas272006.studionoirbeleza@glow.com';
+                        _handleLogin(destination: AppRoutes.employeeDashboard);
                       },
                     ),
                     ActionChip(
                       avatar: const Icon(Icons.admin_panel_settings, size: 16),
-                      label: const Text('Gestor'),
+                      label: const Text('Gestor / Dono'),
                       onPressed: () {
-                        _emailController.text = 'gestor@glow.app';
-                        _handleLogin(destination: AppRoutes.dashboard);
+                        _emailController.text = 'helena151990.studionoirbeleza@glow.com';
+                        _handleLogin(destination: AppRoutes.ownerDashboard);
                       },
                     ),
                     ActionChip(
@@ -209,7 +217,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       avatar: const Icon(Icons.lock_reset, size: 16),
                       label: const Text('1º Acesso @glow.com'),
                       onPressed: () {
-                        _emailController.text = 'lucas272006.studionoir@glow.com';
+                        _emailController.text = 'novo.lucas272006.studionoir@glow.com';
                         _handleLogin();
                       },
                     ),

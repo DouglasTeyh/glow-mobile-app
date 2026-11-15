@@ -92,6 +92,43 @@ class NotificationService {
     } catch (_) {}
   }
 
+  Future<void> showNotification({
+    required String title,
+    required String body,
+  }) async {
+    final id = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    sentNotifications.add(NotificationLog(
+      id: id,
+      title: title,
+      body: body,
+    ));
+
+    try {
+      const androidDetails = AndroidNotificationDetails(
+        'glow_alerts',
+        'GLOW Notificações',
+        importance: Importance.max,
+        priority: Priority.high,
+      );
+      const darwinDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      );
+      const details = NotificationDetails(
+        android: androidDetails,
+        iOS: darwinDetails,
+        macOS: darwinDetails,
+      );
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: details,
+      );
+    } catch (_) {}
+  }
+
   Future<void> scheduleAppointmentReminder({
     required int id,
     required String salonName,

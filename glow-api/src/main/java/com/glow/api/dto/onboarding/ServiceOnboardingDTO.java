@@ -12,3 +12,4 @@ public record ServiceOnboardingDTO(
         BigDecimal fullPrice,
         List<String> eligibleEmployeeCpfs
 ) {}
+

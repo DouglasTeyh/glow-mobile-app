@@ -45,3 +45,4 @@ public record EstablishmentOnboardingWizardRequest(
         if (services == null) services = List.of();
     }
 }
+

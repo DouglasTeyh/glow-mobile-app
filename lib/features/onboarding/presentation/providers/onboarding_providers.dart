@@ -280,3 +280,4 @@ class OnboardingWizardNotifier extends Notifier<OnboardingWizardState> {
 final onboardingWizardProvider = NotifierProvider<OnboardingWizardNotifier, OnboardingWizardState>(
   OnboardingWizardNotifier.new,
 );
+

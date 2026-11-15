@@ -305,3 +305,4 @@ public class OnboardingWizardService {
         store.put("est_studio_noir", noir);
     }
 }
+

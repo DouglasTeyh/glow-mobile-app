@@ -74,3 +74,4 @@ class CorporateIdentityGenerator {
     return digits.isEmpty ? fallback : (int.tryParse(digits) ?? fallback);
   }
 }
+

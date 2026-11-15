@@ -11,7 +11,7 @@ import '../../../../core/database/database_providers.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
 double _calculateDistanceKm(LatLng a, LatLng b) {
-  const p = 0.017453292519943295; // pi / 180
+  const p = 0.017453292519943295;
   final c = 0.5 -
       math.cos((b.latitude - a.latitude) * p) / 2 +
       math.cos(a.latitude * p) *
@@ -34,9 +34,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   String _selectedCategory = 'Todos';
   double _radiusKm = 15.0;
-  bool _showMap = false;
+  bool _showMap = true;
+  String? _highlightedSalonId;
 
-  // iFood-style location state (Palmares as default)
   String _currentAddress = 'Rua da Aurora, 140';
   String _currentCity = 'Palmares, PE';
   LatLng _currentLocation = const LatLng(-8.6833, -35.5922);
@@ -115,7 +115,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   ];
 
   final List<Map<String, dynamic>> _salons = const [
-    // Palmares, PE (Coords ~ -8.6833, -35.5922)
     {
       'id': 'salon-1',
       'name': 'Studio Noir Beleza & Estética',
@@ -182,7 +181,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       'location': LatLng(-8.6860, -35.5870),
     },
 
-    // Água Preta, PE (~8 km de Palmares)
     {
       'id': 'salon-6',
       'name': 'Barbearia da Mata Sul',
@@ -210,7 +208,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       'location': LatLng(-8.7040, -35.5330),
     },
 
-    // Caruaru, PE (~55 km de Palmares)
     {
       'id': 'salon-8',
       'name': 'Grand Royal Barber Shop',
@@ -264,7 +261,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       'location': LatLng(-8.2855, -35.9725),
     },
 
-    // Recife, PE (~105 km de Palmares)
     {
       'id': 'salon-12',
       'name': 'L\'Étoile Spa & Estética Premium',
@@ -318,7 +314,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       'location': LatLng(-8.0410, -34.9010),
     },
 
-    // Olinda, PE (~7 km do Recife)
     {
       'id': 'salon-16',
       'name': 'Ateliê dos Cachos Olinda',
@@ -346,7 +341,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       'location': LatLng(-8.0160, -34.8520),
     },
 
-    // Garanhuns, PE
     {
       'id': 'salon-18',
       'name': 'Espaço Beleza & Arte Suíça',
@@ -374,7 +368,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       'location': LatLng(-8.8920, -36.4950),
     },
 
-    // Petrolina, PE
     {
       'id': 'salon-20',
       'name': 'Vale Estética & Bronze',
@@ -453,7 +446,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Drag Handle
                         Center(
                           child: Container(
                             width: 36,
@@ -481,7 +473,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        // Search bar inside modal
                         TextField(
                           autofocus: false,
                           onChanged: (val) =>
@@ -505,7 +496,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        // Current GPS button
                         InkWell(
                           onTap: () {
                             setState(() {
@@ -570,7 +560,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ),
                         ),
                         const SizedBox(height: 18),
-                        // Search Radius selector with dynamic counts
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -629,7 +618,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        // Dynamic custom search if no match
                         if (filteredLocations.isEmpty && filterQuery.isNotEmpty)
                           ListTile(
                             contentPadding: EdgeInsets.zero,
@@ -761,7 +749,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    // Filter salons by real Haversine distance, category and query
     final filteredSalons = _salons
         .map((s) {
           final loc = s['location'] as LatLng;
@@ -772,14 +759,16 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           };
         })
         .where((s) {
-          final distKm = s['computedDist'] as double;
+          final status = s['status'] as String? ?? 'APPROVED_ACTIVE';
+          if (status != 'APPROVED_ACTIVE') {
+            return false;
+          }
 
-          // Delimitação estrita do raio de busca
+          final distKm = s['computedDist'] as double;
           if (distKm > _radiusKm) {
             return false;
           }
 
-          // Filtro de categoria
           if (_selectedCategory != 'Todos' &&
               !s['category'].toString().toLowerCase().contains(
                 _selectedCategory.toLowerCase(),
@@ -787,7 +776,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             return false;
           }
 
-          // Filtro de busca textual
           final query = _searchController.text.trim().toLowerCase();
           if (query.isNotEmpty) {
             final name = s['name'].toString().toLowerCase();
@@ -815,13 +803,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Section (Location, Search bar, Categories)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // iFood-style Location Selector Bar + Airplane Mode Toggle
                   Row(
                     children: [
                       Expanded(
@@ -985,7 +971,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ),
                   ],
                   const SizedBox(height: 10),
-                  // Search Bar
                   TextField(
                     controller: _searchController,
                     onChanged: (_) => setState(() {}),
@@ -1018,7 +1003,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Categories Carousel
                   SizedBox(
                     height: 84,
                     child: ListView.separated(
@@ -1102,7 +1086,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
             ),
             const Divider(height: 1),
-            // Header stats & interactive toggle
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
               child: Row(
@@ -1156,7 +1139,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 ],
               ),
             ),
-            // Map or Salons List
             Expanded(
               child: CustomScrollView(
                 slivers: [
@@ -1186,7 +1168,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             ),
                             MarkerLayer(
                               markers: [
-                                // Current Location Pin
                                 Marker(
                                   point: _currentLocation,
                                   width: 32,
@@ -1216,36 +1197,39 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                     ),
                                   ),
                                 ),
-                                // Salons Pins
                                 ...filteredSalons.map((s) {
+                                  final isSelected = s['id'] == _highlightedSalonId;
                                   return Marker(
                                     point: s['location'] as LatLng,
-                                    width: 36,
-                                    height: 36,
+                                    width: isSelected ? 44 : 36,
+                                    height: isSelected ? 44 : 36,
                                     child: GestureDetector(
-                                      onTap: () => context.go(AppRoutes.salon),
+                                      onTap: () {
+                                        setState(() => _highlightedSalonId = s['id'] as String);
+                                        _mapController.move(s['location'] as LatLng, 15.0);
+                                      },
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          color: colors.primary,
+                                          color: isSelected ? Colors.black : colors.primary,
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: colors.onPrimary,
-                                            width: 2,
+                                            color: isSelected ? Colors.white : colors.onPrimary,
+                                            width: isSelected ? 3 : 2,
                                           ),
                                           boxShadow: [
                                             BoxShadow(
                                               color: Colors.black.withValues(
-                                                alpha: 0.25,
+                                                alpha: 0.35,
                                               ),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 2),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 3),
                                             ),
                                           ],
                                         ),
                                         child: Icon(
                                           Icons.store,
-                                          size: 18,
-                                          color: colors.onPrimary,
+                                          size: isSelected ? 22 : 18,
+                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
@@ -1303,13 +1287,18 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ? '${(distKm * 1000).round()} m'
                               : '${distKm.toStringAsFixed(1)} km';
 
+                          final isHighlighted = salon['id'] == _highlightedSalonId;
+
                           return Card(
                             margin: const EdgeInsets.only(bottom: 14),
-                            elevation: 0,
+                            elevation: isHighlighted ? 4 : 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                               side: BorderSide(
-                                color: colors.outline.withValues(alpha: 0.3),
+                                color: isHighlighted
+                                    ? Colors.black
+                                    : colors.outline.withValues(alpha: 0.3),
+                                width: isHighlighted ? 2.5 : 1.0,
                               ),
                             ),
                             child: InkWell(
@@ -1325,6 +1314,37 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    if (isHighlighted)
+                                      Container(
+                                        margin: const EdgeInsets.only(bottom: 10),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.location_on,
+                                              size: 12,
+                                              color: Colors.white,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'Selecionado no Mapa • $distLabel',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     Row(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,

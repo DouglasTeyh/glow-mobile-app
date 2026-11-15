@@ -119,7 +119,6 @@ class ServiceDetailsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              // Anti-no-show deposit banner
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -183,6 +182,19 @@ class ServiceDetailsScreen extends ConsumerWidget {
               Row(
                 children: [
                   _ProfessionalCard(
+                    name: 'Qualquer',
+                    specialty: '1º Disponível',
+                    rating: '5.0',
+                    icon: Icons.groups_outlined,
+                    isSelected: flow.selectedProfessional == 'Qualquer Profissional',
+                    onTap: () => ref
+                        .read(bookingFlowProvider.notifier)
+                        .selectProfessional('Qualquer Profissional'),
+                    colors: colors,
+                    theme: theme,
+                  ),
+                  const SizedBox(width: 8),
+                  _ProfessionalCard(
                     name: 'Lucas P.',
                     specialty: 'Master Stylist',
                     rating: '4.9',
@@ -193,10 +205,10 @@ class ServiceDetailsScreen extends ConsumerWidget {
                     colors: colors,
                     theme: theme,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
                   _ProfessionalCard(
                     name: 'Carla M.',
-                    specialty: 'Colorista & Visagista',
+                    specialty: 'Colorista',
                     rating: '5.0',
                     isSelected: flow.selectedProfessional == 'Carla M.',
                     onTap: () => ref
@@ -246,6 +258,7 @@ class _ProfessionalCard extends StatelessWidget {
     required this.onTap,
     required this.colors,
     required this.theme,
+    this.icon,
   });
 
   final String name;
@@ -255,6 +268,7 @@ class _ProfessionalCard extends StatelessWidget {
   final VoidCallback onTap;
   final ColorScheme colors;
   final ThemeData theme;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +277,7 @@ class _ProfessionalCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: isSelected
                 ? colors.primary.withValues(alpha: 0.08)
@@ -279,16 +293,18 @@ class _ProfessionalCard extends StatelessWidget {
           child: Column(
             children: [
               CircleAvatar(
-                radius: 24,
+                radius: 20,
                 backgroundColor: colors.surfaceContainerHighest,
-                child: Icon(Icons.person, color: colors.primary),
+                child: Icon(icon ?? Icons.person, color: colors.primary, size: 20),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 name,
-                style: theme.textTheme.titleSmall?.copyWith(
+                style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               Text(
                 specialty,
@@ -297,6 +313,8 @@ class _ProfessionalCard extends StatelessWidget {
                   fontSize: 10,
                 ),
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
               Row(

@@ -100,18 +100,15 @@ class BookingFlowState {
   String get currentOccupancyKey =>
       '${salon.id}_${selectedProfessional}_$selectedDayIndex';
 
-  /// Gera dinamicamente a matriz de slots sem sobreposição (RF07)
-  /// baseada na duração real do serviço selecionado e nos horários ocupados.
   List<({String time, String endTime, bool available})> computeCurrentSlots() {
     final baseDate = DateTime(2026, 11, 3 + selectedDayIndex);
     final occupiedSet = occupiedMap[currentOccupancyKey] ?? const <String>{};
 
-    // Constrói intervalos ocupados a partir dos slots reservados + bloqueios padrão
     final rawSlots = GetAvailableSlots.computeSlotGrid(
       date: baseDate,
       durationMinutes: service.durationMinutes,
       openingHour: 9,
-      closingHour: 18,
+      closingHour: 19,
       lunchStartHour: 12,
       lunchEndHour: 13,
     );
@@ -124,16 +121,26 @@ class BookingFlowState {
       final endStr =
           '${s.endsAt.hour.toString().padLeft(2, '0')}:${s.endsAt.minute.toString().padLeft(2, '0')}';
 
-      // Bloqueia slots já reservados ou conflitos padrão do profissional
-      final isDefaultBusy =
-          (selectedProfessional == 'Lucas P.' && (i == 1 || i == 5)) ||
-          (selectedProfessional == 'Carla M.' && (i == 2 || i == 6));
-      final isBooked = occupiedSet.contains(startStr);
+      final lucasBusy = (i == 1 || i == 5);
+      final carlaBusy = (i == 2 || i == 6);
+
+      final bool isAvailable;
+      if (selectedProfessional == 'Lucas P.') {
+        isAvailable = !lucasBusy && !occupiedSet.contains(startStr);
+      } else if (selectedProfessional == 'Carla M.') {
+        isAvailable = !carlaBusy && !occupiedSet.contains(startStr);
+      } else {
+        final lucasKey = '${salon.id}_Lucas P._$selectedDayIndex';
+        final carlaKey = '${salon.id}_Carla M._$selectedDayIndex';
+        final lucasFree = !lucasBusy && !(occupiedMap[lucasKey]?.contains(startStr) ?? false);
+        final carlaFree = !carlaBusy && !(occupiedMap[carlaKey]?.contains(startStr) ?? false);
+        isAvailable = (lucasFree || carlaFree) && !occupiedSet.contains(startStr);
+      }
 
       result.add((
         time: startStr,
         endTime: endStr,
-        available: !isDefaultBusy && !isBooked,
+        available: isAvailable,
       ));
     }
     return result;

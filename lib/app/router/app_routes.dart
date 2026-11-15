@@ -11,6 +11,9 @@ abstract final class AppRoutes {
   static const execution = '/execucao';
   static const history = '/historico';
   static const profile = '/perfil';
+  static const onboarding = '/onboarding-estabelecimento';
+  static const adminApprovals = '/admin/approvals';
+  static const forcePasswordChange = '/force-password-change';
 
   static const loginName = 'login';
   static const forgotPasswordName = 'forgot-password';
@@ -24,4 +27,7 @@ abstract final class AppRoutes {
   static const executionName = 'execution';
   static const historyName = 'history';
   static const profileName = 'profile';
+  static const onboardingName = 'onboarding';
+  static const adminApprovalsName = 'admin-approvals';
+  static const forcePasswordChangeName = 'force-password-change';
 }

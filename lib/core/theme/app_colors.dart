@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const black = Color(0xFF000000);
-  static const obsidian = Color(0xFF000000);
+  static const canvasWhite = Color(0xFFFFFFFF);
+  static const canvasAlabaster = Color(0xFFF4F4F5);
+  static const surfacePlatinum = Color(0xFFFAFAFA);
+  static const obsidianBlack = Color(0xFF09090B);
   static const pureBlack = Color(0xFF000000);
+  static const charcoalGlass = Color(0xFF18181B);
+  static const borderLight = Color(0xFFE4E4E7);
+  static const borderDark = Color(0xFF27272A);
+  static const textPrimary = Color(0xFF09090B);
+  static const textSecondary = Color(0xFF52525B);
+  static const textMuted = Color(0xFF71717A);
+
+  static const black = Color(0xFF000000);
+  static const obsidian = Color(0xFF09090B);
   static const jetBlack = Color(0xFF09090B);
   static const charcoal = Color(0xFF3F3F46);
   static const mutedSilver = Color(0xFF71717A);

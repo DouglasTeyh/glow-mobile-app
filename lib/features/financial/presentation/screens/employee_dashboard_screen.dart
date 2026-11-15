@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/obsidian_vault_card.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -120,53 +122,83 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
   }
 
   Widget _buildProfileHeader(BuildContext context, EmployeeDashboardSummary data) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
     return Row(
       children: [
-        CircleAvatar(
-          radius: 26,
-          backgroundColor: colors.surfaceContainerHighest,
-          child: Icon(Icons.person, size: 28, color: colors.primary),
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: AppColors.canvasAlabaster,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.borderLight, width: 1.5),
+          ),
+          child: const Icon(Icons.person, size: 24, color: AppColors.obsidianBlack),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 data.employeeName,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              Text(
-                data.corporateEmail,
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.textPrimary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
               Row(
                 children: [
-                  Icon(Icons.star, size: 14, color: colors.primary),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.canvasAlabaster,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.borderLight),
+                      ),
+                      child: Text(
+                        data.corporateEmail,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  const Icon(Icons.star, size: 12, color: Colors.amber),
                   const SizedBox(width: 2),
-                  Text(
-                    '${data.ratingAverage} (${data.reviewCount} avaliações)',
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+                  Flexible(
+                    child: Text(
+                      '${data.ratingAverage} (${data.reviewCount} avaliações)',
+                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
             ],
           ),
         ),
+        const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: colors.primary,
+            color: AppColors.obsidianBlack,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             data.payoutCycle.label.toUpperCase(),
-            style: TextStyle(
-              color: colors.onPrimary,
+            style: const TextStyle(
+              color: Colors.white,
               fontSize: 10,
               fontWeight: FontWeight.bold,
             ),
@@ -177,99 +209,83 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
   }
 
   Widget _buildBalancesCard(BuildContext context, EmployeeDashboardSummary data) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF111111) : Colors.black,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : Colors.black,
-          width: 1.0,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ObsidianVaultCard(
+          title: 'CARTEIRA DIGITAL',
+          subtitle: 'PORTAL EXCLUSIVO DO PROFISSIONAL',
+          badgeText: data.payoutCycle.label.toUpperCase(),
+          balanceLabel: 'SALDO DISPONÍVEL (LIBERADO)',
+          formattedPrimaryBalance: data.formattedAvailableBalance,
+          secondaryBalanceText: 'Limite de vale pré-aprovado: ${data.formattedCreditLimit}',
+          actions: [
+            VaultActionButton(
+              label: 'Pedir Vale',
+              icon: Icons.account_balance_wallet_outlined,
+              onTap: () => _showAdvanceRequestModal(context, data),
+            ),
+            VaultActionButton(
+              label: 'Bloquear Agenda',
+              icon: Icons.schedule,
+              onTap: () => _showBlockScheduleModal(context, data),
+            ),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'SALDO DISPONÍVEL (LIBERADO)',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    data.formattedAvailableBalance,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 26,
-                      fontFamily: 'monospace',
-                      letterSpacing: -0.5,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Text(
-                    'SALDO FUTURO BLOQUEADO',
-                    style: TextStyle(
-                      color: Colors.white60,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    data.formattedPendingFutureBalance,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                      fontFamily: 'monospace',
-                      letterSpacing: -0.2,
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.canvasAlabaster,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.borderLight),
           ),
-          const Divider(height: 24, color: Colors.white24),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 4,
+          child: Row(
             children: [
-              Text(
-                'Limite pré-aprovado de vale: ${data.formattedCreditLimit}',
-                style: const TextStyle(color: Colors.white70, fontSize: 11),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'SALDO FUTURO BLOQUEADO',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Liberado após check-in de atendimento',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-              Text(
-                'Próximo repasse: ${data.nextScheduledPayoutDate}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 11,
-                  color: Colors.white,
+              const SizedBox(width: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  data.formattedPendingFutureBalance,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -283,7 +299,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
             value: data.formattedTodayEarnings,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: _buildMetricTile(
             context,
@@ -291,7 +307,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
             value: data.formattedAverageTicket,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: _buildMetricTile(
             context,
@@ -304,31 +320,39 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
   }
 
   Widget _buildMetricTile(BuildContext context, {required String title, required String value}) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: colors.outline.withValues(alpha: 0.2)),
+        color: AppColors.canvasAlabaster,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: theme.textTheme.labelSmall?.copyWith(
+            style: const TextStyle(
               fontSize: 9,
               letterSpacing: 0.8,
-              color: colors.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+                color: AppColors.textPrimary,
+              ),
+            ),
           ),
         ],
       ),

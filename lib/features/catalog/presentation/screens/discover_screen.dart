@@ -8,6 +8,9 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/asymmetric_bento_pair.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
 double _calculateDistanceKm(LatLng a, LatLng b) {
@@ -744,9 +747,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
     final filteredSalons = _salons
         .map((s) {
           final loc = s['location'] as LatLng;
@@ -798,7 +798,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         return distA.compareTo(distB);
       });
 
+    final isOffline = ref.watch(isOfflineProvider);
+    final pendingSyncCount = ref.watch(offlineSyncControllerProvider).pendingItems.length;
+
     return Scaffold(
+      backgroundColor: AppColors.canvasWhite,
       extendBody: true,
       body: SafeArea(
         child: Column(
@@ -813,52 +817,43 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       Expanded(
                         child: InkWell(
                           onTap: _openLocationPicker,
-                          borderRadius: BorderRadius.circular(12),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.canvasAlabaster,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.borderLight),
+                            ),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.location_on,
-                                  size: 20,
-                                  color: colors.primary,
+                                  size: 14,
+                                  color: AppColors.obsidianBlack,
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              _currentAddress,
-                                              style: theme.textTheme.titleSmall
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.w800,
-                                                  ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Icon(
-                                            Icons.keyboard_arrow_down,
-                                            size: 18,
-                                            color: colors.primary,
-                                          ),
-                                        ],
-                                      ),
-                                      Text(
-                                        '$_currentCity · Raio de ${_radiusKm.toInt()} km',
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: colors.onSurfaceVariant,
-                                              fontSize: 11,
-                                            ),
-                                      ),
-                                    ],
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    '$_currentAddress · $_currentCity',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.keyboard_arrow_down,
+                                  size: 14,
+                                  color: AppColors.textSecondary,
                                 ),
                               ],
                             ),
@@ -879,7 +874,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    '$synced reserva(s) da fila Drift sincronizada(s) com o servidor!',
+                                    '$synced reserva(s) sincronizada(s)!',
                                   ),
                                 ),
                               );
@@ -892,48 +887,65 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: ref.watch(isOfflineProvider)
-                                ? colors.primary
-                                : colors.surfaceContainerHighest.withValues(
-                                    alpha: 0.45,
-                                  ),
+                            color: isOffline
+                                ? AppColors.obsidianBlack
+                                : AppColors.canvasAlabaster,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: colors.outline.withValues(alpha: 0.3),
+                              color: isOffline
+                                  ? AppColors.obsidianBlack
+                                  : AppColors.borderLight,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                ref.watch(isOfflineProvider)
+                                isOffline
                                     ? Icons.airplanemode_active
                                     : Icons.cloud_done_outlined,
-                                size: 14,
-                                color: ref.watch(isOfflineProvider)
-                                    ? colors.onPrimary
-                                    : colors.onSurfaceVariant,
+                                size: 13,
+                                color: isOffline
+                                    ? Colors.white
+                                    : AppColors.textSecondary,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                ref.watch(isOfflineProvider)
-                                    ? 'Offline (${ref.watch(offlineSyncControllerProvider).pendingItems.length})'
-                                    : 'Online',
+                                isOffline ? 'Offline ($pendingSyncCount)' : 'Online',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: ref.watch(isOfflineProvider)
-                                      ? colors.onPrimary
-                                      : colors.onSurfaceVariant,
+                                  color: isOffline
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: const BoxDecoration(
+                          color: AppColors.obsidianBlack,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.person,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                      ),
                     ],
                   ),
-                  if (ref.watch(isOfflineProvider)) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Bom dia,\nDouglas',
+                    style: AppTypography.editorialGreeting,
+                  ),
+                  if (isOffline) ...[
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -941,29 +953,28 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest.withValues(
-                          alpha: 0.5,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: colors.outline.withValues(alpha: 0.35),
-                        ),
+                        color: AppColors.canvasAlabaster,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.borderLight),
                       ),
-                      child: Row(
+                      child: const Row(
                         children: [
                           Icon(
                             Icons.storage_rounded,
-                            size: 16,
-                            color: colors.primary,
+                            size: 15,
+                            color: AppColors.obsidianBlack,
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Modo Avião Ativo · Catálogo carregado do cache SQLite (Drift). Agendamentos entram na fila offline.',
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              'Modo Offline Ativo · Catálogo via cache Drift SQLite.',
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -974,12 +985,21 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   TextField(
                     controller: _searchController,
                     onChanged: (_) => setState(() {}),
+                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Buscar cortes, barbas, unhas, clínicas...',
-                      prefixIcon: const Icon(Icons.search, size: 20),
+                      hintStyle: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
                       suffixIcon: _searchController.text.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear, size: 18),
+                              icon: const Icon(Icons.clear, size: 16),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() {});
@@ -987,24 +1007,28 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             )
                           : null,
                       filled: true,
-                      fillColor: colors.surfaceContainerHighest.withValues(
-                        alpha: 0.4,
-                      ),
+                      fillColor: AppColors.canvasAlabaster,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
-                        vertical: 12,
+                        vertical: 10,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(
-                          color: colors.outline.withValues(alpha: 0.3),
-                        ),
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: const BorderSide(color: AppColors.borderLight),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: const BorderSide(color: AppColors.borderLight),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: const BorderSide(color: AppColors.obsidianBlack),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   SizedBox(
-                    height: 40,
+                    height: 36,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _categories.length,
@@ -1023,17 +1047,17 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             curve: Curves.easeOutCubic,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
-                              vertical: 8,
+                              vertical: 6,
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? colors.primary
-                                  : colors.surface,
+                                  ? AppColors.obsidianBlack
+                                  : AppColors.canvasAlabaster,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: isSelected
-                                    ? colors.primary
-                                    : colors.outline,
+                                    ? AppColors.obsidianBlack
+                                    : AppColors.borderLight,
                                 width: 1.0,
                               ),
                             ),
@@ -1042,22 +1066,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               children: [
                                 Icon(
                                   icon,
-                                  size: 14,
+                                  size: 13,
                                   color: isSelected
-                                      ? colors.onPrimary
-                                      : colors.onSurfaceVariant,
+                                      ? Colors.white
+                                      : AppColors.textSecondary,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   label,
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     fontWeight: isSelected
                                         ? FontWeight.w700
                                         : FontWeight.w600,
                                     color: isSelected
-                                        ? colors.onPrimary
-                                        : colors.onSurface,
+                                        ? Colors.white
+                                        : AppColors.textPrimary,
                                     letterSpacing: 0.2,
                                   ),
                                 ),
@@ -1071,19 +1095,24 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 ],
               ),
             ),
-            const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.onSurfaceVariant,
+                  Expanded(
+                    child: Text(
+                      '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.2,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   InkWell(
                     onTap: () {
                       setState(() => _showMap = !_showMap);
@@ -1096,7 +1125,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
+                        horizontal: 6,
                         vertical: 4,
                       ),
                       child: Row(
@@ -1106,17 +1135,17 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             _showMap
                                 ? Icons.unfold_less_rounded
                                 : Icons.unfold_more_rounded,
-                            size: 14,
-                            color: colors.primary,
+                            size: 13,
+                            color: AppColors.obsidianBlack,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             _showMap ? 'Compactar' : 'Expandir Mapa',
-                            style: TextStyle(
-                              color: colors.primary,
+                            style: const TextStyle(
+                              color: AppColors.obsidianBlack,
                               fontWeight: FontWeight.w700,
                               fontSize: 11,
-                              letterSpacing: 0.5,
+                              letterSpacing: 0.3,
                             ),
                           ),
                         ],
@@ -1132,74 +1161,40 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   if (_showMap)
                     SliverToBoxAdapter(
                       child: Container(
-                        height: 220,
-                        margin: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                        height: 200,
+                        margin: const EdgeInsets.fromLTRB(20, 2, 20, 10),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: colors.outline.withValues(alpha: 0.3),
-                          ),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: AppColors.borderLight),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: FlutterMap(
-                          mapController: _mapController,
-                          options: MapOptions(
-                            initialCenter: _currentLocation,
-                            initialZoom: 14.0,
-                          ),
+                        child: Stack(
                           children: [
-                            TileLayer(
-                              urlTemplate:
-                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                              userAgentPackageName: 'app.glow.mobile',
-                            ),
-                            MarkerLayer(
-                              markers: [
-                                Marker(
-                                  point: _currentLocation,
-                                  width: 32,
-                                  height: 32,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.black,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 2.0,
-                                      ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 6,
-                                          offset: Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Icon(
-                                      Icons.my_location,
-                                      size: 16,
-                                      color: Colors.white,
-                                    ),
-                                  ),
+                            FlutterMap(
+                              mapController: _mapController,
+                              options: MapOptions(
+                                initialCenter: _currentLocation,
+                                initialZoom: 14.0,
+                              ),
+                              children: [
+                                TileLayer(
+                                  urlTemplate:
+                                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                  userAgentPackageName: 'app.glow.mobile',
                                 ),
-                                ...filteredSalons.map((s) {
-                                  final isSelected = s['id'] == _highlightedSalonId;
-                                  return Marker(
-                                    point: s['location'] as LatLng,
-                                    width: isSelected ? 42 : 34,
-                                    height: isSelected ? 42 : 34,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        setState(() => _highlightedSalonId = s['id'] as String);
-                                        _mapController.move(s['location'] as LatLng, 15.0);
-                                      },
+                                MarkerLayer(
+                                  markers: [
+                                    Marker(
+                                      point: _currentLocation,
+                                      width: 32,
+                                      height: 32,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          color: isSelected ? Colors.black : Colors.white,
+                                          color: Colors.black,
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: isSelected ? Colors.white : Colors.black,
-                                            width: isSelected ? 2.5 : 1.5,
+                                            color: Colors.white,
+                                            width: 2.0,
                                           ),
                                           boxShadow: const [
                                             BoxShadow(
@@ -1209,21 +1204,198 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                             ),
                                           ],
                                         ),
-                                        child: Icon(
-                                          Icons.storefront_outlined,
-                                          size: isSelected ? 20 : 16,
-                                          color: isSelected ? Colors.white : Colors.black,
+                                        child: const Icon(
+                                          Icons.my_location,
+                                          size: 16,
+                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
-                                  );
-                                }),
+                                    ...filteredSalons.map((s) {
+                                      final isSelected =
+                                          s['id'] == _highlightedSalonId;
+                                      return Marker(
+                                        point: s['location'] as LatLng,
+                                        width: isSelected ? 42 : 34,
+                                        height: isSelected ? 42 : 34,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            setState(
+                                              () => _highlightedSalonId =
+                                                  s['id'] as String,
+                                            );
+                                            _mapController.move(
+                                              s['location'] as LatLng,
+                                              15.0,
+                                            );
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? Colors.black
+                                                  : Colors.white,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: isSelected
+                                                    ? Colors.white
+                                                    : Colors.black,
+                                                width: isSelected ? 2.5 : 1.5,
+                                              ),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: Colors.black26,
+                                                  blurRadius: 6,
+                                                  offset: Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Icon(
+                                              Icons.storefront_outlined,
+                                              size: isSelected ? 20 : 16,
+                                              color: isSelected
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                  ],
+                                ),
                               ],
+                            ),
+                            Positioned(
+                              top: 12,
+                              left: 12,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.obsidianBlack,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Text(
+                                  'Raio ${_radiusKm.toInt()} km · GPS Ativo',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
+                      child: InkWell(
+                        onTap: () {
+                          if (filteredSalons.isNotEmpty) {
+                            ref
+                                .read(bookingFlowProvider.notifier)
+                                .selectSalon(filteredSalons.first);
+                            context.go(AppRoutes.salon);
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(28),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.obsidianBlack,
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(color: AppColors.borderDark),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.charcoalGlass,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.auto_awesome,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Agendar Ritual Agora',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Acesse os melhores estúdios em Palmares',
+                                      style: TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 30,
+                                height: 30,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.arrow_forward,
+                                  color: Colors.black,
+                                  size: 15,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                      child: AsymmetricBentoPair(
+                        left: const BentoCardData(
+                          title: 'Rituais',
+                          value: '12 Concluídos',
+                          subtitle: 'Avaliação média 4.9 ★',
+                          icon: Icons.event_available,
+                          isDark: false,
+                        ),
+                        right: const BentoCardData(
+                          title: 'Taxa Glow',
+                          value: 'R\$ 0,00',
+                          subtitle: '100% Grátis ao Cliente',
+                          icon: Icons.verified_outlined,
+                          isDark: true,
+                        ),
+                      ),
+                    ),
+                  ),
                   if (filteredSalons.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
@@ -1231,23 +1403,26 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.location_off_outlined,
-                              size: 48,
-                              color: colors.onSurfaceVariant,
+                              size: 44,
+                              color: AppColors.textMuted,
                             ),
                             const SizedBox(height: 12),
-                            Text(
+                            const Text(
                               'Nenhum estabelecimento encontrado',
-                              style: theme.textTheme.titleSmall?.copyWith(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Aumente o raio (${_radiusKm.toInt()} km) ou selecione outra cidade.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
+                              'Aumente o raio (${_radiusKm.toInt()} km) ou busque outra cidade.',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -1261,7 +1436,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
                           final salon = filteredSalons[index];
@@ -1270,22 +1445,23 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ? '${(distKm * 1000).round()} m'
                               : '${distKm.toStringAsFixed(1)} km';
 
-                          final isHighlighted = salon['id'] == _highlightedSalonId;
+                          final isHighlighted =
+                              salon['id'] == _highlightedSalonId;
 
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 14),
-                            elevation: isHighlighted ? 4 : 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: BorderSide(
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.canvasWhite,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
                                 color: isHighlighted
-                                    ? Colors.black
-                                    : colors.outline.withValues(alpha: 0.3),
-                                width: isHighlighted ? 2.5 : 1.0,
+                                    ? AppColors.obsidianBlack
+                                    : AppColors.borderLight,
+                                width: isHighlighted ? 2.0 : 1.0,
                               ),
                             ),
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(24),
                               onTap: () {
                                 ref
                                     .read(bookingFlowProvider.notifier)
@@ -1302,18 +1478,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                         margin: const EdgeInsets.only(bottom: 10),
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 8,
-                                          vertical: 4,
+                                          vertical: 3,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.black,
-                                          borderRadius: BorderRadius.circular(6),
+                                          color: AppColors.obsidianBlack,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             const Icon(
                                               Icons.location_on,
-                                              size: 12,
+                                              size: 11,
                                               color: Colors.white,
                                             ),
                                             const SizedBox(width: 4),
@@ -1333,16 +1510,21 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Container(
-                                          width: 44,
-                                          height: 44,
+                                          width: 42,
+                                          height: 42,
                                           decoration: BoxDecoration(
-                                            color:
-                                                colors.surfaceContainerHighest,
-                                            borderRadius: BorderRadius.circular(
-                                              12,
+                                            color: AppColors.canvasAlabaster,
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            border: Border.all(
+                                              color: AppColors.borderLight,
                                             ),
                                           ),
-                                          child: const Icon(Icons.storefront),
+                                          child: const Icon(
+                                            Icons.storefront_outlined,
+                                            size: 20,
+                                            color: AppColors.obsidianBlack,
+                                          ),
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(
@@ -1355,64 +1537,66 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                                   Flexible(
                                                     child: Text(
                                                       salon['name'] as String,
-                                                      style: theme
-                                                          .textTheme
-                                                          .titleMedium
-                                                          ?.copyWith(
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                          ),
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontSize: 13,
+                                                        color: AppColors
+                                                            .textPrimary,
+                                                      ),
                                                       overflow:
                                                           TextOverflow.ellipsis,
+                                                      maxLines: 1,
                                                     ),
                                                   ),
-                                                  const SizedBox(width: 6),
-                                                  Icon(
+                                                  const SizedBox(width: 4),
+                                                  const Icon(
                                                     Icons.verified,
-                                                    size: 15,
-                                                    color: colors.primary,
+                                                    size: 14,
+                                                    color:
+                                                        AppColors.obsidianBlack,
                                                   ),
                                                 ],
                                               ),
-                                              const SizedBox(height: 3),
+                                              const SizedBox(height: 2),
                                               Text(
                                                 '${salon['address']} · ${salon['city']} · $distLabel',
-                                                style: theme.textTheme.bodySmall
-                                                    ?.copyWith(
-                                                      color: colors
-                                                          .onSurfaceVariant,
-                                                      fontSize: 11,
-                                                    ),
+                                                style: const TextStyle(
+                                                  color: AppColors.textSecondary,
+                                                  fontSize: 11,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ],
                                           ),
                                         ),
+                                        const SizedBox(width: 8),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
+                                            horizontal: 7,
+                                            vertical: 3,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: colors.primary,
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
+                                            color: AppColors.obsidianBlack,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(
+                                              const Icon(
                                                 Icons.star,
-                                                size: 14,
-                                                color: colors.onPrimary,
+                                                size: 12,
+                                                color: Colors.white,
                                               ),
-                                              const SizedBox(width: 4),
+                                              const SizedBox(width: 3),
                                               Text(
                                                 salon['rating'].toString(),
-                                                style: TextStyle(
-                                                  color: colors.onPrimary,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
                                                   fontWeight: FontWeight.bold,
-                                                  fontSize: 12,
+                                                  fontSize: 11,
                                                 ),
                                               ),
                                             ],
@@ -1421,28 +1605,33 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       ],
                                     ),
                                     const SizedBox(height: 12),
-                                    const Divider(height: 1),
-                                    const SizedBox(height: 12),
+                                    const Divider(
+                                      height: 1,
+                                      color: AppColors.borderLight,
+                                    ),
+                                    const SizedBox(height: 10),
                                     Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Expanded(
                                           child: Text(
                                             salon['featuredService'] as String,
-                                            style: theme.textTheme.bodyMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w600,
-                                                ),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 12,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
+                                        const SizedBox(width: 8),
                                         Text(
                                           salon['price'] as String,
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w800,
-                                                color: colors.primary,
-                                              ),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 13,
+                                            color: AppColors.obsidianBlack,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -1454,7 +1643,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         }, childCount: filteredSalons.length),
                       ),
                     ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                  const SliverToBoxAdapter(child: SizedBox(height: 110)),
                 ],
               ),
             ),

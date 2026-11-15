@@ -25,3 +25,4 @@ public record EstablishmentOnboardingWizardResponse(
         String noShowSplitRule,
         String createdAt
 ) {}
+

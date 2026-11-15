@@ -64,3 +64,4 @@ public class CorporateIdentityServiceTest {
         assertEquals("elida051998.clinicaglowesteticaavancada@glow.com", email);
     }
 }
+

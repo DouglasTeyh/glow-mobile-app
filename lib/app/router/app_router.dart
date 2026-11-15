@@ -14,6 +14,8 @@ import '../../features/catalog/presentation/screens/service_details_screen.dart'
 import '../../features/checkin/presentation/screens/qr_scanner_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/execution/presentation/screens/execution_signature_screen.dart';
+import '../../features/financial/presentation/screens/employee_dashboard_screen.dart';
+import '../../features/financial/presentation/screens/owner_dashboard_screen.dart';
 import '../../features/history/presentation/screens/history_receipts_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_wizard_screen.dart';
 import '../../features/payment/presentation/screens/checkout_pix_screen.dart';
@@ -192,6 +194,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => CupertinoPage<void>(
           key: state.pageKey,
           child: const ExecutionSignatureScreen(),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.ownerDashboard,
+        name: AppRoutes.ownerDashboardName,
+        pageBuilder: (context, state) => CupertinoPage<void>(
+          key: state.pageKey,
+          child: const OwnerDashboardScreen(),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.employeeDashboard,
+        name: AppRoutes.employeeDashboardName,
+        pageBuilder: (context, state) => CupertinoPage<void>(
+          key: state.pageKey,
+          child: const EmployeeDashboardScreen(),
         ),
       ),
     ],

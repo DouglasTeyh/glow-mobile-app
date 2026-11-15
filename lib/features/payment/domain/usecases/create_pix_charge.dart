@@ -14,8 +14,6 @@ class CreatePixCharge {
     return _repository.createPixCharge(bookingId);
   }
 
-  /// Gera payload Pix Copia-e-Cola no padrão oficial EMVCo BRCode do BACEN
-  /// com cálculo de checksum CRC16-CCITT (polinômio 0x1021).
   static String generateEmvBrCode({
     required int amountCents,
     required String merchantName,

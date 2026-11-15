@@ -27,7 +27,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Bom dia,\nDouglas'), findsOneWidget);
-      expect(find.text('Agendar Ritual Agora'), findsOneWidget);
+      expect(find.text('Todos'), findsOneWidget);
     });
 
     testWidgets('DashboardScreen renders on 360x800 with zero overflow', (tester) async {
@@ -99,3 +99,4 @@ void main() {
     });
   });
 }
+

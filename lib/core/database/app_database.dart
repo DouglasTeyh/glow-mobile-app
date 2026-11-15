@@ -87,8 +87,6 @@ class AppDatabase extends _$AppDatabase {
         .get();
   }
 
-  /// Enfileira uma operação offline aplicando resolução de conflitos
-  /// Last-Write-Wins (RF14) caso já exista registro pendente para o mesmo ID.
   Future<int> enqueueSyncOperation({
     required String entity,
     required String operation,
@@ -133,9 +131,7 @@ class AppDatabase extends _$AppDatabase {
             }
             return existing.id;
           }
-        } catch (_) {
-          // Ignora payloads malformados legados
-        }
+        } catch (_) {}
       }
     }
 

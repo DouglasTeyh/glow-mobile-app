@@ -29,18 +29,18 @@ class FloatingCapsuleDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: const Color(0xFF09090B),
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(36),
         border: Border.all(color: const Color(0xFF27272A), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -77,14 +77,15 @@ class _CapsuleItem extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        height: 52,
+        curve: Curves.easeOutCubic,
+        height: 44,
         padding: isSelected
-            ? const EdgeInsets.symmetric(horizontal: 16)
-            : const EdgeInsets.symmetric(horizontal: 12),
+            ? const EdgeInsets.symmetric(horizontal: 14)
+            : EdgeInsets.zero,
         decoration: isSelected
             ? BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
+                borderRadius: BorderRadius.circular(24),
               )
             : null,
         child: isSelected
@@ -94,7 +95,7 @@ class _CapsuleItem extends StatelessWidget {
                   Icon(
                     item.icon,
                     color: Colors.black,
-                    size: 20,
+                    size: 18,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -105,15 +106,15 @@ class _CapsuleItem extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.black,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                        fontSize: 11,
                       ),
                     ),
                   ),
                 ],
               )
             : SizedBox(
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 44,
                 child: Center(
                   child: Stack(
                     alignment: Alignment.center,
@@ -121,7 +122,7 @@ class _CapsuleItem extends StatelessWidget {
                       Icon(
                         item.icon,
                         color: const Color(0xFF71717A),
-                        size: 22,
+                        size: 20,
                       ),
                       Opacity(
                         opacity: 0.0,

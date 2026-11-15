@@ -99,6 +99,7 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBody: true,
       body: SafeArea(
         child: Column(

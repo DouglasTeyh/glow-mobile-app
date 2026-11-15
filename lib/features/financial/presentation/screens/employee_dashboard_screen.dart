@@ -37,6 +37,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
     final unreadCount = notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('PORTAL DO PROFISSIONAL'),
         leading: IconButton(
@@ -58,7 +59,11 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
           ),
         ],
       ),
-      body: dashboardAsync.when(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.stationaryGradient,
+        ),
+        child: dashboardAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text('Erro ao carregar dados: $err')),
         data: (data) => SafeArea(
@@ -118,8 +123,9 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildProfileHeader(BuildContext context, EmployeeDashboardSummary data) {
     return Row(

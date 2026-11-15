@@ -84,7 +84,6 @@ void main() {
           closingHour: 12,
         );
 
-        // 09:00-09:45 (livre), 09:45-10:30 (ocupado), 10:30-11:15 (livre), 11:15-12:00 (livre)
         expect(slots.length, 3);
         expect(slots[0].startsAt, DateTime(2026, 11, 10, 9, 0));
         expect(slots[1].startsAt, DateTime(2026, 11, 10, 10, 30));

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
@@ -32,7 +33,7 @@ class SalonProfileScreen extends ConsumerWidget {
       id: 'srv-3',
       name: 'Barboterapia & Toalha Quente',
       description:
-          'Ritual clássico de barbearia com vapor de ozônio, toalha quente aromática, navalha descartável e pós-barba calmante.',
+          'Experiência clássica de barbearia com vapor de ozônio, toalha quente aromática, navalha descartável e pós-barba calmante.',
       durationMinutes: 30,
       priceCents: 3500,
       category: 'Barba',
@@ -64,7 +65,12 @@ class SalonProfileScreen extends ConsumerWidget {
     final salon = ref.watch(bookingFlowProvider).salon;
 
     return Scaffold(
-      body: CustomScrollView(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.stationaryGradient,
+        ),
+        child: CustomScrollView(
         slivers: [
           SliverAppBar(
             expandedHeight: 180,
@@ -362,6 +368,7 @@ class SalonProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
 class HistoryReceiptsScreen extends ConsumerStatefulWidget {
@@ -16,6 +20,13 @@ class HistoryReceiptsScreen extends ConsumerStatefulWidget {
 
 class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
   int _tabIndex = 0;
+  Timer? _dockDebounceTimer;
+
+  @override
+  void dispose() {
+    _dockDebounceTimer?.cancel();
+    super.dispose();
+  }
 
   void _downloadReceipt(String id) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -198,7 +209,72 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: ListView.separated(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is ScrollUpdateNotification) {
+                    final delta = notification.scrollDelta;
+                    if (delta != null && delta > 2.0) {
+                      if (ref.read(dockVisibilityProvider)) {
+                        ref.read(dockVisibilityProvider.notifier).state = false;
+                      }
+                      _dockDebounceTimer?.cancel();
+                      _dockDebounceTimer = Timer(const Duration(milliseconds: 180), () {
+                        if (mounted && !ref.read(dockVisibilityProvider)) {
+                          ref.read(dockVisibilityProvider.notifier).state = true;
+                        }
+                      });
+                    } else if (delta != null && delta < -1.0) {
+                      _dockDebounceTimer?.cancel();
+                      if (!ref.read(dockVisibilityProvider)) {
+                        ref.read(dockVisibilityProvider.notifier).state = true;
+                      }
+                    }
+                  } else if (notification is ScrollEndNotification ||
+                      (notification is UserScrollNotification &&
+                          notification.direction == ScrollDirection.idle)) {
+                    _dockDebounceTimer?.cancel();
+                    if (!ref.read(dockVisibilityProvider)) {
+                      ref.read(dockVisibilityProvider.notifier).state = true;
+                    }
+                  }
+                  return false;
+                },
+                child: displayedList.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 44,
+                                color: Color(0xFF71717A),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                _tabIndex == 0
+                                    ? 'Nenhum agendamento ativo'
+                                    : 'Nenhum histórico disponível',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  color: Color(0xFF09090B),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Seus agendamentos confirmados aparecerão aqui.',
+                                style: TextStyle(
+                                  color: Color(0xFF71717A),
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
                 itemCount: displayedList.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -338,6 +414,7 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                 },
               ),
             ),
+          ),
           ],
         ),
       ),

@@ -17,19 +17,11 @@ void main() {
   });
 
   group('AppDatabase — Cache Offline & Fila de Sincronização (RF14)', () {
-    test('seedDefaultCatalogIfEmpty popula salões e serviços locais', () async {
+    test('seedDefaultCatalogIfEmpty inicia catálogo limpo sem mocks', () async {
       await db.seedDefaultCatalogIfEmpty();
 
       final salons = await db.getCachedEstablishments();
-      expect(salons.length, greaterThanOrEqualTo(3));
-      expect(salons.first.rating, 5.0);
-
-      final services = await db.getCachedServices('salon-1');
-      expect(services.length, 5);
-      expect(
-        services.any((s) => s.name.contains('Corte Feminino')),
-        isTrue,
-      );
+      expect(salons.isEmpty, isTrue);
     });
 
     test('cacheEstablishments faz upsert sem duplicar registros', () async {

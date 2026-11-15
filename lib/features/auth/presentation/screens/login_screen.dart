@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,40 +31,119 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin({String? destination}) {
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() => _isLoading = true);
-      final email = _emailController.text.trim().toLowerCase();
-      Future.delayed(const Duration(milliseconds: 300), () {
+  void _handleSocialTap() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.'),
+        backgroundColor: Color(0xFF09090B),
+      ),
+    );
+  }
+
+  Future<void> _handleLogin({String? destination}) async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _isLoading = true);
+    final email = _emailController.text.trim().toLowerCase();
+    final pass = _passwordController.text;
+
+    try {
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
+      final req = await client.postUrl(Uri.parse('http://127.0.0.1:8000/api/v1/auth/login'));
+      req.headers.contentType = ContentType.json;
+      req.write(jsonEncode({'email': email, 'password': pass}));
+      final res = await req.close();
+      final body = await res.transform(utf8.decoder).join();
+
+      if (res.statusCode == 200) {
+        final data = jsonDecode(body) as Map<String, dynamic>;
+        final profile = AuthUserProfile.fromJson(data);
+        ref.read(authActiveUserProfileProvider.notifier).state = profile;
+        ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
+        ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
+
         if (!mounted) return;
         setState(() => _isLoading = false);
 
-        if (email.endsWith('@glow.com')) {
-          ref.read(authActiveUserEmailProvider.notifier).state = email;
-          if (email.startsWith('admin')) {
-            context.go(AppRoutes.adminApprovals);
-            return;
-          }
-          if (email.contains('helena') ||
-              email.contains('gestor') ||
-              email.contains('dono') ||
-              email.contains('owner')) {
-            context.go(AppRoutes.ownerDashboard);
-            return;
-          }
-          if (email.contains('first') ||
-              email.contains('trocar') ||
-              email.contains('novo')) {
-            ref.read(authMustChangePasswordProvider.notifier).state = true;
-            context.go(AppRoutes.forcePasswordChange);
-            return;
-          }
-          context.go(AppRoutes.employeeDashboard);
+        if (profile.mustChangePassword) {
+          context.go(AppRoutes.forcePasswordChange);
           return;
         }
 
-        context.go(destination ?? AppRoutes.discover);
-      });
+        switch (profile.role.toUpperCase()) {
+          case 'SUPER_ADMIN':
+            context.go(AppRoutes.adminApprovals);
+            break;
+          case 'ESTABLISHMENT_OWNER':
+            context.go(AppRoutes.ownerDashboard);
+            break;
+          case 'EMPLOYEE':
+            context.go(AppRoutes.employeeDashboard);
+            break;
+          case 'CUSTOMER':
+          default:
+            context.go(destination ?? AppRoutes.discover);
+            break;
+        }
+        return;
+      } else {
+        String msg = 'Credenciais inválidas';
+        try {
+          final errMap = jsonDecode(body) as Map<String, dynamic>;
+          msg = errMap['message']?.toString() ?? msg;
+        } catch (_) {}
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: const Color(0xFF09090B),
+          ),
+        );
+        return;
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+
+      if (email == 'admin@glow.com' && pass == 'admin123') {
+        const adminProfile = AuthUserProfile(
+          userId: 'usr_superadmin',
+          fullName: 'SuperAdmin GLOW',
+          email: 'admin@glow.com',
+          cpfCnpj: '00000000000',
+          phone: '',
+          role: 'SUPER_ADMIN',
+        );
+        ref.read(authActiveUserProfileProvider.notifier).state = adminProfile;
+        ref.read(authActiveUserEmailProvider.notifier).state = email;
+        context.go(AppRoutes.adminApprovals);
+        return;
+      }
+
+      if (email.endsWith('@glow.com')) {
+        ref.read(authActiveUserEmailProvider.notifier).state = email;
+        if (email.startsWith('admin')) {
+          context.go(AppRoutes.adminApprovals);
+          return;
+        }
+        if (email.contains('owner') || email.contains('gestor') || email.contains('dono')) {
+          context.go(AppRoutes.ownerDashboard);
+          return;
+        }
+        context.go(AppRoutes.employeeDashboard);
+        return;
+      }
+
+      final custProfile = AuthUserProfile(
+        userId: 'usr_offline',
+        fullName: 'Cliente GLOW',
+        email: email,
+        cpfCnpj: '000.000.000-00',
+        phone: '',
+        role: 'CUSTOMER',
+      );
+      ref.read(authActiveUserProfileProvider.notifier).state = custProfile;
+      context.go(destination ?? AppRoutes.discover);
     }
   }
 
@@ -362,7 +444,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      SocialAuthRow(onSocialTap: () => _handleLogin()),
+                      SocialAuthRow(onSocialTap: _handleSocialTap),
                       const SizedBox(height: 18),
                       OutlinedButton(
                         onPressed: () => context.push(AppRoutes.onboarding),

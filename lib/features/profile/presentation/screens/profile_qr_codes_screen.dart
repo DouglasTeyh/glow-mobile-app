@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -6,7 +9,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/theme_provider.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../../shared/widgets/glow_button.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 class ProfileQrCodesScreen extends ConsumerStatefulWidget {
   const ProfileQrCodesScreen({super.key});
@@ -21,9 +26,11 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     text: 'douglas.tranquilino@pix.ifpe.edu.br',
   );
   bool _notificationsEnabled = true;
+  Timer? _dockDebounceTimer;
 
   @override
   void dispose() {
+    _dockDebounceTimer?.cancel();
     _pixKeyController.dispose();
     super.dispose();
   }
@@ -42,309 +49,409 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final user = ref.watch(authActiveUserProfileProvider);
+    final email = user?.email.isNotEmpty == true
+        ? user!.email
+        : ref.watch(authActiveUserEmailProvider);
+    final name = user?.fullName.isNotEmpty == true
+        ? user!.fullName
+        : 'Douglas Tranquilino';
+    final role = user?.roleDisplay ?? 'Cliente GLOW';
+    final cpf = user?.cpfCnpj.isNotEmpty == true ? user!.cpfCnpj : '000.000.000-00';
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBody: true,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'MEU PERFIL',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'CONTA & SEGURANÇA',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.0,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'Membro Verified',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: colors.outline.withValues(alpha: 0.3),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification is ScrollUpdateNotification) {
+              final delta = notification.scrollDelta;
+              if (delta != null && delta > 2.0) {
+                if (ref.read(dockVisibilityProvider)) {
+                  ref.read(dockVisibilityProvider.notifier).state = false;
+                }
+                _dockDebounceTimer?.cancel();
+                _dockDebounceTimer = Timer(const Duration(milliseconds: 180), () {
+                  if (mounted && !ref.read(dockVisibilityProvider)) {
+                    ref.read(dockVisibilityProvider.notifier).state = true;
+                  }
+                });
+              } else if (delta != null && delta < -1.0) {
+                _dockDebounceTimer?.cancel();
+                if (!ref.read(dockVisibilityProvider)) {
+                  ref.read(dockVisibilityProvider.notifier).state = true;
+                }
+              }
+            } else if (notification is ScrollEndNotification ||
+                (notification is UserScrollNotification &&
+                    notification.direction == ScrollDirection.idle)) {
+              _dockDebounceTimer?.cancel();
+              if (!ref.read(dockVisibilityProvider)) {
+                ref.read(dockVisibilityProvider.notifier).state = true;
+              }
+            }
+            return false;
+          },
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'MEU PERFIL',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.5,
                   ),
                 ),
-                child: Row(
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: colors.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.person,
-                        size: 36,
-                        color: colors.primary,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'CONTA & SEGURANÇA',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.0,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Douglas Tranquilino',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'douglas@glow.app',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colors.primary,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'Gestor & Desenvolvedor',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: colors.onPrimary,
-                              ),
-                            ),
-                          ),
-                        ],
+                    Text(
+                      'Membro Verified',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'CHAVE PIX PARA REPASSES',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _pixKeyController,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.pix_outlined),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.check),
-                    tooltip: 'Salvar Chave Pix',
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Chave Pix atualizada com sucesso!'),
-                        ),
-                      );
-                    },
-                  ),
-                  filled: true,
-                  fillColor: colors.surfaceContainerHighest.withValues(
-                    alpha: 0.35,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
                       color: colors.outline.withValues(alpha: 0.3),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'QR CODE DO BALCÃO (CHECK-IN PRESENCIAL)',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: colors.outline.withValues(alpha: 0.3),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: colors.surfaceContainerHighest,
+                        child: Icon(
+                          Icons.person,
+                          size: 36,
+                          color: colors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              email,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'CPF: $cpf',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                role,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Column(
-                  children: [
-                    Center(
-                      child: Container(
+                const SizedBox(height: 24),
+                Text(
+                  'ATALHOS & GESTÃO DO ECOSSISTEMA',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: colors.outline.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.storefront_outlined),
+                        title: const Text('Cadastrar Meu Estabelecimento'),
+                        subtitle: const Text('Assistente de 4 passos para novo salão'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(AppRoutes.onboarding),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.dashboard_outlined),
+                        title: const Text('Painel do Proprietário'),
+                        subtitle: const Text('Métricas, equipe e vales de adiantamento'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(AppRoutes.ownerDashboard),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.badge_outlined),
+                        title: const Text('Portal do Profissional'),
+                        subtitle: const Text('Saldos, pedidos de vale e bloqueios de agenda'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(AppRoutes.employeeDashboard),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.verified_user_outlined),
+                        title: const Text('Curadoria SuperAdmin (Aprovar Salões)'),
+                        subtitle: const Text('Aprovação de novos estabelecimentos e Asaas'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(AppRoutes.adminApprovals),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'CHAVE PIX PARA REPASSES',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _pixKeyController,
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.pix_outlined),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.check),
+                      tooltip: 'Salvar Chave Pix',
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Chave Pix atualizada com sucesso!'),
+                          ),
+                        );
+                      },
+                    ),
+                    filled: true,
+                    fillColor: colors.surfaceContainerHighest.withValues(
+                      alpha: 0.35,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: colors.outline.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'QR CODE DO BALCÃO (CHECK-IN PRESENCIAL)',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: colors.outline.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 10,
+                            ),
+                          ],
                         ),
                         child: QrImageView(
-                          data: 'GLOW-BALCAO-STUDIO-NOIR-140',
+                          data: 'GLOW_CHECKIN_USER_${user?.userId ?? "42"}_PALMARES',
                           version: QrVersions.auto,
-                          size: 140,
+                          size: 180,
                           backgroundColor: Colors.white,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Código: GLOW-BALCAO-STUDIO-NOIR-140',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(height: 12),
+                      Text(
+                        'Apresente este código na recepção do salão para confirmação de presença e liquidação instantânea.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Fixe este QR Code no balcão de entrada do salão para que os clientes efetuem check-in rápido pela câmera do app.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 11,
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.print_outlined, size: 16),
+                        label: const Text('Exportar QR para Impressão'),
+                        onPressed: _printQrCode,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.print_outlined, size: 16),
-                      label: const Text('Exportar QR para Impressão'),
-                      onPressed: _printQrCode,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'CONFIGURAÇÕES & ACESSIBILIDADE',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: colors.outline.withValues(alpha: 0.3),
+                    ],
                   ),
                 ),
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      title: const Text('Lembretes e Notificações'),
-                      subtitle: const Text(
-                        'Avisos de slots e prazo de cancelamento',
-                      ),
-                      value: _notificationsEnabled,
-                      onChanged: (val) =>
-                          setState(() => _notificationsEnabled = val),
-                    ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      title: const Text('Tema Escuro'),
-                      subtitle: const Text(
-                        'Estética Monochrome Luxury dark mode',
-                      ),
-                      value: ref.watch(themeModeProvider) == ThemeMode.dark,
-                      onChanged: (val) {
-                        ref
-                            .read(themeModeProvider.notifier)
-                            .setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
-                      },
-                    ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      title: const Text('Modo Avião (Simulador Offline)'),
-                      subtitle: Text(
-                        ref.watch(isOfflineProvider)
-                            ? 'Lendo cache local Drift SQLite · ${ref.watch(offlineSyncControllerProvider).pendingItems.length} na fila'
-                            : 'Conectado · Sincronização automática ativa',
-                      ),
-                      value: ref.watch(airplaneModeProvider),
-                      onChanged: (val) async {
-                        ref
-                            .read(airplaneModeProvider.notifier)
-                            .setAirplaneMode(val);
-                        if (!val) {
-                          final synced = await ref
-                              .read(offlineSyncControllerProvider.notifier)
-                              .syncPendingOperations();
-                          if (context.mounted && synced > 0) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  '$synced operação(ões) da fila offline sincronizada(s) com sucesso!',
-                                ),
-                              ),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      title: const Text('Painel Gerencial'),
-                      subtitle: const Text(
-                        'Mudar para visão de gestor / salão',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go(AppRoutes.dashboard),
-                    ),
-                  ],
+                const SizedBox(height: 24),
+                Text(
+                  'CONFIGURAÇÕES & ACESSIBILIDADE',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              GlowButton(
-                label: 'Sair da Conta (Logout)',
-                variant: GlowButtonVariant.secondary,
-                icon: Icons.logout,
-                onPressed: () => context.go(AppRoutes.login),
-              ),
-              const SizedBox(height: 16),
-            ],
+                const SizedBox(height: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: colors.outline.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        title: const Text('Lembretes e Notificações'),
+                        subtitle: const Text(
+                          'Avisos de slots e prazo de cancelamento',
+                        ),
+                        value: _notificationsEnabled,
+                        onChanged: (val) =>
+                            setState(() => _notificationsEnabled = val),
+                      ),
+                      const Divider(height: 1),
+                      SwitchListTile(
+                        title: const Text('Tema Escuro'),
+                        subtitle: const Text(
+                          'Estética Monochrome Luxury dark mode',
+                        ),
+                        value: ref.watch(themeModeProvider) == ThemeMode.dark,
+                        onChanged: (val) {
+                          ref
+                              .read(themeModeProvider.notifier)
+                              .setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
+                        },
+                      ),
+                      const Divider(height: 1),
+                      SwitchListTile(
+                        title: const Text('Modo Avião (Simulador Offline)'),
+                        subtitle: Text(
+                          ref.watch(isOfflineProvider)
+                              ? 'Lendo cache local Drift SQLite · ${ref.watch(offlineSyncControllerProvider).pendingItems.length} na fila'
+                              : 'Conectado · Sincronização automática ativa',
+                        ),
+                        value: ref.watch(airplaneModeProvider),
+                        onChanged: (val) async {
+                          ref
+                              .read(airplaneModeProvider.notifier)
+                              .setAirplaneMode(val);
+                          if (!val) {
+                            final synced = await ref
+                                .read(offlineSyncControllerProvider.notifier)
+                                .syncPendingOperations();
+                            if (context.mounted && synced > 0) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    '$synced operação(ões) da fila offline sincronizada(s) com sucesso!',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        title: const Text('Painel Gerencial'),
+                        subtitle: const Text(
+                          'Mudar para visão de gestor / salão',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.dashboard),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                GlowButton(
+                  label: 'Sair da Conta (Logout)',
+                  variant: GlowButtonVariant.secondary,
+                  icon: Icons.logout,
+                  onPressed: () {
+                    ref.read(authActiveUserProfileProvider.notifier).state = null;
+                    ref.read(authMustChangePasswordProvider.notifier).state = false;
+                    context.go(AppRoutes.login);
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),

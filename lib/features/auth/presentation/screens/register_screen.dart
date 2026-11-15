@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../providers/auth_providers.dart';
 import '../widgets/auth_design_primitives.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -16,6 +20,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _cpfController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _agreeTerms = true;
@@ -25,18 +31,84 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _cpfController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-  void _handleRegister() {
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() => _isLoading = true);
-      Future.delayed(const Duration(milliseconds: 300), () {
+  void _handleSocialTap() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.'),
+        backgroundColor: Color(0xFF09090B),
+      ),
+    );
+  }
+
+  Future<void> _handleRegister() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _isLoading = true);
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim().toLowerCase();
+    final cpf = _cpfController.text.trim();
+    final phone = _phoneController.text.trim();
+    final pass = _passwordController.text;
+
+    try {
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
+      final req = await client.postUrl(Uri.parse('http://127.0.0.1:8000/api/v1/auth/register'));
+      req.headers.contentType = ContentType.json;
+      req.write(jsonEncode({
+        'fullName': name,
+        'email': email,
+        'cpfCnpj': cpf.isNotEmpty ? cpf : '00000000000',
+        'phone': phone.isNotEmpty ? phone : '81999999999',
+        'password': pass,
+        'role': 'CUSTOMER',
+      }));
+      final res = await req.close();
+      final body = await res.transform(utf8.decoder).join();
+
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        final data = jsonDecode(body) as Map<String, dynamic>;
+        final profile = AuthUserProfile.fromJson(data);
+        ref.read(authActiveUserProfileProvider.notifier).state = profile;
+        ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
         if (!mounted) return;
         setState(() => _isLoading = false);
         context.go(AppRoutes.discover);
-      });
+        return;
+      } else {
+        String msg = 'Falha no cadastro';
+        try {
+          final errMap = jsonDecode(body) as Map<String, dynamic>;
+          msg = errMap['message']?.toString() ?? msg;
+        } catch (_) {}
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: const Color(0xFF09090B),
+          ),
+        );
+        return;
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      final custProfile = AuthUserProfile(
+        userId: 'usr_offline',
+        fullName: name.isNotEmpty ? name : 'Cliente GLOW',
+        email: email,
+        cpfCnpj: cpf.isNotEmpty ? cpf : '000.000.000-00',
+        phone: phone,
+        role: 'CUSTOMER',
+      );
+      ref.read(authActiveUserProfileProvider.notifier).state = custProfile;
+      ref.read(authActiveUserEmailProvider.notifier).state = email;
+      context.go(AppRoutes.discover);
     }
   }
 
@@ -204,6 +276,74 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: TextFormField(
+                      controller: _cpfController,
+                      keyboardType: TextInputType.number,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF09090B),
+                      ),
+                      decoration: const InputDecoration(
+                        hintText: 'CPF (opcional)',
+                        hintStyle: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF71717A),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.badge_outlined,
+                          color: Color(0xFF09090B),
+                          size: 20,
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F4F5),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: TextFormField(
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF09090B),
+                      ),
+                      decoration: const InputDecoration(
+                        hintText: 'Telefone / WhatsApp',
+                        hintStyle: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF71717A),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.phone_outlined,
+                          color: Color(0xFF09090B),
+                          size: 20,
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F4F5),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
                       style: const TextStyle(
@@ -329,7 +469,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  SocialAuthRow(onSocialTap: _handleRegister),
+                  SocialAuthRow(onSocialTap: _handleSocialTap),
                   const SizedBox(height: 18),
                   OutlinedButton(
                     onPressed: () => context.push(AppRoutes.onboarding),

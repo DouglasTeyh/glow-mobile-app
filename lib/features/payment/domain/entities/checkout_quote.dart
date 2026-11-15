@@ -53,3 +53,4 @@ class CheckoutQuote {
   double get glowNetProfitAmount => glowNetProfitCents / 100.0;
   double get salonNetPayoutAmount => salonNetPayoutCents / 100.0;
 }
+

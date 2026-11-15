@@ -58,3 +58,10 @@ android/app/google-services.json
 
 # Widget Preview related
 .widget_preview/
+
+# Java and Maven
+target/
+**/target/
+*.jar
+*.war
+.mvn/

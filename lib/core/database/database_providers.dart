@@ -110,9 +110,7 @@ class OfflineSyncController extends Notifier<OfflineSyncQueueState> {
         payloadMap: payload,
         timestamp: now,
       );
-    } catch (_) {
-      // Fallback seguro quando executado em ambiente de widget test sem sqlite nativo
-    }
+    } catch (_) {}
   }
 
   Future<int> syncPendingOperations() async {
@@ -123,9 +121,7 @@ class OfflineSyncController extends Notifier<OfflineSyncQueueState> {
     try {
       final db = ref.read(appDatabaseProvider);
       await db.syncAllPending();
-    } catch (_) {
-      // Fallback em memória
-    }
+    } catch (_) {}
 
     state = OfflineSyncQueueState(
       pendingItems: const [],

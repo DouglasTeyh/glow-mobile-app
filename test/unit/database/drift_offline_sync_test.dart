@@ -72,7 +72,6 @@ void main() {
           timestamp: t1,
         );
 
-        // Escrita mais recente deve sobrescrever o item pendente na fila
         await db.enqueueSyncOperation(
           entity: 'bookings',
           operation: 'CONFIRM_PIX',
@@ -80,7 +79,6 @@ void main() {
           timestamp: t2,
         );
 
-        // Escrita antiga deve ser ignorada (Last-Write-Wins)
         await db.enqueueSyncOperation(
           entity: 'bookings',
           operation: 'CANCEL',
@@ -120,6 +118,38 @@ void main() {
 
       expect(count, 2);
       expect(dispatchedIds, ['bk-1', 'bk-2']);
+      expect(await db.getPendingSyncEntries(), isEmpty);
+    });
+
+    test('operacoes offline de booking e split payment persistem na fila Drift e sincronizam online', () async {
+      await db.enqueueSyncOperation(
+        entity: 'bookings',
+        operation: 'CREATE_AND_CONFIRM_PAYMENT',
+        payloadMap: {
+          'id': 'bk-sprint2-offline-01',
+          'salon': 'Studio Noir',
+          'service': 'Corte Feminino',
+          'method': 'pix',
+          'scope': 'deposit20Percent',
+          'finalChargeCents': 1500,
+          'salonWalletId': 'wal_studio_noir_001',
+          'pix_payload': '00020101021226830014br.gov.bcb.pix...',
+        },
+        timestamp: DateTime.now(),
+      );
+
+      final pending = await db.getPendingSyncEntries();
+      expect(pending.length, 1);
+      expect(pending.first.entity, 'bookings');
+      expect(pending.first.operation, 'CREATE_AND_CONFIRM_PAYMENT');
+
+      final payload = jsonDecode(pending.first.payload) as Map<String, dynamic>;
+      expect(payload['id'], 'bk-sprint2-offline-01');
+      expect(payload['finalChargeCents'], 1500);
+      expect(payload['salonWalletId'], 'wal_studio_noir_001');
+
+      final syncedCount = await db.syncAllPending();
+      expect(syncedCount, 1);
       expect(await db.getPendingSyncEntries(), isEmpty);
     });
   });

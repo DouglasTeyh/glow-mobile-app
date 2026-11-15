@@ -46,11 +46,18 @@ class GlowButton extends StatelessWidget {
                 Icon(icon, size: 18),
                 const SizedBox(width: 8),
               ],
-              Text(label),
+              Text(
+                label,
+                style: const TextStyle(
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
             ],
           );
 
-    final minSize = Size(fullWidth ? double.infinity : 48, 50);
+    final minSize = Size(fullWidth ? double.infinity : 48, 54);
 
     return Semantics(
       button: true,
@@ -61,8 +68,11 @@ class GlowButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: FilledButton.styleFrom(
             minimumSize: minSize,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
           child: child,
@@ -71,8 +81,10 @@ class GlowButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
             minimumSize: minSize,
+            foregroundColor: colors.primary,
+            side: BorderSide(color: colors.outline, width: 1.0),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
           child: child,
@@ -81,8 +93,9 @@ class GlowButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: TextButton.styleFrom(
             minimumSize: minSize,
+            foregroundColor: colors.primary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
           child: child,

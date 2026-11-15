@@ -320,7 +320,7 @@ class _ProfessionalCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.star, size: 12, color: Colors.amber),
+                  Icon(Icons.star, size: 12, color: colors.primary),
                   const SizedBox(width: 2),
                   Text(
                     rating,

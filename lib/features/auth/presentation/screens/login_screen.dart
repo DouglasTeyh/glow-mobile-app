@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
-import 'force_password_change_screen.dart';
+import '../providers/auth_providers.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -41,11 +41,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             context.go(AppRoutes.adminApprovals);
             return;
           }
-          if (email.contains('helena') || email.contains('gestor') || email.contains('dono') || email.contains('owner')) {
+          if (email.contains('helena') ||
+              email.contains('gestor') ||
+              email.contains('dono') ||
+              email.contains('owner')) {
             context.go(AppRoutes.ownerDashboard);
             return;
           }
-          if (email.contains('first') || email.contains('trocar') || email.contains('novo')) {
+          if (email.contains('first') ||
+              email.contains('trocar') ||
+              email.contains('novo')) {
             ref.read(authMustChangePasswordProvider.notifier).state = true;
             context.go(AppRoutes.forcePasswordChange);
             return;
@@ -63,168 +68,288 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 24),
-                Text(
-                  'Glow',
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 4.0,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Marketplace de estética com reserva garantida via Pix.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 36),
-                GlowTextField(
-                  label: 'E-mail',
-                  hintText: 'seu@email.com',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: Icons.email_outlined,
-                  validator: (value) {
-                    if (value == null || !value.contains('@')) {
-                      return 'Informe um e-mail válido';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 18),
-                GlowTextField(
-                  label: 'Senha',
-                  hintText: '••••••••',
-                  controller: _passwordController,
-                  isPassword: true,
-                  prefixIcon: Icons.lock_outline,
-                  validator: (value) {
-                    if (value == null || value.length < 6) {
-                      return 'A senha deve ter no mínimo 6 caracteres';
-                    }
-                    return null;
-                  },
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => context.go(AppRoutes.forgotPassword),
-                    child: const Text('Esqueci minha senha'),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                GlowButton(
-                  label: 'Entrar',
-                  isLoading: _isLoading,
-                  icon: Icons.arrow_forward,
-                  onPressed: () => _handleLogin(),
-                ),
-                const SizedBox(height: 12),
-                GlowButton(
-                  label: 'Continuar com Google',
-                  variant: GlowButtonVariant.secondary,
-                  icon: Icons.g_mobiledata_rounded,
-                  onPressed: () => _handleLogin(),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => context.push(AppRoutes.onboarding),
-                  icon: const Icon(Icons.app_registration_rounded),
-                  label: const Text('Cadastrar Estabelecimento (Parceiro)'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Row(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Divider(
-                        color: colors.outline.withValues(alpha: 0.4),
+                    const SizedBox(height: 12),
+                    Center(
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: colors.primary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'G',
+                          style: TextStyle(
+                            color: colors.onPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 26,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    const SizedBox(height: 18),
+                    Center(
                       child: Text(
-                        'ATALHOS DE AVALIAÇÃO',
+                        'Glow',
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 6.0,
+                          fontSize: 28,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Center(
+                      child: Text(
+                        'HAUTE BEAUTÉ & SALON APPOINTMENTS',
                         style: theme.textTheme.labelSmall?.copyWith(
+                          letterSpacing: 2.2,
                           fontSize: 10,
-                          letterSpacing: 1.0,
+                          fontWeight: FontWeight.w700,
                           color: colors.onSurfaceVariant,
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: Divider(
-                        color: colors.outline.withValues(alpha: 0.4),
+                    const SizedBox(height: 36),
+                    GlowTextField(
+                      label: 'E-mail',
+                      hintText: 'seu@email.com',
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIcon: Icons.email_outlined,
+                      validator: (value) {
+                        if (value == null || !value.contains('@')) {
+                          return 'Informe um e-mail válido';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    GlowTextField(
+                      label: 'Senha',
+                      hintText: '••••••••',
+                      controller: _passwordController,
+                      isPassword: true,
+                      prefixIcon: Icons.lock_outline,
+                      validator: (value) {
+                        if (value == null || value.length < 6) {
+                          return 'A senha deve ter no mínimo 6 caracteres';
+                        }
+                        return null;
+                      },
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => context.go(AppRoutes.forgotPassword),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 0,
+                            vertical: 8,
+                          ),
+                        ),
+                        child: Text(
+                          'Esqueci minha senha',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    GlowButton(
+                      label: 'Entrar',
+                      isLoading: _isLoading,
+                      icon: Icons.arrow_forward,
+                      onPressed: () => _handleLogin(),
+                    ),
+                    const SizedBox(height: 12),
+                    GlowButton(
+                      label: 'Continuar com Google',
+                      variant: GlowButtonVariant.secondary,
+                      icon: Icons.g_mobiledata_rounded,
+                      onPressed: () => _handleLogin(),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(AppRoutes.onboarding),
+                      icon: const Icon(Icons.storefront_outlined, size: 18),
+                      label: const Text(
+                        'Cadastrar Estabelecimento (Parceiro)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          letterSpacing: 0.8,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(54),
+                        foregroundColor: colors.primary,
+                        side: BorderSide(color: colors.outline, width: 1.0),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 36),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Divider(
+                            color: colors.outline,
+                            thickness: 1.0,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Text(
+                            'ATALHOS DE ACESSO RÁPIDO',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontSize: 9.5,
+                              letterSpacing: 2.0,
+                              fontWeight: FontWeight.w800,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Divider(
+                            color: colors.outline,
+                            thickness: 1.0,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        _buildRoleChip(
+                          label: 'Cliente',
+                          icon: Icons.person_outline,
+                          isDark: isDark,
+                          colors: colors,
+                          onTap: () {
+                            _emailController.text = 'cliente@glow.app';
+                            _handleLogin(destination: AppRoutes.discover);
+                          },
+                        ),
+                        _buildRoleChip(
+                          label: 'Profissional',
+                          icon: Icons.content_cut_outlined,
+                          isDark: isDark,
+                          colors: colors,
+                          onTap: () {
+                            _emailController.text =
+                                'lucas272006.studionoirbeleza@glow.com';
+                            _handleLogin(
+                              destination: AppRoutes.employeeDashboard,
+                            );
+                          },
+                        ),
+                        _buildRoleChip(
+                          label: 'Dono / Gestor',
+                          icon: Icons.business_center_outlined,
+                          isDark: isDark,
+                          colors: colors,
+                          onTap: () {
+                            _emailController.text =
+                                'helena151990.studionoirbeleza@glow.com';
+                            _handleLogin(destination: AppRoutes.ownerDashboard);
+                          },
+                        ),
+                        _buildRoleChip(
+                          label: 'SuperAdmin',
+                          icon: Icons.shield_outlined,
+                          isDark: isDark,
+                          colors: colors,
+                          onTap: () {
+                            _emailController.text = 'admin@glow.com';
+                            _handleLogin(destination: AppRoutes.adminApprovals);
+                          },
+                        ),
+                        _buildRoleChip(
+                          label: '1º Acesso @glow.com',
+                          icon: Icons.lock_reset_outlined,
+                          isDark: isDark,
+                          colors: colors,
+                          onTap: () {
+                            _emailController.text =
+                                'novo.lucas272006.studionoir@glow.com';
+                            _handleLogin();
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    ActionChip(
-                      avatar: const Icon(Icons.person, size: 16),
-                      label: const Text('Cliente'),
-                      onPressed: () {
-                        _emailController.text = 'cliente@glow.app';
-                        _handleLogin(destination: AppRoutes.discover);
-                      },
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.content_cut, size: 16),
-                      label: const Text('Profissional'),
-                      onPressed: () {
-                        _emailController.text = 'lucas272006.studionoirbeleza@glow.com';
-                        _handleLogin(destination: AppRoutes.employeeDashboard);
-                      },
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.admin_panel_settings, size: 16),
-                      label: const Text('Gestor / Dono'),
-                      onPressed: () {
-                        _emailController.text = 'helena151990.studionoirbeleza@glow.com';
-                        _handleLogin(destination: AppRoutes.ownerDashboard);
-                      },
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.shield_outlined, size: 16),
-                      label: const Text('SuperAdmin'),
-                      onPressed: () {
-                        _emailController.text = 'admin@glow.com';
-                        _handleLogin(destination: AppRoutes.adminApprovals);
-                      },
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.lock_reset, size: 16),
-                      label: const Text('1º Acesso @glow.com'),
-                      onPressed: () {
-                        _emailController.text = 'novo.lucas272006.studionoir@glow.com';
-                        _handleLogin();
-                      },
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoleChip({
+    required String label,
+    required IconData icon,
+    required bool isDark,
+    required ColorScheme colors,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF18181B) : const Color(0xFFF4F4F5),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+              width: 1.0,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: colors.primary),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                  color: colors.primary,
+                ),
+              ),
+            ],
           ),
         ),
       ),

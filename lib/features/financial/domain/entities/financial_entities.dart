@@ -376,3 +376,4 @@ class CounterSettlementResult {
     settlementSummary: json['settlementSummary'] as String? ?? '',
   );
 }
+

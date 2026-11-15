@@ -93,3 +93,4 @@ void main() {
     expect(lucas.payoutCycle, PayoutCycle.semanal);
   });
 }
+

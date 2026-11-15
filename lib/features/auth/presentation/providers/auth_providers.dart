@@ -27,3 +27,29 @@ final signOutProvider = Provider<SignOut>(
 final requestPasswordResetProvider = Provider<RequestPasswordReset>(
   (ref) => RequestPasswordReset(ref.watch(authRepositoryProvider)),
 );
+
+class AuthMustChangePasswordNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  @override
+  set state(bool value) => super.state = value;
+}
+
+final authMustChangePasswordProvider =
+    NotifierProvider<AuthMustChangePasswordNotifier, bool>(
+  AuthMustChangePasswordNotifier.new,
+);
+
+class AuthActiveUserEmailNotifier extends Notifier<String> {
+  @override
+  String build() => 'usuario@glow.com';
+
+  @override
+  set state(String value) => super.state = value;
+}
+
+final authActiveUserEmailProvider =
+    NotifierProvider<AuthActiveUserEmailNotifier, String>(
+  AuthActiveUserEmailNotifier.new,
+);

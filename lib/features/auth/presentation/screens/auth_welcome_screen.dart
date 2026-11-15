@@ -188,3 +188,4 @@ class AuthWelcomeScreen extends ConsumerWidget {
     );
   }
 }
+

@@ -15,6 +15,7 @@ class FloatingCapsuleDock extends StatelessWidget {
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.isVisible = true,
     this.items = const [
       FloatingCapsuleDockItem(icon: Icons.explore_outlined, label: 'Explorar'),
       FloatingCapsuleDockItem(icon: Icons.calendar_today_outlined, label: 'Reservas'),
@@ -24,36 +25,54 @@ class FloatingCapsuleDock extends StatelessWidget {
 
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final bool isVisible;
   final List<FloatingCapsuleDockItem> items;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      height: 58,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFF09090B),
-        borderRadius: BorderRadius.circular(36),
-        border: Border.all(color: const Color(0xFF27272A), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (int i = 0; i < items.length; i++)
-            _CapsuleItem(
-              item: items[i],
-              isSelected: currentIndex == i,
-              onTap: () => onTap(i),
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 6),
+        child: AnimatedSlide(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          offset: isVisible ? Offset.zero : const Offset(0, 1.8),
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: isVisible ? 1.0 : 0.0,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF09090B),
+                borderRadius: BorderRadius.circular(40),
+                border: Border.all(color: const Color(0xFF27272A), width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (int i = 0; i < items.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    _CapsuleItem(
+                      item: items[i],
+                      isSelected: currentIndex == i,
+                      onTap: () => onTap(i),
+                    ),
+                  ],
+                ],
+              ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -78,63 +97,46 @@ class _CapsuleItem extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
-        height: 44,
-        padding: isSelected
-            ? const EdgeInsets.symmetric(horizontal: 14)
-            : EdgeInsets.zero,
-        decoration: isSelected
-            ? BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-              )
-            : null,
-        child: isSelected
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    item.icon,
-                    color: Colors.black,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
-                      ),
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white : const Color(0xFF18181B),
+          shape: BoxShape.circle,
+        ),
+        child: Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                item.icon,
+                color: isSelected ? Colors.black : const Color(0xFF71717A),
+                size: isSelected ? 22 : 20,
+              ),
+              if (isSelected)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
+                    width: 5,
+                    height: 5,
+                    decoration: const BoxDecoration(
+                      color: Colors.black,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                ],
-              )
-            : SizedBox(
-                width: 44,
-                height: 44,
-                child: Center(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(
-                        item.icon,
-                        color: const Color(0xFF71717A),
-                        size: 20,
-                      ),
-                      Opacity(
-                        opacity: 0.0,
-                        child: Text(
-                          item.label,
-                          style: const TextStyle(fontSize: 1),
-                        ),
-                      ),
-                    ],
+                ),
+              SizedBox.shrink(
+                child: Opacity(
+                  opacity: 0.0,
+                  child: Text(
+                    item.label,
+                    style: const TextStyle(fontSize: 1),
                   ),
                 ),
               ),
+            ],
+          ),
+        ),
       ),
     );
   }

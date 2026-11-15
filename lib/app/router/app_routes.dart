@@ -1,5 +1,7 @@
 abstract final class AppRoutes {
+  static const welcome = '/welcome';
   static const login = '/login';
+  static const register = '/cadastro';
   static const forgotPassword = '/recuperar-senha';
   static const dashboard = '/painel';
   static const discover = '/descobrir';
@@ -17,7 +19,9 @@ abstract final class AppRoutes {
   static const ownerDashboard = '/owner/dashboard';
   static const employeeDashboard = '/employee/dashboard';
 
+  static const welcomeName = 'welcome';
   static const loginName = 'login';
+  static const registerName = 'register';
   static const forgotPasswordName = 'forgot-password';
   static const dashboardName = 'dashboard';
   static const discoverName = 'discover';

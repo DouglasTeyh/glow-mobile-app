@@ -98,54 +98,52 @@ class _CapsuleItem extends StatelessWidget {
         duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
         height: 46,
+        width: isSelected ? null : 46,
         padding: EdgeInsets.symmetric(horizontal: isSelected ? 16 : 0),
-        constraints: const BoxConstraints(minWidth: 46),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : const Color(0xFF18181B),
           borderRadius: BorderRadius.circular(23),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              item.icon,
-              color: isSelected ? Colors.black : const Color(0xFF71717A),
-              size: 20,
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                switchInCurve: Curves.easeOut,
-                switchOutCurve: Curves.easeIn,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: SizeTransition(
-                    sizeFactor: animation,
-                    axis: Axis.horizontal,
-                    child: child,
-                  ),
-                ),
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                item.icon,
+                color: isSelected ? Colors.black : const Color(0xFF71717A),
+                size: 20,
+              ),
+              AnimatedSize(
+                alignment: Alignment.centerLeft,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
                 child: isSelected
-                    ? Padding(
-                        key: ValueKey('label_${item.label}'),
-                        padding: const EdgeInsets.only(left: 8),
-                        child: Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                          ),
+                    ? AnimatedOpacity(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOut,
+                        opacity: 1.0,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                item.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     : SizedBox.shrink(
-                        key: ValueKey('empty_${item.label}'),
                         child: Opacity(
                           opacity: 0.0,
                           child: Text(
@@ -155,8 +153,8 @@ class _CapsuleItem extends StatelessWidget {
                         ),
                       ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

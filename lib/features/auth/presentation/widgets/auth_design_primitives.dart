@@ -249,3 +249,4 @@ class SocialAuthRow extends StatelessWidget {
     );
   }
 }
+

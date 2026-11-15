@@ -95,47 +95,68 @@ class _CapsuleItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
-        width: 46,
         height: 46,
+        padding: EdgeInsets.symmetric(horizontal: isSelected ? 16 : 0),
+        constraints: const BoxConstraints(minWidth: 46),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : const Color(0xFF18181B),
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(23),
         ),
-        child: Center(
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                item.icon,
-                color: isSelected ? Colors.black : const Color(0xFF71717A),
-                size: isSelected ? 22 : 20,
-              ),
-              if (isSelected)
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    width: 5,
-                    height: 5,
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                      shape: BoxShape.circle,
-                    ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              item.icon,
+              color: isSelected ? Colors.black : const Color(0xFF71717A),
+              size: 20,
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOut,
+                switchOutCurve: Curves.easeIn,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SizeTransition(
+                    sizeFactor: animation,
+                    axis: Axis.horizontal,
+                    child: child,
                   ),
                 ),
-              SizedBox.shrink(
-                child: Opacity(
-                  opacity: 0.0,
-                  child: Text(
-                    item.label,
-                    style: const TextStyle(fontSize: 1),
-                  ),
-                ),
+                child: isSelected
+                    ? Padding(
+                        key: ValueKey('label_${item.label}'),
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      )
+                    : SizedBox.shrink(
+                        key: ValueKey('empty_${item.label}'),
+                        child: Opacity(
+                          opacity: 0.0,
+                          child: Text(
+                            item.label,
+                            style: const TextStyle(fontSize: 1),
+                          ),
+                        ),
+                      ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

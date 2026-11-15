@@ -28,6 +28,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
     final unreadCount = notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('PAINEL FINANCEIRO & GESTÃO'),
         leading: IconButton(
@@ -49,7 +50,11 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
           ),
         ],
       ),
-      body: summaryAsync.when(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.stationaryGradient,
+        ),
+        child: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text('Erro ao carregar dados: $err')),
         data: (summary) => SafeArea(
@@ -102,8 +107,9 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildHeaderFinancialCards(
     BuildContext context,

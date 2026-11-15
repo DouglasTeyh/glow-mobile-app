@@ -13,6 +13,15 @@ abstract final class AppColors {
   static const textSecondary = Color(0xFF52525B);
   static const textMuted = Color(0xFF71717A);
 
+  static const stationaryGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xFFFFFFFF),
+      Color(0xFFF7F7F7),
+    ],
+  );
+
   static const black = Color(0xFF000000);
   static const obsidian = Color(0xFF09090B);
   static const jetBlack = Color(0xFF09090B);

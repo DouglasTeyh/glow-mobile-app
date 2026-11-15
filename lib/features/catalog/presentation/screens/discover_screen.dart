@@ -10,7 +10,6 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/asymmetric_bento_pair.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
 double _calculateDistanceKm(LatLng a, LatLng b) {
@@ -802,444 +801,429 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final pendingSyncCount = ref.watch(offlineSyncControllerProvider).pendingItems.length;
 
     return Scaffold(
-      backgroundColor: AppColors.canvasWhite,
       extendBody: true,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.stationaryGradient,
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                builder: (context, val, child) {
+                  return Opacity(
+                    opacity: val,
+                    child: Transform.translate(
+                      offset: Offset(0, 10 * (1.0 - val)),
+                      child: child,
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: _openLocationPicker,
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.canvasAlabaster,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: _openLocationPicker,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppColors.borderLight),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.location_on,
-                                  size: 14,
-                                  color: AppColors.obsidianBlack,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
                                 ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    '$_currentAddress · $_currentCity',
-                                    style: const TextStyle(
+                                decoration: BoxDecoration(
+                                  color: AppColors.canvasAlabaster,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: AppColors.borderLight),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on,
+                                      size: 14,
+                                      color: AppColors.obsidianBlack,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        '$_currentAddress · $_currentCity',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Icon(
+                                      Icons.keyboard_arrow_down,
+                                      size: 14,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () async {
+                              final currentlyOffline = ref.read(isOfflineProvider);
+                              ref.read(airplaneModeProvider.notifier).toggle();
+                              if (currentlyOffline) {
+                                final synced = await ref
+                                    .read(offlineSyncControllerProvider.notifier)
+                                    .syncPendingOperations();
+                                if (context.mounted && synced > 0) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        '$synced reserva(s) sincronizada(s)!',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isOffline
+                                    ? AppColors.obsidianBlack
+                                    : AppColors.canvasAlabaster,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: isOffline
+                                      ? AppColors.obsidianBlack
+                                      : AppColors.borderLight,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isOffline
+                                        ? Icons.airplanemode_active
+                                        : Icons.cloud_done_outlined,
+                                    size: 13,
+                                    color: isOffline
+                                        ? Colors.white
+                                        : AppColors.textSecondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isOffline ? 'Offline ($pendingSyncCount)' : 'Online',
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
+                                      color: isOffline
+                                          ? Colors.white
+                                          : AppColors.textPrimary,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  size: 14,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: const BoxDecoration(
+                              color: AppColors.obsidianBlack,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.person,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () async {
-                          final currentlyOffline = ref.read(isOfflineProvider);
-                          ref.read(airplaneModeProvider.notifier).toggle();
-                          if (currentlyOffline) {
-                            final synced = await ref
-                                .read(offlineSyncControllerProvider.notifier)
-                                .syncPendingOperations();
-                            if (context.mounted && synced > 0) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    '$synced reserva(s) sincronizada(s)!',
-                                  ),
-                                ),
-                              );
-                            }
-                          }
-                        },
-                        child: Container(
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Bom dia,\nDouglas',
+                        style: AppTypography.editorialGreeting,
+                      ),
+                      if (isOffline) ...[
+                        const SizedBox(height: 8),
+                        Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
+                            horizontal: 12,
+                            vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: isOffline
-                                ? AppColors.obsidianBlack
-                                : AppColors.canvasAlabaster,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isOffline
-                                  ? AppColors.obsidianBlack
-                                  : AppColors.borderLight,
-                            ),
+                            color: AppColors.canvasAlabaster,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.borderLight),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          child: const Row(
                             children: [
                               Icon(
-                                isOffline
-                                    ? Icons.airplanemode_active
-                                    : Icons.cloud_done_outlined,
-                                size: 13,
-                                color: isOffline
-                                    ? Colors.white
-                                    : AppColors.textSecondary,
+                                Icons.storage_rounded,
+                                size: 15,
+                                color: AppColors.obsidianBlack,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                isOffline ? 'Offline ($pendingSyncCount)' : 'Online',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: isOffline
-                                      ? Colors.white
-                                      : AppColors.textPrimary,
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Modo Offline Ativo · Catálogo via cache Drift SQLite.',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: const BoxDecoration(
-                          color: AppColors.obsidianBlack,
-                          shape: BoxShape.circle,
+                      ],
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _searchController,
+                        onChanged: (_) => setState(() {}),
+                        style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                        decoration: InputDecoration(
+                          hintText: 'Buscar cortes, barbas, unhas, clínicas...',
+                          hintStyle: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            size: 18,
+                            color: AppColors.textSecondary,
+                          ),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear, size: 16),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                  },
+                                )
+                              : null,
+                          filled: true,
+                          fillColor: AppColors.canvasAlabaster,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(22),
+                            borderSide: const BorderSide(color: AppColors.borderLight),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(22),
+                            borderSide: const BorderSide(color: AppColors.borderLight),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(22),
+                            borderSide: const BorderSide(color: AppColors.obsidianBlack),
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.person,
-                          size: 16,
-                          color: Colors.white,
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 36,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _categories.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          itemBuilder: (context, index) {
+                            final cat = _categories[index];
+                            final label = cat['label'] as String;
+                            final icon = cat['icon'] as IconData;
+                            final isSelected = label == _selectedCategory;
+
+                            return GestureDetector(
+                              onTap: () =>
+                                  setState(() => _selectedCategory = label),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOutCubic,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.obsidianBlack
+                                      : AppColors.canvasAlabaster,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? AppColors.obsidianBlack
+                                        : AppColors.borderLight,
+                                    width: 1.0,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      icon,
+                                      size: 13,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppColors.textSecondary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      label,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w600,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : AppColors.textPrimary,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Bom dia,\nDouglas',
-                    style: AppTypography.editorialGreeting,
-                  ),
-                  if (isOffline) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                          letterSpacing: 0.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.canvasAlabaster,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.borderLight),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(
-                            Icons.storage_rounded,
-                            size: 15,
-                            color: AppColors.obsidianBlack,
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Modo Offline Ativo · Catálogo via cache Drift SQLite.',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: () {
+                        setState(() => _showMap = !_showMap);
+                        if (_showMap) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            _mapController.move(_currentLocation, 14.0);
+                          });
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _showMap
+                                  ? Icons.unfold_less_rounded
+                                  : Icons.unfold_more_rounded,
+                              size: 13,
+                              color: AppColors.obsidianBlack,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              _showMap ? 'Compactar' : 'Expandir Mapa',
+                              style: const TextStyle(
+                                color: AppColors.obsidianBlack,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 11,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _searchController,
-                    onChanged: (_) => setState(() {}),
-                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-                    decoration: InputDecoration(
-                      hintText: 'Buscar cortes, barbas, unhas, clínicas...',
-                      hintStyle: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                      ),
-                      prefixIcon: const Icon(
-                        Icons.search,
-                        size: 18,
-                        color: AppColors.textSecondary,
-                      ),
-                      suffixIcon: _searchController.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear, size: 16),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() {});
-                              },
-                            )
-                          : null,
-                      filled: true,
-                      fillColor: AppColors.canvasAlabaster,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        borderSide: const BorderSide(color: AppColors.borderLight),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        borderSide: const BorderSide(color: AppColors.borderLight),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        borderSide: const BorderSide(color: AppColors.obsidianBlack),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 36,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _categories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final cat = _categories[index];
-                        final label = cat['label'] as String;
-                        final icon = cat['icon'] as IconData;
-                        final isSelected = label == _selectedCategory;
-
-                        return GestureDetector(
-                          onTap: () =>
-                              setState(() => _selectedCategory = label),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            curve: Curves.easeOutCubic,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 6,
-                            ),
+                ),
+              ),
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    if (_showMap)
+                      SliverToBoxAdapter(
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0.0, end: 1.0),
+                          duration: const Duration(milliseconds: 380),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, val, child) {
+                            return Opacity(
+                              opacity: val,
+                              child: Transform.translate(
+                                offset: Offset(0, 10 * (1.0 - val)),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: Container(
+                            height: 200,
+                            margin: const EdgeInsets.fromLTRB(20, 2, 20, 10),
                             decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.obsidianBlack
-                                  : AppColors.canvasAlabaster,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isSelected
-                                    ? AppColors.obsidianBlack
-                                    : AppColors.borderLight,
-                                width: 1.0,
-                              ),
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(color: AppColors.borderLight),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                            clipBehavior: Clip.antiAlias,
+                            child: Stack(
                               children: [
-                                Icon(
-                                  icon,
-                                  size: 13,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : AppColors.textSecondary,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w600,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : AppColors.textPrimary,
-                                    letterSpacing: 0.2,
+                                FlutterMap(
+                                  mapController: _mapController,
+                                  options: MapOptions(
+                                    initialCenter: _currentLocation,
+                                    initialZoom: 14.0,
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                        letterSpacing: 0.2,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    onTap: () {
-                      setState(() => _showMap = !_showMap);
-                      if (_showMap) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _mapController.move(_currentLocation, 14.0);
-                        });
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            _showMap
-                                ? Icons.unfold_less_rounded
-                                : Icons.unfold_more_rounded,
-                            size: 13,
-                            color: AppColors.obsidianBlack,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _showMap ? 'Compactar' : 'Expandir Mapa',
-                            style: const TextStyle(
-                              color: AppColors.obsidianBlack,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  if (_showMap)
-                    SliverToBoxAdapter(
-                      child: Container(
-                        height: 200,
-                        margin: const EdgeInsets.fromLTRB(20, 2, 20, 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(color: AppColors.borderLight),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Stack(
-                          children: [
-                            FlutterMap(
-                              mapController: _mapController,
-                              options: MapOptions(
-                                initialCenter: _currentLocation,
-                                initialZoom: 14.0,
-                              ),
-                              children: [
-                                TileLayer(
-                                  urlTemplate:
-                                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                  userAgentPackageName: 'app.glow.mobile',
-                                ),
-                                MarkerLayer(
-                                  markers: [
-                                    Marker(
-                                      point: _currentLocation,
-                                      width: 32,
-                                      height: 32,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: Colors.black,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: Colors.white,
-                                            width: 2.0,
-                                          ),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Colors.black26,
-                                              blurRadius: 6,
-                                              offset: Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: const Icon(
-                                          Icons.my_location,
-                                          size: 16,
-                                          color: Colors.white,
-                                        ),
-                                      ),
+                                  children: [
+                                    TileLayer(
+                                      urlTemplate:
+                                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                      userAgentPackageName: 'app.glow.mobile',
                                     ),
-                                    ...filteredSalons.map((s) {
-                                      final isSelected =
-                                          s['id'] == _highlightedSalonId;
-                                      return Marker(
-                                        point: s['location'] as LatLng,
-                                        width: isSelected ? 42 : 34,
-                                        height: isSelected ? 42 : 34,
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            setState(
-                                              () => _highlightedSalonId =
-                                                  s['id'] as String,
-                                            );
-                                            _mapController.move(
-                                              s['location'] as LatLng,
-                                              15.0,
-                                            );
-                                          },
+                                    MarkerLayer(
+                                      markers: [
+                                        Marker(
+                                          point: _currentLocation,
+                                          width: 32,
+                                          height: 32,
                                           child: Container(
                                             decoration: BoxDecoration(
-                                              color: isSelected
-                                                  ? Colors.black
-                                                  : Colors.white,
+                                              color: Colors.black,
                                               shape: BoxShape.circle,
                                               border: Border.all(
-                                                color: isSelected
-                                                    ? Colors.white
-                                                    : Colors.black,
-                                                width: isSelected ? 2.5 : 1.5,
+                                                color: Colors.white,
+                                                width: 2.0,
                                               ),
                                               boxShadow: const [
                                                 BoxShadow(
@@ -1249,405 +1233,346 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                                 ),
                                               ],
                                             ),
-                                            child: Icon(
-                                              Icons.storefront_outlined,
-                                              size: isSelected ? 20 : 16,
-                                              color: isSelected
-                                                  ? Colors.white
-                                                  : Colors.black,
+                                            child: const Icon(
+                                              Icons.my_location,
+                                              size: 16,
+                                              color: Colors.white,
                                             ),
                                           ),
                                         ),
-                                      );
-                                    }),
+                                        ...filteredSalons.map((s) {
+                                          final isSelected =
+                                              s['id'] == _highlightedSalonId;
+                                          return Marker(
+                                            point: s['location'] as LatLng,
+                                            width: isSelected ? 42 : 34,
+                                            height: isSelected ? 42 : 34,
+                                            child: GestureDetector(
+                                              onTap: () {
+                                                setState(
+                                                  () => _highlightedSalonId =
+                                                      s['id'] as String,
+                                                );
+                                                _mapController.move(
+                                                  s['location'] as LatLng,
+                                                  15.0,
+                                                );
+                                              },
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: isSelected
+                                                      ? Colors.black
+                                                      : Colors.white,
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: isSelected
+                                                        ? Colors.white
+                                                        : Colors.black,
+                                                    width: isSelected ? 2.5 : 1.5,
+                                                  ),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: Colors.black26,
+                                                      blurRadius: 6,
+                                                      offset: Offset(0, 2),
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Icon(
+                                                  Icons.storefront_outlined,
+                                                  size: isSelected ? 20 : 16,
+                                                  color: isSelected
+                                                      ? Colors.white
+                                                      : Colors.black,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }),
+                                      ],
+                                    ),
                                   ],
+                                ),
+                                Positioned(
+                                  top: 12,
+                                  left: 12,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.obsidianBlack,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text(
+                                      'Raio ${_radiusKm.toInt()} km · GPS Ativo',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-                            Positioned(
-                              top: 12,
-                              left: 12,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.obsidianBlack,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Text(
-                                  'Raio ${_radiusKm.toInt()} km · GPS Ativo',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
-                      child: InkWell(
-                        onTap: () {
-                          if (filteredSalons.isNotEmpty) {
-                            ref
-                                .read(bookingFlowProvider.notifier)
-                                .selectSalon(filteredSalons.first);
-                            context.go(AppRoutes.salon);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(28),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.obsidianBlack,
-                            borderRadius: BorderRadius.circular(28),
-                            border: Border.all(color: AppColors.borderDark),
-                          ),
-                          child: Row(
+                    if (filteredSalons.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.charcoalGlass,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.auto_awesome,
-                                  color: Colors.white,
-                                  size: 16,
+                              const Icon(
+                                Icons.location_off_outlined,
+                                size: 44,
+                                color: AppColors.textMuted,
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'Nenhum estabelecimento encontrado',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              const Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Agendar Ritual Agora',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13,
-                                        letterSpacing: 0.3,
-                                      ),
-                                    ),
-                                    SizedBox(height: 2),
-                                    Text(
-                                      'Acesse os melhores estúdios em Palmares',
-                                      style: TextStyle(
-                                        color: AppColors.textMuted,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
+                              const SizedBox(height: 4),
+                              Text(
+                                'Aumente o raio (${_radiusKm.toInt()} km) ou busque outra cidade.',
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Container(
-                                width: 30,
-                                height: 30,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.arrow_forward,
-                                  color: Colors.black,
-                                  size: 15,
-                                ),
+                              const SizedBox(height: 16),
+                              FilledButton.tonal(
+                                onPressed: _openLocationPicker,
+                                child: const Text('Ajustar Raio / Localização'),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                      child: AsymmetricBentoPair(
-                        left: const BentoCardData(
-                          title: 'Rituais',
-                          value: '12 Concluídos',
-                          subtitle: 'Avaliação média 4.9 ★',
-                          icon: Icons.event_available,
-                          isDark: false,
-                        ),
-                        right: const BentoCardData(
-                          title: 'Taxa Glow',
-                          value: 'R\$ 0,00',
-                          subtitle: '100% Grátis ao Cliente',
-                          icon: Icons.verified_outlined,
-                          isDark: true,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (filteredSalons.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.location_off_outlined,
-                              size: 44,
-                              color: AppColors.textMuted,
-                            ),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'Nenhum estabelecimento encontrado',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Aumente o raio (${_radiusKm.toInt()} km) ou busque outra cidade.',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 11,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton.tonal(
-                              onPressed: _openLocationPicker,
-                              child: const Text('Ajustar Raio / Localização'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate((context, index) {
-                          final salon = filteredSalons[index];
-                          final distKm = salon['computedDist'] as double;
-                          final distLabel = distKm < 1.0
-                              ? '${(distKm * 1000).round()} m'
-                              : '${distKm.toStringAsFixed(1)} km';
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate((context, index) {
+                            final salon = filteredSalons[index];
+                            final distKm = salon['computedDist'] as double;
+                            final distLabel = distKm < 1.0
+                                ? '${(distKm * 1000).round()} m'
+                                : '${distKm.toStringAsFixed(1)} km';
 
-                          final isHighlighted =
-                              salon['id'] == _highlightedSalonId;
+                            final isHighlighted =
+                                salon['id'] == _highlightedSalonId;
 
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: AppColors.canvasWhite,
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: isHighlighted
-                                    ? AppColors.obsidianBlack
-                                    : AppColors.borderLight,
-                                width: isHighlighted ? 2.0 : 1.0,
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                color: AppColors.canvasWhite,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color: isHighlighted
+                                      ? AppColors.obsidianBlack
+                                      : AppColors.borderLight,
+                                  width: isHighlighted ? 2.0 : 1.0,
+                                ),
                               ),
-                            ),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(24),
-                              onTap: () {
-                                ref
-                                    .read(bookingFlowProvider.notifier)
-                                    .selectSalon(salon);
-                                context.go(AppRoutes.salon);
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (isHighlighted)
-                                      Container(
-                                        margin: const EdgeInsets.only(bottom: 10),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.obsidianBlack,
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.location_on,
-                                              size: 11,
-                                              color: Colors.white,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              'Selecionado no Mapa • $distLabel',
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(24),
+                                onTap: () {
+                                  ref
+                                      .read(bookingFlowProvider.notifier)
+                                      .selectSalon(salon);
+                                  context.go(AppRoutes.salon);
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (isHighlighted)
                                         Container(
-                                          width: 42,
-                                          height: 42,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.canvasAlabaster,
-                                            borderRadius:
-                                                BorderRadius.circular(14),
-                                            border: Border.all(
-                                              color: AppColors.borderLight,
-                                            ),
-                                          ),
-                                          child: const Icon(
-                                            Icons.storefront_outlined,
-                                            size: 20,
-                                            color: AppColors.obsidianBlack,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Flexible(
-                                                    child: Text(
-                                                      salon['name'] as String,
-                                                      style: const TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        fontSize: 13,
-                                                        color: AppColors
-                                                            .textPrimary,
-                                                      ),
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 4),
-                                                  const Icon(
-                                                    Icons.verified,
-                                                    size: 14,
-                                                    color:
-                                                        AppColors.obsidianBlack,
-                                                  ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                '${salon['address']} · ${salon['city']} · $distLabel',
-                                                style: const TextStyle(
-                                                  color: AppColors.textSecondary,
-                                                  fontSize: 11,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Container(
+                                          margin: const EdgeInsets.only(bottom: 10),
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 7,
+                                            horizontal: 8,
                                             vertical: 3,
                                           ),
                                           decoration: BoxDecoration(
                                             color: AppColors.obsidianBlack,
                                             borderRadius:
-                                                BorderRadius.circular(8),
+                                                BorderRadius.circular(6),
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               const Icon(
-                                                Icons.star,
-                                                size: 12,
+                                                Icons.location_on,
+                                                size: 11,
                                                 color: Colors.white,
                                               ),
-                                              const SizedBox(width: 3),
+                                              const SizedBox(width: 4),
                                               Text(
-                                                salon['rating'].toString(),
+                                                'Selecionado no Mapa • $distLabel',
                                                 style: const TextStyle(
                                                   color: Colors.white,
+                                                  fontSize: 10,
                                                   fontWeight: FontWeight.bold,
-                                                  fontSize: 11,
                                                 ),
                                               ),
                                             ],
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 12),
-                                    const Divider(
-                                      height: 1,
-                                      color: AppColors.borderLight,
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            salon['featuredService'] as String,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 12,
-                                              color: AppColors.textPrimary,
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            width: 42,
+                                            height: 42,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.canvasAlabaster,
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              border: Border.all(
+                                                color: AppColors.borderLight,
+                                              ),
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                            child: const Icon(
+                                              Icons.storefront_outlined,
+                                              size: 20,
+                                              color: AppColors.obsidianBlack,
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          salon['price'] as String,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 13,
-                                            color: AppColors.obsidianBlack,
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        salon['name'] as String,
+                                                        style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          fontSize: 13,
+                                                          color: AppColors
+                                                              .textPrimary,
+                                                        ),
+                                                        overflow:
+                                                            TextOverflow.ellipsis,
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    const Icon(
+                                                      Icons.verified,
+                                                      size: 14,
+                                                      color:
+                                                          AppColors.obsidianBlack,
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  '${salon['address']} · ${salon['city']} · $distLabel',
+                                                  style: const TextStyle(
+                                                    color: AppColors.textSecondary,
+                                                    fontSize: 11,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 7,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.obsidianBlack,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.star,
+                                                  size: 12,
+                                                  color: Colors.white,
+                                                ),
+                                                const SizedBox(width: 3),
+                                                Text(
+                                                  salon['rating'].toString(),
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
+                                      const Divider(
+                                        height: 1,
+                                        color: AppColors.borderLight,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              salon['featuredService'] as String,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 12,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            salon['price'] as String,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 13,
+                                              color: AppColors.obsidianBlack,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        }, childCount: filteredSalons.length),
+                            );
+                          }, childCount: filteredSalons.length),
+                        ),
                       ),
-                    ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 110)),
-                ],
+                    const SliverToBoxAdapter(child: SizedBox(height: 110)),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

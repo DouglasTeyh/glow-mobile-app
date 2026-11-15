@@ -44,6 +44,7 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     final colors = theme.colorScheme;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBody: true,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -89,7 +90,6 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              // User Card
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -154,7 +154,6 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              // Pix Key Section
               Text(
                 'CHAVE PIX PARA REPASSES',
                 style: theme.textTheme.labelMedium?.copyWith(
@@ -195,7 +194,6 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              // QR Code Balcão Section
               Text(
                 'QR CODE DO BALCÃO (CHECK-IN PRESENCIAL)',
                 style: theme.textTheme.labelMedium?.copyWith(
@@ -257,7 +255,6 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              // Preferences & Toggles
               Text(
                 'CONFIGURAÇÕES & ACESSIBILIDADE',
                 style: theme.textTheme.labelMedium?.copyWith(

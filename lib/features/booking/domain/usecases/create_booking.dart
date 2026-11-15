@@ -29,7 +29,6 @@ class CreateBooking {
     );
   }
 
-  /// Calcula o sinal anti-no-show de 20% (RF08).
   static int calculateDepositCents(int totalCents) {
     if (totalCents <= 0) {
       throw const ValidationFailure('Valor do serviço inválido.');
@@ -37,7 +36,6 @@ class CreateBooking {
     return (totalCents * AppConstants.depositPercent) ~/ 100;
   }
 
-  /// Verifica se há sobreposição de horário na agenda (RF07).
   static bool hasScheduleConflict({
     required DateTime startsAt,
     required DateTime endsAt,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../features/admin/presentation/screens/superadmin_approval_screen.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../features/auth/presentation/screens/force_password_change_screen.dart';
@@ -97,7 +98,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, navigationShell) {
           return Scaffold(
             extendBody: true,
-            body: navigationShell,
+            body: Container(
+              decoration: const BoxDecoration(
+                gradient: AppColors.stationaryGradient,
+              ),
+              child: navigationShell,
+            ),
             bottomNavigationBar: GlowBottomNav(
               currentIndex: navigationShell.currentIndex,
               onTap: (index) => navigationShell.goBranch(
@@ -113,8 +119,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.discover,
                 name: AppRoutes.discoverName,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: DiscoverScreen(),
+                pageBuilder: (context, state) => _buildFluidFadePage(
+                  key: state.pageKey,
+                  child: const DiscoverScreen(),
                 ),
               ),
             ],
@@ -124,8 +131,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.history,
                 name: AppRoutes.historyName,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: HistoryReceiptsScreen(),
+                pageBuilder: (context, state) => _buildFluidFadePage(
+                  key: state.pageKey,
+                  child: const HistoryReceiptsScreen(),
                 ),
               ),
             ],
@@ -135,8 +143,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 name: AppRoutes.profileName,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: ProfileQrCodesScreen(),
+                pageBuilder: (context, state) => _buildFluidFadePage(
+                  key: state.pageKey,
+                  child: const ProfileQrCodesScreen(),
                 ),
               ),
             ],
@@ -283,6 +292,34 @@ Page<dynamic> _buildSlideUpPage({
       ).animate(curved);
 
       return SlideTransition(position: offsetAnimation, child: child);
+    },
+  );
+}
+
+Page<dynamic> _buildFluidFadePage({
+  required LocalKey key,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: key,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: Tween<double>(begin: 0.0, end: 1.0).animate(curved),
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.03, 0.0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
     },
   );
 }

@@ -31,8 +31,6 @@ class GetAvailableSlots {
     );
   }
 
-  /// Calcula a grade completa de slots (livres e ocupados) sem sobreposição
-  /// conforme a duração do serviço em minutos (RF07).
   static List<({TimeSlot slot, bool available})> computeSlotGrid({
     required DateTime date,
     required int durationMinutes,
@@ -83,7 +81,6 @@ class GetAvailableSlots {
     return grid;
   }
 
-  /// Retorna apenas os slots livres sem sobreposição para uma data e duração.
   static List<TimeSlot> computeNonOverlappingSlots({
     required DateTime date,
     required int durationMinutes,

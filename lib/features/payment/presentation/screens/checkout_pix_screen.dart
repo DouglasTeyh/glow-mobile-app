@@ -8,6 +8,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
@@ -124,6 +125,31 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
         },
       );
     }
+
+    final notifService = ref.read(notificationServiceProvider);
+    final isDeposit = _scope == PaymentScope.deposit20Percent;
+    final formattedAmount = (quote.finalChargeCents / 100.0).toStringAsFixed(2).replaceAll('.', ',');
+    final dayInfo = BookingFlowState.scheduleDays[flow.selectedDayIndex];
+    final timeStr = '${dayInfo['num']}/${dayInfo['day']} às ${flow.selectedSlotTime}';
+
+    await notifService.showBookingConfirmation(
+      salonName: flow.salon.name,
+      serviceName: flow.service.name,
+      dateTime: timeStr,
+      isDeposit: isDeposit,
+      amount: formattedAmount,
+    );
+
+    final slotParts = flow.selectedSlotTime.split(':');
+    final hour = int.tryParse(slotParts[0]) ?? 9;
+    final minute = slotParts.length > 1 ? (int.tryParse(slotParts[1]) ?? 0) : 0;
+    final appointmentTime = DateTime(2026, 11, 3 + flow.selectedDayIndex, hour, minute);
+    await notifService.scheduleAppointmentReminder(
+      id: (bookingRecord['id'] as String).hashCode,
+      salonName: flow.salon.name,
+      serviceName: flow.service.name,
+      appointmentTime: appointmentTime,
+    );
 
     await Future<void>.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;

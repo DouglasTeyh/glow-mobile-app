@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glow/core/notifications/notification_service.dart';
 import 'package:glow/features/booking/presentation/providers/booking_flow_provider.dart';
 import 'package:glow/features/booking/presentation/screens/schedule_selection_screen.dart';
 import 'package:glow/features/catalog/presentation/screens/service_details_screen.dart';
@@ -94,6 +95,39 @@ void main() {
         expect(
           slotsAfter.firstWhere((s) => s.time == '10:30').available,
           isFalse,
+        );
+      },
+    );
+
+    testWidgets(
+      'confirmar pagamento dispara notificacao imediata e agenda lembrete (RF15)',
+      (tester) async {
+        final notifService = NotificationService();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              notificationServiceProvider.overrideWithValue(notifService),
+            ],
+            child: const MaterialApp(home: CheckoutPixScreen()),
+          ),
+        );
+
+        final btnFinder = find.textContaining('Confirmar Pagamento');
+        expect(btnFinder, findsOneWidget);
+        await tester.ensureVisible(btnFinder);
+        await tester.tap(btnFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(notifService.sentNotifications.length, 1);
+        expect(
+          notifService.sentNotifications.first.title,
+          'GLOW • Agendamento Confirmado',
+        );
+        expect(notifService.scheduledNotifications.length, 1);
+        expect(
+          notifService.scheduledNotifications.first.title,
+          'GLOW • Lembrete de Agendamento',
         );
       },
     );

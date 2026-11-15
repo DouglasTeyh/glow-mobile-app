@@ -102,16 +102,21 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
     );
   }
 
-  Widget _buildHeaderFinancialCards(BuildContext context, OwnerDashboardSummary summary) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+  Widget _buildHeaderFinancialCards(
+    BuildContext context,
+    OwnerDashboardSummary summary,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outline.withValues(alpha: 0.2)),
+        color: isDark ? const Color(0xFF111111) : Colors.black,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? const Color(0xFF27272A) : Colors.black,
+          width: 1.0,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,30 +126,33 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
             children: [
               Text(
                 summary.establishmentName.toUpperCase(),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.1,
-                  color: colors.onSurfaceVariant,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.5,
+                  fontSize: 11,
+                  color: Colors.white70,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white12,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.white24, width: 1.0),
                 ),
-                child: Text(
+                child: const Text(
                   'ESCROW GLOW ATIVO',
                   style: TextStyle(
-                    color: colors.onPrimary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Row(
             children: [
               Expanded(
@@ -153,20 +161,22 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                   label: 'FATURAMENTO BRUTO',
                   value: summary.formattedGrossRevenue,
                   highlight: false,
+                  isHero: true,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricBlock(
                   context,
                   label: 'LÍQUIDO DA EMPRESA',
                   value: summary.formattedNetSalonRevenue,
                   highlight: false,
+                  isHero: true,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -175,15 +185,17 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                   label: 'TOTAL DA EQUIPE',
                   value: summary.formattedTotalStaffCommissions,
                   highlight: false,
+                  isHero: true,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricBlock(
                   context,
                   label: 'LUCRO REAL DO DONO',
                   value: summary.formattedNetOwnerProfit,
                   highlight: true,
+                  isHero: true,
                 ),
               ),
             ],
@@ -198,6 +210,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
     required String label,
     required String value,
     required bool highlight,
+    bool isHero = false,
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -205,13 +218,15 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: highlight
-            ? colors.primary.withValues(alpha: 0.08)
-            : colors.surface,
+        color: isHero
+            ? (highlight ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.05))
+            : (highlight ? colors.primary.withValues(alpha: 0.08) : colors.surface),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: highlight ? colors.primary : colors.outline.withValues(alpha: 0.15),
-          width: highlight ? 1.5 : 1.0,
+          color: isHero
+              ? (highlight ? Colors.white54 : Colors.white24)
+              : (highlight ? colors.primary : colors.outline.withValues(alpha: 0.2)),
+          width: 1.0,
         ),
       ),
       child: Column(
@@ -219,19 +234,22 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
         children: [
           Text(
             label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontSize: 9,
-              letterSpacing: 0.8,
-              color: colors.onSurfaceVariant,
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: isHero ? Colors.white70 : colors.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+            style: TextStyle(
               fontSize: 16,
-              color: highlight ? colors.primary : colors.onSurface,
+              fontWeight: FontWeight.w900,
+              fontFamily: 'monospace',
+              letterSpacing: -0.3,
+              color: isHero ? Colors.white : colors.primary,
             ),
           ),
         ],

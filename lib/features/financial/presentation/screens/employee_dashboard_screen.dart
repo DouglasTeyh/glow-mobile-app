@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
-import '../../../auth/presentation/screens/force_password_change_screen.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/financial_entities.dart';
 import '../providers/financial_providers.dart';
 import '../widgets/team_notification_center_sheet.dart';
@@ -146,7 +146,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
               const SizedBox(height: 2),
               Row(
                 children: [
-                  const Icon(Icons.star, size: 14, color: Colors.amber),
+                  Icon(Icons.star, size: 14, color: colors.primary),
                   const SizedBox(width: 2),
                   Text(
                     '${data.ratingAverage} (${data.reviewCount} avaliações)',
@@ -177,15 +177,17 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
   }
 
   Widget _buildBalancesCard(BuildContext context, EmployeeDashboardSummary data) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outline.withValues(alpha: 0.2)),
+        color: isDark ? const Color(0xFF111111) : Colors.black,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? const Color(0xFF27272A) : Colors.black,
+          width: 1.0,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,19 +198,24 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'SALDO DISPONÍVEL (LIBERADO)',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      letterSpacing: 1.0,
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     data.formattedAvailableBalance,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colors.primary,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 26,
+                      fontFamily: 'monospace',
+                      letterSpacing: -0.5,
+                      color: Colors.white,
                     ),
                   ),
                 ],
@@ -216,26 +223,31 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
+                  const Text(
                     'SALDO FUTURO BLOQUEADO',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      letterSpacing: 0.8,
+                    style: TextStyle(
+                      color: Colors.white60,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     data.formattedPendingFutureBalance,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurfaceVariant,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      fontFamily: 'monospace',
+                      letterSpacing: -0.2,
+                      color: Colors.white70,
                     ),
                   ),
                 ],
               ),
             ],
           ),
-          const Divider(height: 24),
+          const Divider(height: 24, color: Colors.white24),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -244,13 +256,14 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
             children: [
               Text(
                 'Limite pré-aprovado de vale: ${data.formattedCreditLimit}',
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
               Text(
                 'Próximo repasse: ${data.nextScheduledPayoutDate}',
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 11,
+                  color: Colors.white,
                 ),
               ),
             ],

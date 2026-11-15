@@ -46,7 +46,7 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                   return IconButton(
                     icon: Icon(
                       index < currentRating ? Icons.star : Icons.star_border,
-                      color: Colors.amber,
+                      color: Theme.of(ctx).colorScheme.primary,
                       size: 32,
                     ),
                     onPressed: () =>
@@ -171,7 +171,6 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                 ],
               ),
             ),
-            // Segmented filter tabs
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
@@ -238,8 +237,8 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: isScheduled
-                                    ? Colors.blue.withValues(alpha: 0.15)
-                                    : Colors.green.withValues(alpha: 0.15),
+                                    ? colors.primary
+                                    : colors.surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -248,8 +247,8 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: isScheduled
-                                      ? Colors.blue
-                                      : Colors.green,
+                                      ? colors.onPrimary
+                                      : colors.onSurface,
                                 ),
                               ),
                             ),

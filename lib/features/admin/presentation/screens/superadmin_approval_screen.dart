@@ -211,37 +211,51 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: Colors.orange.withValues(alpha: 0.15),
+                                color: colors.primary,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'AWAITING APPROVAL',
                                 style: TextStyle(
-                                  color: Colors.orange,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
+                                  color: colors.onPrimary,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
                                   letterSpacing: 1.0,
                                 ),
                               ),
                             ),
                             const Spacer(),
                             Text(
-                              est['city'] != null ? '${est['city']}/${est['state']}' : 'PE',
-                              style: const TextStyle(fontSize: 12, color: Colors.grey),
+                              est['city'] != null
+                                  ? '${est['city']}/${est['state']}'
+                                  : 'PE',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: colors.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         Text(
                           est['establishmentName'] ?? '',
-                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           est['addressSummary'] ?? '',
-                          style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                         const Divider(height: 24),
                         Row(
@@ -251,10 +265,31 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('GESTOR', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-                                  Text(est['ownerFullName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                  Text('CPF: ${est['ownerCpf']}', style: const TextStyle(fontSize: 11)),
-                                  Text('Chave Pix: ${est['ownerPixKey']}', style: const TextStyle(fontSize: 11)),
+                                  Text(
+                                    'GESTOR TITULAR',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    est['ownerFullName'] ?? '',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  Text(
+                                    'CPF: ${est['ownerCpf']}',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  Text(
+                                    'Pix: ${est['ownerPixKey']}',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
                                 ],
                               ),
                             ),
@@ -262,13 +297,33 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('LOGIN CORPORATIVO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
+                                  Text(
+                                    'LOGIN CORPORATIVO',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
                                   Text(
                                     est['ownerCorporateEmail'] ?? '',
-                                    style: const TextStyle(fontFamily: 'monospace', fontSize: 11, color: Colors.blueAccent),
+                                    style: TextStyle(
+                                      fontFamily: 'monospace',
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.primary,
+                                    ),
                                   ),
-                                  Text('Equipe: ${employees.length} func.', style: const TextStyle(fontSize: 11)),
-                                  Text('Serviços: ${services.length} itens', style: const TextStyle(fontSize: 11)),
+                                  Text(
+                                    'Equipe: ${employees.length} func.',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  Text(
+                                    'Serviços: ${services.length} itens',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
                                 ],
                               ),
                             ),
@@ -279,10 +334,12 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
                           children: [
                             Expanded(
                               child: OutlinedButton(
-                                onPressed: isProcessing ? null : () => _rejectEstablishment(estId),
+                                onPressed: isProcessing
+                                    ? null
+                                    : () => _rejectEstablishment(estId),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.red,
-                                  side: const BorderSide(color: Colors.red),
+                                  foregroundColor: colors.error,
+                                  side: BorderSide(color: colors.error),
                                 ),
                                 child: const Text('Recusar'),
                               ),

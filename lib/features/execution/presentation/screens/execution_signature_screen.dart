@@ -49,11 +49,11 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.green),
-              SizedBox(width: 8),
-              Text('Serviço Concluído!'),
+              Icon(Icons.check_circle, color: Theme.of(ctx).colorScheme.primary),
+              const SizedBox(width: 8),
+              const Text('Serviço Concluído!'),
             ],
           ),
           content: const Text(
@@ -122,7 +122,6 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              // Procedure summary card
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -159,7 +158,6 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              // Notes
               GlowTextField(
                 label: 'Anotações da Fórmula e Produtos Utilizados',
                 hintText:
@@ -168,7 +166,6 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 maxLines: 3,
               ),
               const SizedBox(height: 24),
-              // Photos
               Text(
                 'FOTOS COMPROBATÓRIAS DO PROCEDIMENTO',
                 style: theme.textTheme.labelMedium?.copyWith(
@@ -204,7 +201,7 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                                   : Icons.add_a_photo_outlined,
                               size: 26,
                               color: _hasBeforePhoto
-                                  ? Colors.green
+                                  ? colors.primary
                                   : colors.onSurfaceVariant,
                             ),
                             const SizedBox(height: 6),
@@ -247,7 +244,7 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                                   : Icons.add_a_photo_outlined,
                               size: 26,
                               color: _hasAfterPhoto
-                                  ? Colors.green
+                                  ? colors.primary
                                   : colors.onSurfaceVariant,
                             ),
                             const SizedBox(height: 6),
@@ -267,7 +264,6 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                 ],
               ),
               const SizedBox(height: 24),
-              // Digital Signature Pad
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

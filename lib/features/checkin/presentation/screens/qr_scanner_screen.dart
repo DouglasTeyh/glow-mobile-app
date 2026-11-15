@@ -40,11 +40,11 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.verified, color: Colors.green),
-            SizedBox(width: 8),
-            Text('Check-in Confirmado!'),
+            Icon(Icons.verified, color: Theme.of(ctx).colorScheme.primary),
+            const SizedBox(width: 8),
+            const Text('Check-in Confirmado!'),
           ],
         ),
         content: Text(
@@ -185,7 +185,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                         );
                       },
                     ),
-                    // Viewfinder reticle
                     Container(
                       width: 200,
                       height: 200,

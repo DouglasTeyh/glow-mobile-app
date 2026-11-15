@@ -41,18 +41,21 @@ class _GlowTextFieldState extends State<GlowTextField> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.onSurface,
+          widget.label.toUpperCase(),
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.6,
+            fontSize: 11,
+            color: colors.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         TextFormField(
           controller: widget.controller,
           validator: widget.validator,
@@ -62,10 +65,17 @@ class _GlowTextFieldState extends State<GlowTextField> {
           maxLines: widget.isPassword ? 1 : widget.maxLines,
           readOnly: widget.readOnly,
           onTap: widget.onTap,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+            color: colors.onSurface,
+          ),
           decoration: InputDecoration(
             hintText: widget.hintText,
+            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
             prefixIcon: widget.prefixIcon != null
-                ? Icon(widget.prefixIcon)
+                ? Icon(widget.prefixIcon, size: 20, color: colors.onSurfaceVariant)
                 : null,
             suffixIcon: widget.isPassword
                 ? IconButton(
@@ -74,35 +84,42 @@ class _GlowTextFieldState extends State<GlowTextField> {
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                       size: 20,
+                      color: colors.onSurfaceVariant,
                     ),
                     onPressed: () => setState(() => _obscured = !_obscured),
                   )
                 : widget.suffixIcon,
             filled: true,
-            fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.35),
+            fillColor: isDark ? const Color(0xFF111111) : const Color(0xFFFAFAFA),
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
+              horizontal: 18,
+              vertical: 16,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(
-                color: colors.outline.withValues(alpha: 0.5),
+                color: isDark ? const Color(0xFF27272A) : const Color(0xFFD4D4D8),
+                width: 1.0,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(
-                color: colors.outline.withValues(alpha: 0.5),
+                color: isDark ? const Color(0xFF27272A) : const Color(0xFFD4D4D8),
+                width: 1.0,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(color: colors.primary, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colors.error),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: colors.error, width: 1.0),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: colors.error, width: 1.5),
             ),
           ),
         ),

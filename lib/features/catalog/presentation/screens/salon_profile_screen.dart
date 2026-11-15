@@ -148,7 +148,7 @@ class SalonProfileScreen extends ConsumerWidget {
                       ),
                       Row(
                         children: [
-                          const Icon(Icons.star, size: 18, color: Colors.amber),
+                          Icon(Icons.star, size: 16, color: colors.primary),
                           const SizedBox(width: 4),
                           Text(
                             salon.rating.toStringAsFixed(1),
@@ -194,8 +194,8 @@ class SalonProfileScreen extends ConsumerWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
-                          color: Colors.green,
+                        decoration: BoxDecoration(
+                          color: colors.primary,
                           shape: BoxShape.circle,
                         ),
                       ),

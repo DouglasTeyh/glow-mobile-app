@@ -216,6 +216,7 @@ class ScheduleSelectionScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                     onTap: available ? () => notifier.selectSlotTime(time) : null,
                     child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
                       decoration: BoxDecoration(
                         color: !available
                             ? colors.surfaceContainerHighest.withValues(

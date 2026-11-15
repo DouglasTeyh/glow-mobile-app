@@ -399,6 +399,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
+          final colors = Theme.of(ctx).colorScheme;
           final s = ref.read(onboardingWizardProvider);
           final rawPrice = double.tryParse(priceCtrl.text) ?? 75.0;
           final priceCents = (rawPrice * 100).round();
@@ -446,58 +447,160 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.04),
+                      color: colors.surfaceContainerHighest.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.black12),
+                      border: Border.all(color: colors.outline, width: 1.0),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Demonstrativo Financeiro GLOW Split:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 6),
+                        Text(
+                          'DEMONSTRATIVO ASAAS + GLOW SPLIT',
+                          style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.5,
+                            fontWeight: FontWeight.w800,
+                            color: colors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Cobrado do Cliente:'),
-                            Text(Formatters.currencyFromCents(quote.finalChargeCents), style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              'Preço do Cliente (+ R\$ 0,00 taxa):',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.onSurface,
+                              ),
+                            ),
+                            Text(
+                              Formatters.currencyFromCents(
+                                quote.finalChargeCents,
+                              ),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontFamily: 'monospace',
+                                color: colors.primary,
+                              ),
+                            ),
                           ],
                         ),
+                        const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Sinal 20% Anti-No-Show:'),
-                            Text(Formatters.currencyFromCents(quote.targetBaseCents)),
+                            Text(
+                              'Sinal 20% (Anti-No-Show App):',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(
+                              Formatters.currencyFromCents(
+                                quote.targetBaseCents,
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                color: colors.onSurface,
+                              ),
+                            ),
                           ],
                         ),
+                        const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Restante no Balcão (80%):'),
-                            Text(Formatters.currencyFromCents(quote.remainingAtSalonCents)),
+                            Text(
+                              'Restante no Balcão (80%):',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(
+                              Formatters.currencyFromCents(
+                                quote.remainingAtSalonCents,
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                color: colors.onSurface,
+                              ),
+                            ),
                           ],
                         ),
+                        const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Taxa Fixa GLOW:'),
-                            Text(Formatters.currencyFromCents(quote.glowNetProfitCents)),
+                            Text(
+                              'Taxa Plataforma GLOW:',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(
+                              Formatters.currencyFromCents(
+                                quote.glowNetProfitCents,
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                color: colors.onSurface,
+                              ),
+                            ),
                           ],
                         ),
+                        const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Taxa Gateway Asaas:'),
-                            Text(Formatters.currencyFromCents(quote.asaasEstimatedFeeCents)),
+                            Text(
+                              'Taxa Gateway Asaas (absorvida):',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(
+                              Formatters.currencyFromCents(
+                                quote.asaasEstimatedFeeCents,
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                color: colors.onSurface,
+                              ),
+                            ),
                           ],
                         ),
-                        const Divider(),
+                        const SizedBox(height: 8),
+                        Divider(color: colors.outline, thickness: 1.0),
+                        const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Líquido do Estabelecimento:', style: TextStyle(fontWeight: FontWeight.bold)),
-                            Text(Formatters.currencyFromCents(quote.salonNetPayoutCents), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                            Text(
+                              'Líquido do Salão (Sinal + Balcão):',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                                color: colors.primary,
+                              ),
+                            ),
+                            Text(
+                              Formatters.currencyFromCents(
+                                quote.salonNetPayoutCents,
+                              ),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontFamily: 'monospace',
+                                fontSize: 13,
+                                color: colors.primary,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -566,11 +669,37 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       body: SafeArea(
         child: Column(
           children: [
-            LinearProgressIndicator(
-              value: s.currentStep / 4.0,
-              backgroundColor: colors.surfaceContainerHighest,
-              color: colors.primary,
-              minHeight: 4,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(
+                  bottom: BorderSide(color: colors.outline, width: 1.0),
+                ),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildStepTab(1, '01 EMPRESA', s.currentStep, colors),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('—', style: TextStyle(color: colors.outline)),
+                    ),
+                    _buildStepTab(2, '02 TITULAR', s.currentStep, colors),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('—', style: TextStyle(color: colors.outline)),
+                    ),
+                    _buildStepTab(3, '03 EQUIPE', s.currentStep, colors),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('—', style: TextStyle(color: colors.outline)),
+                    ),
+                    _buildStepTab(4, '04 SERVIÇOS', s.currentStep, colors),
+                  ],
+                ),
+              ),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -618,6 +747,42 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStepTab(
+    int stepNumber,
+    String label,
+    int activeStep,
+    ColorScheme colors,
+  ) {
+    final isActive = stepNumber == activeStep;
+    final isDone = stepNumber < activeStep;
+
+    return InkWell(
+      onTap: () {
+        ref.read(onboardingWizardProvider.notifier).setStep(stepNumber);
+      },
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            letterSpacing: 1.2,
+            fontWeight: isActive || isDone ? FontWeight.w800 : FontWeight.w500,
+            color: isActive
+                ? colors.primary
+                : isDone
+                    ? colors.onSurface
+                    : colors.onSurfaceVariant.withValues(alpha: 0.5),
+            decoration:
+                isActive ? TextDecoration.underline : TextDecoration.none,
+            decorationThickness: 1.8,
+          ),
         ),
       ),
     );
@@ -773,6 +938,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
   }
 
   Widget _buildStep2(OnboardingWizardState s) {
+    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -826,29 +992,76 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.black26),
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: colors.outline, width: 1.0),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(Icons.badge_outlined, size: 20),
-                  SizedBox(width: 8),
-                  Text('IDENTIDADE CORPORATIVA GLOW (GESTOR)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  Row(
+                    children: [
+                      Icon(Icons.badge_outlined, size: 18, color: colors.primary),
+                      const SizedBox(width: 8),
+                      Text(
+                        'IDENTIDADE CORPORATIVA GLOW (GESTOR)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.2,
+                          fontSize: 10.5,
+                          color: colors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.copy_rounded, size: 16, color: colors.primary),
+                    tooltip: 'Copiar Credencial',
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(
+                        text:
+                            'Login: ${s.ownerCorporateEmail}\nSenha Inicial: Glow@2026',
+                      ));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Credencial copiada com sucesso!'),
+                          backgroundColor: Colors.black,
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
+              const SizedBox(height: 4),
+              SelectableText(
                 s.ownerCorporateEmail,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 14, fontWeight: FontWeight.bold, color: Colors.blueAccent),
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: colors.primary,
+                ),
               ),
               const SizedBox(height: 4),
-              const Text('Senha Inicial: Glow@2026', style: TextStyle(fontFamily: 'monospace', fontSize: 12)),
+              Text(
+                'Senha Inicial: Glow@2026',
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 6),
-              const Text('No primeiro acesso com esta credencial, a troca de senha será exigida automaticamente.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+              Text(
+                'No primeiro acesso com esta credencial, a troca de senha será exigida automaticamente.',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
@@ -857,6 +1070,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
   }
 
   Widget _buildStep3(OnboardingWizardState s) {
+    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -899,31 +1113,63 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                       children: [
                         Text(emp['fullName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                         IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.red),
-                          onPressed: () => ref.read(onboardingWizardProvider.notifier).removeEmployee(idx),
+                          icon: Icon(Icons.delete_outline, color: colors.error),
+                          onPressed: () => ref
+                              .read(onboardingWizardProvider.notifier)
+                              .removeEmployee(idx),
                         ),
                       ],
                     ),
-                    Text('CPF: ${emp['cpf']} · Nasc: ${emp['birthDate']}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    Text(
+                      'CPF: ${emp['cpf']} · Nasc: ${emp['birthDate']}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('Chave Pix: ${emp['pixKey']} · Comissão: ${emp['commissionPercentage']}%', style: const TextStyle(fontSize: 12)),
+                    Text(
+                      'Chave Pix: ${emp['pixKey']} · Comissão: ${emp['commissionPercentage']}%',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.onSurface,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(6),
+                        color: colors.surfaceContainerHighest
+                            .withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: colors.outline.withValues(alpha: 0.3),
+                          width: 1.0,
+                        ),
                       ),
                       child: Row(
                         children: [
                           Expanded(
                             child: Text(
                               emp['corporateEmail'] ?? '',
-                              style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Colors.blueAccent),
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: colors.primary,
+                              ),
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.share, size: 18),
+                            icon: Icon(
+                              Icons.copy_rounded,
+                              size: 16,
+                              color: colors.primary,
+                            ),
+                            tooltip: 'Compartilhar Acesso',
                             onPressed: () => _shareEmployeeAccess(emp),
                           ),
                         ],
@@ -945,6 +1191,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
   }
 
   Widget _buildStep4(OnboardingWizardState s) {
+    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -982,7 +1229,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 title: Text(srv['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text('${srv['durationMinutes']} min · R\$ ${price.toStringAsFixed(2)}'),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  icon: Icon(Icons.delete_outline, color: colors.error),
                   onPressed: () => ref.read(onboardingWizardProvider.notifier).removeService(idx),
                 ),
               ),

@@ -73,18 +73,18 @@ class DashboardScreen extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.15),
+                      color: colors.primary,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.bolt, size: 12, color: Colors.green),
-                        SizedBox(width: 4),
+                        Icon(Icons.bolt, size: 12, color: colors.onPrimary),
+                        const SizedBox(width: 4),
                         Text(
                           'Offline Drift Sincronizado',
                           style: TextStyle(
-                            color: Colors.green,
+                            color: colors.onPrimary,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -108,7 +108,6 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // Metrics cards
               Row(
                 children: [
                   Expanded(
@@ -359,7 +358,7 @@ class _AppointmentCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: isNext
-                      ? Colors.green.withValues(alpha: 0.15)
+                      ? colors.primary
                       : colors.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(6),
                 ),
@@ -368,7 +367,7 @@ class _AppointmentCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: isNext ? Colors.green : colors.onSurfaceVariant,
+                    color: isNext ? colors.onPrimary : colors.onSurfaceVariant,
                   ),
                 ),
               ),

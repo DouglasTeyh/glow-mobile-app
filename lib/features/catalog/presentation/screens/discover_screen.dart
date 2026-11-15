@@ -45,10 +45,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     {'label': 'Todos', 'icon': Icons.grid_view_rounded},
     {'label': 'Cabelo', 'icon': Icons.content_cut},
     {'label': 'Barba', 'icon': Icons.face_retouching_natural},
+    {'label': 'Estética Facial', 'icon': Icons.spa_outlined},
     {'label': 'Unhas', 'icon': Icons.brush_outlined},
-    {'label': 'Estética', 'icon': Icons.spa_outlined},
-    {'label': 'Sobrancelha', 'icon': Icons.remove_red_eye_outlined},
-    {'label': 'Massagem', 'icon': Icons.self_improvement_outlined},
   ];
 
   final List<Map<String, dynamic>> _suggestedLocations = const [
@@ -769,11 +767,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             return false;
           }
 
-          if (_selectedCategory != 'Todos' &&
-              !s['category'].toString().toLowerCase().contains(
-                _selectedCategory.toLowerCase(),
-              )) {
-            return false;
+          if (_selectedCategory != 'Todos') {
+            final catQuery = _selectedCategory == 'Estética Facial'
+                ? 'estética'
+                : _selectedCategory.toLowerCase();
+            if (!s['category'].toString().toLowerCase().contains(catQuery)) {
+              return false;
+            }
           }
 
           final query = _searchController.text.trim().toLowerCase();
@@ -1004,11 +1004,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 84,
+                    height: 40,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _categories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 14),
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
                       itemBuilder: (context, index) {
                         final cat = _categories[index];
                         final label = cat['label'] as String;
@@ -1018,65 +1018,51 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         return GestureDetector(
                           onTap: () =>
                               setState(() => _selectedCategory = label),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeOutCubic,
-                                width: 54,
-                                height: 54,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? colors.primary
+                                  : colors.surface,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isSelected
+                                    ? colors.primary
+                                    : colors.outline,
+                                width: 1.0,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  icon,
+                                  size: 14,
                                   color: isSelected
-                                      ? colors.primary
-                                      : colors.surfaceContainerHighest
-                                            .withValues(alpha: 0.35),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? colors.primary
-                                        : colors.outline.withValues(
-                                            alpha: 0.25,
-                                          ),
-                                    width: isSelected ? 2 : 1,
-                                  ),
-                                  boxShadow: isSelected
-                                      ? [
-                                          BoxShadow(
-                                            color: colors.primary.withValues(
-                                              alpha: 0.25,
-                                            ),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 3),
-                                          ),
-                                        ]
-                                      : null,
+                                      ? colors.onPrimary
+                                      : colors.onSurfaceVariant,
                                 ),
-                                child: Center(
-                                  child: Icon(
-                                    icon,
-                                    size: 24,
+                                const SizedBox(width: 6),
+                                Text(
+                                  label,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
                                     color: isSelected
                                         ? colors.onPrimary
-                                        : colors.onSurfaceVariant,
+                                        : colors.onSurface,
+                                    letterSpacing: 0.2,
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                label,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: isSelected
-                                      ? colors.onSurface
-                                      : colors.onSurfaceVariant,
-                                  letterSpacing: 0.2,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         );
                       },
@@ -1118,18 +1104,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         children: [
                           Icon(
                             _showMap
-                                ? Icons.view_agenda_outlined
-                                : Icons.map_outlined,
-                            size: 16,
+                                ? Icons.unfold_less_rounded
+                                : Icons.unfold_more_rounded,
+                            size: 14,
                             color: colors.primary,
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            _showMap ? 'Ver Lista' : 'Ver Mapa',
+                            _showMap ? 'Compactar' : 'Expandir Mapa',
                             style: TextStyle(
                               color: colors.primary,
                               fontWeight: FontWeight.w700,
-                              fontSize: 12,
+                              fontSize: 11,
+                              letterSpacing: 0.5,
                             ),
                           ),
                         ],
@@ -1174,25 +1161,23 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                   height: 32,
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      color: Colors.blueAccent,
+                                      color: Colors.black,
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: Colors.white,
-                                        width: 2.5,
+                                        width: 2.0,
                                       ),
-                                      boxShadow: [
+                                      boxShadow: const [
                                         BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.3,
-                                          ),
+                                          color: Colors.black26,
                                           blurRadius: 6,
-                                          offset: const Offset(0, 2),
+                                          offset: Offset(0, 2),
                                         ),
                                       ],
                                     ),
                                     child: const Icon(
-                                      Icons.person_pin_circle,
-                                      size: 18,
+                                      Icons.my_location,
+                                      size: 16,
                                       color: Colors.white,
                                     ),
                                   ),
@@ -1201,8 +1186,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                   final isSelected = s['id'] == _highlightedSalonId;
                                   return Marker(
                                     point: s['location'] as LatLng,
-                                    width: isSelected ? 44 : 36,
-                                    height: isSelected ? 44 : 36,
+                                    width: isSelected ? 42 : 34,
+                                    height: isSelected ? 42 : 34,
                                     child: GestureDetector(
                                       onTap: () {
                                         setState(() => _highlightedSalonId = s['id'] as String);
@@ -1210,26 +1195,24 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       },
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          color: isSelected ? Colors.black : colors.primary,
+                                          color: isSelected ? Colors.black : Colors.white,
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: isSelected ? Colors.white : colors.onPrimary,
-                                            width: isSelected ? 3 : 2,
+                                            color: isSelected ? Colors.white : Colors.black,
+                                            width: isSelected ? 2.5 : 1.5,
                                           ),
-                                          boxShadow: [
+                                          boxShadow: const [
                                             BoxShadow(
-                                              color: Colors.black.withValues(
-                                                alpha: 0.35,
-                                              ),
-                                              blurRadius: 8,
-                                              offset: const Offset(0, 3),
+                                              color: Colors.black26,
+                                              blurRadius: 6,
+                                              offset: Offset(0, 2),
                                             ),
                                           ],
                                         ),
                                         child: Icon(
-                                          Icons.store,
-                                          size: isSelected ? 22 : 18,
-                                          color: Colors.white,
+                                          Icons.storefront_outlined,
+                                          size: isSelected ? 20 : 16,
+                                          color: isSelected ? Colors.white : Colors.black,
                                         ),
                                       ),
                                     ),
@@ -1384,10 +1367,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                                     ),
                                                   ),
                                                   const SizedBox(width: 6),
-                                                  const Icon(
+                                                  Icon(
                                                     Icons.verified,
-                                                    size: 16,
-                                                    color: Colors.blueAccent,
+                                                    size: 15,
+                                                    color: colors.primary,
                                                   ),
                                                 ],
                                               ),

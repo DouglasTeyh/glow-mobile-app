@@ -65,3 +65,4 @@ target/
 *.jar
 *.war
 .mvn/
+devtools_options.yaml

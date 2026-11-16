@@ -216,11 +216,13 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Container(
-                  decoration: BoxDecoration(
-                    color: colors.surface,
+                Material(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
+                    side: BorderSide(
                       color: colors.outline.withValues(alpha: 0.3),
                     ),
                   ),
@@ -365,11 +367,13 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Container(
-                  decoration: BoxDecoration(
-                    color: colors.surface,
+                Material(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
+                    side: BorderSide(
                       color: colors.outline.withValues(alpha: 0.3),
                     ),
                   ),

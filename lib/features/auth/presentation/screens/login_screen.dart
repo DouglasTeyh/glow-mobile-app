@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_design_primitives.dart';
 
@@ -23,6 +24,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   bool _rememberMe = true;
   bool _obscurePassword = true;
+  bool _hasAuthError = false;
+
+  bool get _isEmailValid {
+    final text = _emailController.text.trim();
+    return text.contains('@') && text.contains('.');
+  }
+
+  bool get _isPasswordValid => _passwordController.text.length >= 6;
+
+  Color _getFieldBgColor({required bool isEmpty, required bool isValid}) {
+    if (_hasAuthError) return const Color(0xFFFEF2F2);
+    if (isEmpty) return const Color(0xFFF4F4F5);
+    return isValid ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2);
+  }
+
+  Color _getFieldBorderColor({required bool isEmpty, required bool isValid}) {
+    if (_hasAuthError) return const Color(0xFFEF4444);
+    if (isEmpty) return const Color(0xFFE4E4E7);
+    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+  }
+
+  Color _getFieldIconColor({required bool isEmpty, required bool isValid}) {
+    if (_hasAuthError) return const Color(0xFFEF4444);
+    if (isEmpty) return const Color(0xFF09090B);
+    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+  }
 
   @override
   void dispose() {
@@ -32,11 +59,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _handleSocialTap() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.'),
-        backgroundColor: Color(0xFF09090B),
-      ),
+    GlowToast.info(
+      context,
+      'Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.',
+      title: 'Em Breve',
     );
   }
 
@@ -86,18 +112,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
         return;
       } else {
-        String msg = 'Credenciais inválidas';
+        String msg = 'Credenciais inválidas para o e-mail: $email';
         try {
           final errMap = jsonDecode(body) as Map<String, dynamic>;
           msg = errMap['message']?.toString() ?? msg;
         } catch (_) {}
         if (!mounted) return;
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg),
-            backgroundColor: const Color(0xFF09090B),
-          ),
+        setState(() {
+          _isLoading = false;
+          _hasAuthError = true;
+        });
+        GlowToast.error(
+          context,
+          msg,
+          title: 'Credenciais Inválidas',
         );
         return;
       }
@@ -269,30 +297,56 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Container(
                         height: 54,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF4F4F5),
+                          color: _getFieldBgColor(
+                            isEmpty: _emailController.text.isEmpty,
+                            isValid: _isEmailValid,
+                          ),
                           borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: _getFieldBorderColor(
+                              isEmpty: _emailController.text.isEmpty,
+                              isValid: _isEmailValid,
+                            ),
+                            width: 1.2,
+                          ),
                         ),
                         child: TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
+                          onChanged: (_) => setState(() => _hasAuthError = false),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF09090B),
                           ),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: 'E-mail ou login @glow.com',
-                            hintStyle: TextStyle(
+                            hintStyle: const TextStyle(
                               fontSize: 13,
                               color: Color(0xFF71717A),
                             ),
                             prefixIcon: Icon(
                               Icons.person_rounded,
-                              color: Color(0xFF09090B),
+                              color: _getFieldIconColor(
+                                isEmpty: _emailController.text.isEmpty,
+                                isValid: _isEmailValid,
+                              ),
                               size: 20,
                             ),
+                            suffixIcon: _emailController.text.isNotEmpty
+                                ? Icon(
+                                    _hasAuthError || !_isEmailValid
+                                        ? Icons.error_outline_rounded
+                                        : Icons.check_circle_rounded,
+                                    color: _getFieldIconColor(
+                                      isEmpty: _emailController.text.isEmpty,
+                                      isValid: _isEmailValid,
+                                    ),
+                                    size: 18,
+                                  )
+                                : null,
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 16,
                             ),
@@ -309,12 +363,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Container(
                         height: 54,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF4F4F5),
+                          color: _getFieldBgColor(
+                            isEmpty: _passwordController.text.isEmpty,
+                            isValid: _isPasswordValid,
+                          ),
                           borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: _getFieldBorderColor(
+                              isEmpty: _passwordController.text.isEmpty,
+                              isValid: _isPasswordValid,
+                            ),
+                            width: 1.2,
+                          ),
                         ),
                         child: TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
+                          onChanged: (_) => setState(() => _hasAuthError = false),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -326,22 +391,47 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               fontSize: 13,
                               color: Color(0xFF71717A),
                             ),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.lock_rounded,
-                              color: Color(0xFF09090B),
+                              color: _getFieldIconColor(
+                                isEmpty: _passwordController.text.isEmpty,
+                                isValid: _isPasswordValid,
+                              ),
                               size: 20,
                             ),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                                color: const Color(0xFF71717A),
-                                size: 18,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
+                            suffixIcon: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (_passwordController.text.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 2),
+                                    child: Icon(
+                                      _hasAuthError || !_isPasswordValid
+                                          ? Icons.error_outline_rounded
+                                          : Icons.check_circle_rounded,
+                                      color: _getFieldIconColor(
+                                        isEmpty: false,
+                                        isValid: _isPasswordValid,
+                                      ),
+                                      size: 18,
+                                    ),
+                                  ),
+                                IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    color: _getFieldIconColor(
+                                      isEmpty: _passwordController.text.isEmpty,
+                                      isValid: _isPasswordValid,
+                                    ),
+                                    size: 18,
+                                  ),
+                                  onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
+                                ),
+                              ],
                             ),
                             border: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
@@ -544,7 +634,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: 'Cliente',
                             icon: Icons.person_outline,
                             onTap: () {
-                              _emailController.text = 'cliente@glow.app';
+                              setState(() {
+                                _hasAuthError = false;
+                                _emailController.text = 'cliente@glow.app';
+                              });
                               _handleLogin(destination: AppRoutes.discover);
                             },
                           ),
@@ -552,8 +645,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: 'Profissional',
                             icon: Icons.content_cut_outlined,
                             onTap: () {
-                              _emailController.text =
-                                  'lucas272006.studionoirbeleza@glow.com';
+                              setState(() {
+                                _hasAuthError = false;
+                                _emailController.text =
+                                    'lucas272006.studionoirbeleza@glow.com';
+                              });
                               _handleLogin(
                                 destination: AppRoutes.employeeDashboard,
                               );
@@ -563,8 +659,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: 'Dono / Gestor',
                             icon: Icons.business_center_outlined,
                             onTap: () {
-                              _emailController.text =
-                                  'helena151990.studionoirbeleza@glow.com';
+                              setState(() {
+                                _hasAuthError = false;
+                                _emailController.text =
+                                    'helena151990.studionoirbeleza@glow.com';
+                              });
                               _handleLogin(destination: AppRoutes.ownerDashboard);
                             },
                           ),
@@ -572,7 +671,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: 'SuperAdmin',
                             icon: Icons.shield_outlined,
                             onTap: () {
-                              _emailController.text = 'admin@glow.com';
+                              setState(() {
+                                _hasAuthError = false;
+                                _emailController.text = 'admin@glow.com';
+                              });
                               _handleLogin(destination: AppRoutes.adminApprovals);
                             },
                           ),
@@ -580,8 +682,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: '1º Acesso @glow.com',
                             icon: Icons.lock_reset_outlined,
                             onTap: () {
-                              _emailController.text =
-                                  'novo.lucas272006.studionoir@glow.com';
+                              setState(() {
+                                _hasAuthError = false;
+                                _emailController.text =
+                                    'novo.lucas272006.studionoir@glow.com';
+                              });
                               _handleLogin();
                             },
                           ),

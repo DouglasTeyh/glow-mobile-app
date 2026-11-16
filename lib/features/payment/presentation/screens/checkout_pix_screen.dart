@@ -10,6 +10,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 import '../../domain/entities/checkout_quote.dart';
@@ -71,11 +72,10 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
   void _copyToClipboard(String pixCode) {
     Clipboard.setData(ClipboardData(text: pixCode));
     setState(() => _copied = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Código Pix Copia-e-Cola copiado com sucesso!'),
-        duration: Duration(seconds: 2),
-      ),
+    GlowToast.success(
+      context,
+      'Código Pix Copia-e-Cola copiado com sucesso!',
+      title: 'Pix Copiado',
     );
   }
 

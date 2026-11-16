@@ -15,6 +15,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
@@ -732,12 +733,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       .read(offlineSyncControllerProvider.notifier)
                                       .syncPendingOperations();
                                   if (context.mounted && synced > 0) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          '$synced reserva(s) sincronizada(s)!',
-                                        ),
-                                      ),
+                                    GlowToast.success(
+                                      context,
+                                      '$synced reserva(s) sincronizada(s)!',
+                                      title: 'Sincronização Drift',
                                     );
                                   }
                                 }

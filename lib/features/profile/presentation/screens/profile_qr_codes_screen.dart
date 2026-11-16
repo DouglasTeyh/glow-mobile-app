@@ -9,6 +9,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/theme_provider.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -36,12 +37,10 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
   }
 
   void _printQrCode() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Comprovante vetorial do QR Code de balcão pronto para impressão!',
-        ),
-      ),
+    GlowToast.info(
+      context,
+      'Comprovante vetorial do QR Code de balcão pronto para impressão!',
+      title: 'Impressão Pronta',
     );
   }
 
@@ -287,10 +286,10 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                       icon: const Icon(Icons.check),
                       tooltip: 'Salvar Chave Pix',
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Chave Pix atualizada com sucesso!'),
-                          ),
+                        GlowToast.success(
+                          context,
+                          'Chave Pix atualizada com sucesso!',
+                          title: 'Chave Pix Salva',
                         );
                       },
                     ),
@@ -426,12 +425,10 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                                 .read(offlineSyncControllerProvider.notifier)
                                 .syncPendingOperations();
                             if (context.mounted && synced > 0) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    '$synced operação(ões) da fila offline sincronizada(s) com sucesso!',
-                                  ),
-                                ),
+                              GlowToast.success(
+                                context,
+                                '$synced operação(ões) da fila offline sincronizada(s) com sucesso!',
+                                title: 'Sincronização Drift',
                               );
                             }
                           }

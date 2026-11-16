@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../core/widgets/obsidian_vault_card.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
@@ -506,11 +507,10 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
                         );
 
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Solicitação enviada com sucesso ao gestor!'),
-                          backgroundColor: Colors.black,
-                        ),
+                      GlowToast.success(
+                        context,
+                        'Solicitação enviada com sucesso ao gestor!',
+                        title: 'Adiantamento Solicitado',
                       );
                     }
                   },
@@ -602,11 +602,10 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
                       );
 
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Horário bloqueado com sucesso na agenda!'),
-                        backgroundColor: Colors.black,
-                      ),
+                    GlowToast.success(
+                      context,
+                      'Horário bloqueado com sucesso na agenda!',
+                      title: 'Agenda Bloqueada',
                     );
                   }
                 },

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
@@ -29,13 +30,10 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
   }
 
   void _downloadReceipt(String id) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Comprovante PDF do agendamento $id gerado com chave criptográfica!',
-        ),
-        action: SnackBarAction(label: 'OK', onPressed: () {}),
-      ),
+    GlowToast.info(
+      context,
+      'Comprovante PDF do agendamento $id gerado com chave criptográfica!',
+      title: 'Comprovante PDF',
     );
   }
 
@@ -75,10 +73,10 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
             FilledButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Avaliação registrada com sucesso!'),
-                  ),
+                GlowToast.success(
+                  context,
+                  'Avaliação registrada com sucesso!',
+                  title: 'Avaliação Enviada',
                 );
               },
               child: const Text('Enviar Avaliação'),
@@ -138,12 +136,10 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                             .read(offlineSyncControllerProvider.notifier)
                             .syncPendingOperations();
                         if (context.mounted && count > 0) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '$count reserva(s) sincronizada(s) do Drift para nuvem!',
-                              ),
-                            ),
+                          GlowToast.success(
+                            context,
+                            '$count reserva(s) sincronizada(s) do Drift para nuvem!',
+                            title: 'Sincronização Drift',
                           );
                         }
                       },

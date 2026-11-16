@@ -10,6 +10,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/notifications/notification_service.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
 
 final pendingEstablishmentsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -120,11 +121,10 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
     ref.invalidate(pendingEstablishmentsProvider);
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Salão "${est['establishmentName']}" aprovado com sucesso! Carteira vinculada: $walletId'),
-        backgroundColor: Colors.black,
-      ),
+    GlowToast.success(
+      context,
+      'Salão "${est['establishmentName']}" aprovado com sucesso! Carteira vinculada: $walletId',
+      title: 'Estabelecimento Aprovado',
     );
   }
 
@@ -142,11 +142,10 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
     ref.invalidate(pendingEstablishmentsProvider);
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Estabelecimento recusado.'),
-        backgroundColor: Colors.red,
-      ),
+    GlowToast.warning(
+      context,
+      'Estabelecimento recusado.',
+      title: 'Recusado',
     );
   }
 

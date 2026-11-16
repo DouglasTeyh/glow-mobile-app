@@ -12,6 +12,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/utils/corporate_identity_generator.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
 import '../../../payment/domain/entities/checkout_quote.dart';
@@ -638,11 +639,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     final pass = emp['initialPassword'] ?? '';
     final text = 'Olá ${emp['fullName']}! Seu acesso corporativo ao GLOW:\nLogin: $email\nSenha Inicial: $pass\nAcesse pelo app GLOW e redefina sua senha no primeiro acesso.';
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Acesso copiado! Cole no WhatsApp do profissional.'),
-        backgroundColor: Colors.black,
-      ),
+    GlowToast.success(
+      context,
+      'Acesso copiado! Cole no WhatsApp do profissional.',
+      title: 'Acesso Copiado',
     );
   }
 
@@ -1033,11 +1033,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                         text:
                             'Login: ${s.ownerCorporateEmail}\nSenha Inicial: Glow@2026',
                       ));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Credencial copiada com sucesso!'),
-                          backgroundColor: Colors.black,
-                        ),
+                      GlowToast.success(
+                        context,
+                        'Credencial copiada com sucesso!',
+                        title: 'Credencial Copiada',
                       );
                     },
                   ),

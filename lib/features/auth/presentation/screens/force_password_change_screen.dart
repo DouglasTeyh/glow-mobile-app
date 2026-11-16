@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
 import '../providers/auth_providers.dart';
@@ -39,11 +40,10 @@ class _ForcePasswordChangeScreenState
         ref.read(authMustChangePasswordProvider.notifier).state = false;
         setState(() => _isLoading = false);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Senha redefinida com sucesso! Acesso liberado.'),
-            backgroundColor: Colors.black,
-          ),
+        GlowToast.success(
+          context,
+          'Senha redefinida com sucesso! Acesso liberado.',
+          title: 'Senha Atualizada',
         );
 
         context.go(AppRoutes.dashboard);

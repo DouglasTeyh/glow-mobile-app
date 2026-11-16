@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_design_primitives.dart';
 
@@ -26,6 +27,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _isLoading = false;
   bool _agreeTerms = true;
   bool _obscurePassword = true;
+  bool _hasRegisterError = false;
+
+  bool get _isNameValid => _nameController.text.trim().length >= 3;
+  bool get _isEmailValid {
+    final text = _emailController.text.trim();
+    return text.contains('@') && text.contains('.');
+  }
+  bool get _isCpfValid => _cpfController.text.trim().length >= 11;
+  bool get _isPhoneValid => _phoneController.text.trim().length >= 10;
+  bool get _isPasswordValid => _passwordController.text.length >= 6;
+
+  Color _getFieldBgColor({required bool isEmpty, required bool isValid}) {
+    if (_hasRegisterError) return const Color(0xFFFEF2F2);
+    if (isEmpty) return const Color(0xFFF4F4F5);
+    return isValid ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2);
+  }
+
+  Color _getFieldBorderColor({required bool isEmpty, required bool isValid}) {
+    if (_hasRegisterError) return const Color(0xFFEF4444);
+    if (isEmpty) return const Color(0xFFE4E4E7);
+    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+  }
+
+  Color _getFieldIconColor({required bool isEmpty, required bool isValid}) {
+    if (_hasRegisterError) return const Color(0xFFEF4444);
+    if (isEmpty) return const Color(0xFF09090B);
+    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+  }
 
   @override
   void dispose() {
@@ -38,11 +67,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   void _handleSocialTap() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.'),
-        backgroundColor: Color(0xFF09090B),
-      ),
+    GlowToast.info(
+      context,
+      'Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.',
+      title: 'Em Breve',
     );
   }
 
@@ -86,12 +114,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           msg = errMap['message']?.toString() ?? msg;
         } catch (_) {}
         if (!mounted) return;
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg),
-            backgroundColor: const Color(0xFF09090B),
-          ),
+        setState(() {
+          _isLoading = false;
+          _hasRegisterError = true;
+        });
+        GlowToast.error(
+          context,
+          msg,
+          title: 'Falha no Cadastro',
         );
         return;
       }
@@ -185,29 +215,55 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Container(
                     height: 54,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F4F5),
+                      color: _getFieldBgColor(
+                        isEmpty: _nameController.text.isEmpty,
+                        isValid: _isNameValid,
+                      ),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _getFieldBorderColor(
+                          isEmpty: _nameController.text.isEmpty,
+                          isValid: _isNameValid,
+                        ),
+                        width: 1.2,
+                      ),
                     ),
                     child: TextFormField(
                       controller: _nameController,
+                      onChanged: (_) => setState(() => _hasRegisterError = false),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF09090B),
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Nome Completo',
-                        hintStyle: TextStyle(
+                        hintStyle: const TextStyle(
                           fontSize: 13,
                           color: Color(0xFF71717A),
                         ),
                         prefixIcon: Icon(
                           Icons.person_outline_rounded,
-                          color: Color(0xFF09090B),
+                          color: _getFieldIconColor(
+                            isEmpty: _nameController.text.isEmpty,
+                            isValid: _isNameValid,
+                          ),
                           size: 20,
                         ),
+                        suffixIcon: _nameController.text.isNotEmpty
+                            ? Icon(
+                                _hasRegisterError || !_isNameValid
+                                    ? Icons.error_outline_rounded
+                                    : Icons.check_circle_rounded,
+                                color: _getFieldIconColor(
+                                  isEmpty: false,
+                                  isValid: _isNameValid,
+                                ),
+                                size: 18,
+                              )
+                            : null,
                         border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 16,
                         ),
@@ -224,13 +280,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Container(
                     height: 54,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F4F5),
+                      color: _getFieldBgColor(
+                        isEmpty: _emailController.text.isEmpty,
+                        isValid: _isEmailValid,
+                      ),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _getFieldBorderColor(
+                          isEmpty: _emailController.text.isEmpty,
+                          isValid: _isEmailValid,
+                        ),
+                        width: 1.2,
+                      ),
                     ),
                     child: TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      onChanged: (_) => setState(() {}),
+                      onChanged: (_) => setState(() => _hasRegisterError = false),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -242,15 +308,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           fontSize: 13,
                           color: Color(0xFF71717A),
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.mail_outline_rounded,
-                          color: Color(0xFF09090B),
+                          color: _getFieldIconColor(
+                            isEmpty: _emailController.text.isEmpty,
+                            isValid: _isEmailValid,
+                          ),
                           size: 20,
                         ),
-                        suffixIcon: _emailController.text.contains('@')
-                            ? const Icon(
-                                Icons.check_circle_rounded,
-                                color: Color(0xFF09090B),
+                        suffixIcon: _emailController.text.isNotEmpty
+                            ? Icon(
+                                _hasRegisterError || !_isEmailValid
+                                    ? Icons.error_outline_rounded
+                                    : Icons.check_circle_rounded,
+                                color: _getFieldIconColor(
+                                  isEmpty: false,
+                                  isValid: _isEmailValid,
+                                ),
                                 size: 18,
                               )
                             : null,
@@ -272,30 +346,56 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Container(
                     height: 54,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F4F5),
+                      color: _getFieldBgColor(
+                        isEmpty: _cpfController.text.isEmpty,
+                        isValid: _isCpfValid,
+                      ),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _getFieldBorderColor(
+                          isEmpty: _cpfController.text.isEmpty,
+                          isValid: _isCpfValid,
+                        ),
+                        width: 1.2,
+                      ),
                     ),
                     child: TextFormField(
                       controller: _cpfController,
                       keyboardType: TextInputType.number,
+                      onChanged: (_) => setState(() => _hasRegisterError = false),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF09090B),
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'CPF (opcional)',
-                        hintStyle: TextStyle(
+                        hintStyle: const TextStyle(
                           fontSize: 13,
                           color: Color(0xFF71717A),
                         ),
                         prefixIcon: Icon(
                           Icons.badge_outlined,
-                          color: Color(0xFF09090B),
+                          color: _getFieldIconColor(
+                            isEmpty: _cpfController.text.isEmpty,
+                            isValid: _isCpfValid,
+                          ),
                           size: 20,
                         ),
+                        suffixIcon: _cpfController.text.isNotEmpty
+                            ? Icon(
+                                _hasRegisterError || !_isCpfValid
+                                    ? Icons.error_outline_rounded
+                                    : Icons.check_circle_rounded,
+                                color: _getFieldIconColor(
+                                  isEmpty: false,
+                                  isValid: _isCpfValid,
+                                ),
+                                size: 18,
+                              )
+                            : null,
                         border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 16,
                         ),
@@ -306,30 +406,56 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Container(
                     height: 54,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F4F5),
+                      color: _getFieldBgColor(
+                        isEmpty: _phoneController.text.isEmpty,
+                        isValid: _isPhoneValid,
+                      ),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _getFieldBorderColor(
+                          isEmpty: _phoneController.text.isEmpty,
+                          isValid: _isPhoneValid,
+                        ),
+                        width: 1.2,
+                      ),
                     ),
                     child: TextFormField(
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
+                      onChanged: (_) => setState(() => _hasRegisterError = false),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF09090B),
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Telefone / WhatsApp',
-                        hintStyle: TextStyle(
+                        hintStyle: const TextStyle(
                           fontSize: 13,
                           color: Color(0xFF71717A),
                         ),
                         prefixIcon: Icon(
                           Icons.phone_outlined,
-                          color: Color(0xFF09090B),
+                          color: _getFieldIconColor(
+                            isEmpty: _phoneController.text.isEmpty,
+                            isValid: _isPhoneValid,
+                          ),
                           size: 20,
                         ),
+                        suffixIcon: _phoneController.text.isNotEmpty
+                            ? Icon(
+                                _hasRegisterError || !_isPhoneValid
+                                    ? Icons.error_outline_rounded
+                                    : Icons.check_circle_rounded,
+                                color: _getFieldIconColor(
+                                  isEmpty: false,
+                                  isValid: _isPhoneValid,
+                                ),
+                                size: 18,
+                              )
+                            : null,
                         border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 16,
                         ),
@@ -340,12 +466,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Container(
                     height: 54,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F4F5),
+                      color: _getFieldBgColor(
+                        isEmpty: _passwordController.text.isEmpty,
+                        isValid: _isPasswordValid,
+                      ),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _getFieldBorderColor(
+                          isEmpty: _passwordController.text.isEmpty,
+                          isValid: _isPasswordValid,
+                        ),
+                        width: 1.2,
+                      ),
                     ),
                     child: TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
+                      onChanged: (_) => setState(() => _hasRegisterError = false),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -357,22 +494,47 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           fontSize: 13,
                           color: Color(0xFF71717A),
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.lock_outline_rounded,
-                          color: Color(0xFF09090B),
+                          color: _getFieldIconColor(
+                            isEmpty: _passwordController.text.isEmpty,
+                            isValid: _isPasswordValid,
+                          ),
                           size: 20,
                         ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: const Color(0xFF71717A),
-                            size: 18,
-                          ),
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_passwordController.text.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 2),
+                                child: Icon(
+                                  _hasRegisterError || !_isPasswordValid
+                                      ? Icons.error_outline_rounded
+                                      : Icons.check_circle_rounded,
+                                  color: _getFieldIconColor(
+                                    isEmpty: false,
+                                    isValid: _isPasswordValid,
+                                  ),
+                                  size: 18,
+                                ),
+                              ),
+                            IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: _getFieldIconColor(
+                                  isEmpty: _passwordController.text.isEmpty,
+                                  isValid: _isPasswordValid,
+                                ),
+                                size: 18,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                            ),
+                          ],
                         ),
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
@@ -220,12 +221,10 @@ class SalonProfileScreen extends ConsumerWidget {
                     variant: GlowButtonVariant.secondary,
                     icon: Icons.directions_outlined,
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Rota GPS traçada para ${salon.address}, ${salon.city}',
-                          ),
-                        ),
+                      GlowToast.info(
+                        context,
+                        'Rota GPS traçada para ${salon.address}, ${salon.city}',
+                        title: 'GPS Traçado',
                       );
                     },
                   ),

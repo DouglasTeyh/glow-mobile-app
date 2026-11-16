@@ -26,30 +26,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
   bool _hasAuthError = false;
 
-  bool get _isEmailValid {
-    final text = _emailController.text.trim();
-    return text.contains('@') && text.contains('.');
-  }
+  Color get _emailBgColor =>
+      _hasAuthError ? const Color(0xFFFEF2F2) : const Color(0xFFF4F4F5);
+  Color get _emailBorderColor =>
+      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFFE4E4E7);
+  Color get _emailIconColor =>
+      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFF09090B);
 
-  bool get _isPasswordValid => _passwordController.text.length >= 6;
-
-  Color _getFieldBgColor({required bool isEmpty, required bool isValid}) {
-    if (_hasAuthError) return const Color(0xFFFEF2F2);
-    if (isEmpty) return const Color(0xFFF4F4F5);
-    return isValid ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2);
-  }
-
-  Color _getFieldBorderColor({required bool isEmpty, required bool isValid}) {
-    if (_hasAuthError) return const Color(0xFFEF4444);
-    if (isEmpty) return const Color(0xFFE4E4E7);
-    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
-  }
-
-  Color _getFieldIconColor({required bool isEmpty, required bool isValid}) {
-    if (_hasAuthError) return const Color(0xFFEF4444);
-    if (isEmpty) return const Color(0xFF09090B);
-    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
-  }
+  Color get _passwordBgColor =>
+      _hasAuthError ? const Color(0xFFFEF2F2) : const Color(0xFFF4F4F5);
+  Color get _passwordBorderColor =>
+      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFFE4E4E7);
+  Color get _passwordIconColor =>
+      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFF09090B);
 
   @override
   void dispose() {
@@ -294,158 +283,181 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Container(
-                        height: 54,
-                        decoration: BoxDecoration(
-                          color: _getFieldBgColor(
-                            isEmpty: _emailController.text.isEmpty,
-                            isValid: _isEmailValid,
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        onChanged: (_) => setState(() => _hasAuthError = false),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF09090B),
+                        ),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: _emailBgColor,
+                          hintText: 'E-mail ou login @glow.com',
+                          hintStyle: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF71717A),
                           ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: _getFieldBorderColor(
-                              isEmpty: _emailController.text.isEmpty,
-                              isValid: _isEmailValid,
+                          prefixIcon: Icon(
+                            Icons.person_rounded,
+                            color: _emailIconColor,
+                            size: 20,
+                          ),
+                          suffixIcon: _hasAuthError
+                              ? const Icon(
+                                  Icons.error_outline_rounded,
+                                  color: Color(0xFFEF4444),
+                                  size: 18,
+                                )
+                              : null,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: _emailBorderColor,
+                              width: 1.0,
                             ),
-                            width: 1.2,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: _emailBorderColor,
+                              width: 1.0,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: _hasAuthError
+                                  ? const Color(0xFFEF4444)
+                                  : const Color(0xFF09090B),
+                              width: 1.5,
+                            ),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFEF4444),
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFEF4444),
+                              width: 1.5,
+                            ),
                           ),
                         ),
-                        child: TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          onChanged: (_) => setState(() => _hasAuthError = false),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF09090B),
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'E-mail ou login @glow.com',
-                            hintStyle: const TextStyle(
-                              fontSize: 13,
-                              color: Color(0xFF71717A),
-                            ),
-                            prefixIcon: Icon(
-                              Icons.person_rounded,
-                              color: _getFieldIconColor(
-                                isEmpty: _emailController.text.isEmpty,
-                                isValid: _isEmailValid,
-                              ),
-                              size: 20,
-                            ),
-                            suffixIcon: _emailController.text.isNotEmpty
-                                ? Icon(
-                                    _hasAuthError || !_isEmailValid
-                                        ? Icons.error_outline_rounded
-                                        : Icons.check_circle_rounded,
-                                    color: _getFieldIconColor(
-                                      isEmpty: _emailController.text.isEmpty,
-                                      isValid: _isEmailValid,
-                                    ),
-                                    size: 18,
-                                  )
-                                : null,
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 16,
-                            ),
-                          ),
-                          validator: (value) {
-                            if (value == null || !value.contains('@')) {
-                              return 'Informe um e-mail válido';
-                            }
-                            return null;
-                          },
-                        ),
+                        validator: (value) {
+                          if (value == null || !value.contains('@')) {
+                            return 'Informe um e-mail válido';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 14),
-                      Container(
-                        height: 54,
-                        decoration: BoxDecoration(
-                          color: _getFieldBgColor(
-                            isEmpty: _passwordController.text.isEmpty,
-                            isValid: _isPasswordValid,
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: _getFieldBorderColor(
-                              isEmpty: _passwordController.text.isEmpty,
-                              isValid: _isPasswordValid,
-                            ),
-                            width: 1.2,
-                          ),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: _obscurePassword,
+                        onChanged: (_) => setState(() => _hasAuthError = false),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF09090B),
                         ),
-                        child: TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscurePassword,
-                          onChanged: (_) => setState(() => _hasAuthError = false),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF09090B),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: _passwordBgColor,
+                          hintText: 'Senha',
+                          hintStyle: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF71717A),
                           ),
-                          decoration: InputDecoration(
-                            hintText: 'Senha',
-                            hintStyle: const TextStyle(
-                              fontSize: 13,
-                              color: Color(0xFF71717A),
-                            ),
-                            prefixIcon: Icon(
-                              Icons.lock_rounded,
-                              color: _getFieldIconColor(
-                                isEmpty: _passwordController.text.isEmpty,
-                                isValid: _isPasswordValid,
-                              ),
-                              size: 20,
-                            ),
-                            suffixIcon: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (_passwordController.text.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 2),
-                                    child: Icon(
-                                      _hasAuthError || !_isPasswordValid
-                                          ? Icons.error_outline_rounded
-                                          : Icons.check_circle_rounded,
-                                      color: _getFieldIconColor(
-                                        isEmpty: false,
-                                        isValid: _isPasswordValid,
-                                      ),
-                                      size: 18,
-                                    ),
-                                  ),
-                                IconButton(
-                                  icon: Icon(
-                                    _obscurePassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                    color: _getFieldIconColor(
-                                      isEmpty: _passwordController.text.isEmpty,
-                                      isValid: _isPasswordValid,
-                                    ),
+                          prefixIcon: Icon(
+                            Icons.lock_rounded,
+                            color: _passwordIconColor,
+                            size: 20,
+                          ),
+                          suffixIcon: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_hasAuthError)
+                                const Padding(
+                                  padding: EdgeInsets.only(right: 2),
+                                  child: Icon(
+                                    Icons.error_outline_rounded,
+                                    color: Color(0xFFEF4444),
                                     size: 18,
                                   ),
-                                  onPressed: () => setState(
-                                    () => _obscurePassword = !_obscurePassword,
-                                  ),
                                 ),
-                              ],
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 16,
+                              IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  color: _passwordIconColor,
+                                  size: 18,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                              ),
+                            ],
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: _passwordBorderColor,
+                              width: 1.0,
                             ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.length < 6) {
-                              return 'A senha deve ter no mínimo 6 caracteres';
-                            }
-                            return null;
-                          },
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: _passwordBorderColor,
+                              width: 1.0,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: _hasAuthError
+                                  ? const Color(0xFFEF4444)
+                                  : const Color(0xFF09090B),
+                              width: 1.5,
+                            ),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFEF4444),
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFEF4444),
+                              width: 1.5,
+                            ),
+                          ),
                         ),
+                        validator: (value) {
+                          if (value == null || value.length < 6) {
+                            return 'A senha deve ter no mínimo 6 caracteres';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 12),
                       Row(

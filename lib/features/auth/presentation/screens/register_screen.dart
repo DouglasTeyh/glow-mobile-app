@@ -29,32 +29,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscurePassword = true;
   bool _hasRegisterError = false;
 
-  bool get _isNameValid => _nameController.text.trim().length >= 3;
-  bool get _isEmailValid {
-    final text = _emailController.text.trim();
-    return text.contains('@') && text.contains('.');
-  }
-  bool get _isCpfValid => _cpfController.text.trim().length >= 11;
-  bool get _isPhoneValid => _phoneController.text.trim().length >= 10;
-  bool get _isPasswordValid => _passwordController.text.length >= 6;
-
-  Color _getFieldBgColor({required bool isEmpty, required bool isValid}) {
-    if (_hasRegisterError) return const Color(0xFFFEF2F2);
-    if (isEmpty) return const Color(0xFFF4F4F5);
-    return isValid ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2);
-  }
-
-  Color _getFieldBorderColor({required bool isEmpty, required bool isValid}) {
-    if (_hasRegisterError) return const Color(0xFFEF4444);
-    if (isEmpty) return const Color(0xFFE4E4E7);
-    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
-  }
-
-  Color _getFieldIconColor({required bool isEmpty, required bool isValid}) {
-    if (_hasRegisterError) return const Color(0xFFEF4444);
-    if (isEmpty) return const Color(0xFF09090B);
-    return isValid ? const Color(0xFF10B981) : const Color(0xFFEF4444);
-  }
+  Color get _fieldBgColor =>
+      _hasRegisterError ? const Color(0xFFFEF2F2) : const Color(0xFFF4F4F5);
+  Color get _fieldBorderColor =>
+      _hasRegisterError ? const Color(0xFFEF4444) : const Color(0xFFE4E4E7);
+  Color get _fieldIconColor =>
+      _hasRegisterError ? const Color(0xFFEF4444) : const Color(0xFF09090B);
 
   @override
   void dispose() {
@@ -212,343 +192,405 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  Container(
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: _getFieldBgColor(
-                        isEmpty: _nameController.text.isEmpty,
-                        isValid: _isNameValid,
+                  TextFormField(
+                    controller: _nameController,
+                    onChanged: (_) => setState(() => _hasRegisterError = false),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF09090B),
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: _fieldBgColor,
+                      hintText: 'Nome Completo',
+                      hintStyle: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF71717A),
                       ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _getFieldBorderColor(
-                          isEmpty: _nameController.text.isEmpty,
-                          isValid: _isNameValid,
+                      prefixIcon: Icon(
+                        Icons.person_outline_rounded,
+                        color: _fieldIconColor,
+                        size: 20,
+                      ),
+                      suffixIcon: _hasRegisterError
+                          ? const Icon(
+                              Icons.error_outline_rounded,
+                              color: Color(0xFFEF4444),
+                              size: 18,
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
                         ),
-                        width: 1.2,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _hasRegisterError
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF09090B),
+                              width: 1.5,
+                        ),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                    child: TextFormField(
-                      controller: _nameController,
-                      onChanged: (_) => setState(() => _hasRegisterError = false),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF09090B),
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Nome Completo',
-                        hintStyle: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF71717A),
-                        ),
-                        prefixIcon: Icon(
-                          Icons.person_outline_rounded,
-                          color: _getFieldIconColor(
-                            isEmpty: _nameController.text.isEmpty,
-                            isValid: _isNameValid,
-                          ),
-                          size: 20,
-                        ),
-                        suffixIcon: _nameController.text.isNotEmpty
-                            ? Icon(
-                                _hasRegisterError || !_isNameValid
-                                    ? Icons.error_outline_rounded
-                                    : Icons.check_circle_rounded,
-                                color: _getFieldIconColor(
-                                  isEmpty: false,
-                                  isValid: _isNameValid,
-                                ),
-                                size: 18,
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Informe seu nome completo';
-                        }
-                        return null;
-                      },
-                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Informe seu nome completo';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
-                  Container(
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: _getFieldBgColor(
-                        isEmpty: _emailController.text.isEmpty,
-                        isValid: _isEmailValid,
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    onChanged: (_) => setState(() => _hasRegisterError = false),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF09090B),
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: _fieldBgColor,
+                      hintText: 'email@dominio.com',
+                      hintStyle: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF71717A),
                       ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _getFieldBorderColor(
-                          isEmpty: _emailController.text.isEmpty,
-                          isValid: _isEmailValid,
+                      prefixIcon: Icon(
+                        Icons.mail_outline_rounded,
+                        color: _fieldIconColor,
+                        size: 20,
+                      ),
+                      suffixIcon: _hasRegisterError
+                          ? const Icon(
+                              Icons.error_outline_rounded,
+                              color: Color(0xFFEF4444),
+                              size: 18,
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
                         ),
-                        width: 1.2,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _hasRegisterError
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF09090B),
+                          width: 1.5,
+                        ),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                    child: TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      onChanged: (_) => setState(() => _hasRegisterError = false),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF09090B),
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'email@dominio.com',
-                        hintStyle: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF71717A),
-                        ),
-                        prefixIcon: Icon(
-                          Icons.mail_outline_rounded,
-                          color: _getFieldIconColor(
-                            isEmpty: _emailController.text.isEmpty,
-                            isValid: _isEmailValid,
-                          ),
-                          size: 20,
-                        ),
-                        suffixIcon: _emailController.text.isNotEmpty
-                            ? Icon(
-                                _hasRegisterError || !_isEmailValid
-                                    ? Icons.error_outline_rounded
-                                    : Icons.check_circle_rounded,
-                                color: _getFieldIconColor(
-                                  isEmpty: false,
-                                  isValid: _isEmailValid,
-                                ),
-                                size: 18,
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || !value.contains('@')) {
-                          return 'Informe um e-mail válido';
-                        }
-                        return null;
-                      },
-                    ),
+                    validator: (value) {
+                      if (value == null || !value.contains('@')) {
+                        return 'Informe um e-mail válido';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
-                  Container(
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: _getFieldBgColor(
-                        isEmpty: _cpfController.text.isEmpty,
-                        isValid: _isCpfValid,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _getFieldBorderColor(
-                          isEmpty: _cpfController.text.isEmpty,
-                          isValid: _isCpfValid,
-                        ),
-                        width: 1.2,
-                      ),
+                  TextFormField(
+                    controller: _cpfController,
+                    keyboardType: TextInputType.number,
+                    onChanged: (_) => setState(() => _hasRegisterError = false),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF09090B),
                     ),
-                    child: TextFormField(
-                      controller: _cpfController,
-                      keyboardType: TextInputType.number,
-                      onChanged: (_) => setState(() => _hasRegisterError = false),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF09090B),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: _fieldBgColor,
+                      hintText: 'CPF (opcional)',
+                      hintStyle: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF71717A),
                       ),
-                      decoration: InputDecoration(
-                        hintText: 'CPF (opcional)',
-                        hintStyle: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF71717A),
-                        ),
-                        prefixIcon: Icon(
-                          Icons.badge_outlined,
-                          color: _getFieldIconColor(
-                            isEmpty: _cpfController.text.isEmpty,
-                            isValid: _isCpfValid,
-                          ),
-                          size: 20,
-                        ),
-                        suffixIcon: _cpfController.text.isNotEmpty
-                            ? Icon(
-                                _hasRegisterError || !_isCpfValid
-                                    ? Icons.error_outline_rounded
-                                    : Icons.check_circle_rounded,
-                                color: _getFieldIconColor(
-                                  isEmpty: false,
-                                  isValid: _isCpfValid,
-                                ),
-                                size: 18,
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
+                      prefixIcon: Icon(
+                        Icons.badge_outlined,
+                        color: _fieldIconColor,
+                        size: 20,
+                      ),
+                      suffixIcon: _hasRegisterError
+                          ? const Icon(
+                              Icons.error_outline_rounded,
+                              color: Color(0xFFEF4444),
+                              size: 18,
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: _getFieldBgColor(
-                        isEmpty: _phoneController.text.isEmpty,
-                        isValid: _isPhoneValid,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _getFieldBorderColor(
-                          isEmpty: _phoneController.text.isEmpty,
-                          isValid: _isPhoneValid,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
                         ),
-                        width: 1.2,
                       ),
-                    ),
-                    child: TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      onChanged: (_) => setState(() => _hasRegisterError = false),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF09090B),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _hasRegisterError
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF09090B),
+                          width: 1.5,
+                        ),
                       ),
-                      decoration: InputDecoration(
-                        hintText: 'Telefone / WhatsApp',
-                        hintStyle: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF71717A),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
                         ),
-                        prefixIcon: Icon(
-                          Icons.phone_outlined,
-                          color: _getFieldIconColor(
-                            isEmpty: _phoneController.text.isEmpty,
-                            isValid: _isPhoneValid,
-                          ),
-                          size: 20,
-                        ),
-                        suffixIcon: _phoneController.text.isNotEmpty
-                            ? Icon(
-                                _hasRegisterError || !_isPhoneValid
-                                    ? Icons.error_outline_rounded
-                                    : Icons.check_circle_rounded,
-                                color: _getFieldIconColor(
-                                  isEmpty: false,
-                                  isValid: _isPhoneValid,
-                                ),
-                                size: 18,
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Container(
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: _getFieldBgColor(
-                        isEmpty: _passwordController.text.isEmpty,
-                        isValid: _isPasswordValid,
+                  TextFormField(
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    onChanged: (_) => setState(() => _hasRegisterError = false),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF09090B),
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: _fieldBgColor,
+                      hintText: 'Telefone / WhatsApp',
+                      hintStyle: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF71717A),
                       ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _getFieldBorderColor(
-                          isEmpty: _passwordController.text.isEmpty,
-                          isValid: _isPasswordValid,
+                      prefixIcon: Icon(
+                        Icons.phone_outlined,
+                        color: _fieldIconColor,
+                        size: 20,
+                      ),
+                      suffixIcon: _hasRegisterError
+                          ? const Icon(
+                              Icons.error_outline_rounded,
+                              color: Color(0xFFEF4444),
+                              size: 18,
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
                         ),
-                        width: 1.2,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _hasRegisterError
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF09090B),
+                          width: 1.5,
+                        ),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                    child: TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      onChanged: (_) => setState(() => _hasRegisterError = false),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF09090B),
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _passwordController,
+                    obscureText: _obscurePassword,
+                    onChanged: (_) => setState(() => _hasRegisterError = false),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF09090B),
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: _fieldBgColor,
+                      hintText: 'Senha',
+                      hintStyle: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF71717A),
                       ),
-                      decoration: InputDecoration(
-                        hintText: 'Senha',
-                        hintStyle: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF71717A),
-                        ),
-                        prefixIcon: Icon(
-                          Icons.lock_outline_rounded,
-                          color: _getFieldIconColor(
-                            isEmpty: _passwordController.text.isEmpty,
-                            isValid: _isPasswordValid,
-                          ),
-                          size: 20,
-                        ),
-                        suffixIcon: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_passwordController.text.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 2),
-                                child: Icon(
-                                  _hasRegisterError || !_isPasswordValid
-                                      ? Icons.error_outline_rounded
-                                      : Icons.check_circle_rounded,
-                                  color: _getFieldIconColor(
-                                    isEmpty: false,
-                                    isValid: _isPasswordValid,
-                                  ),
-                                  size: 18,
-                                ),
-                              ),
-                            IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                                color: _getFieldIconColor(
-                                  isEmpty: _passwordController.text.isEmpty,
-                                  isValid: _isPasswordValid,
-                                ),
+                      prefixIcon: Icon(
+                        Icons.lock_outline_rounded,
+                        color: _fieldIconColor,
+                        size: 20,
+                      ),
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_hasRegisterError)
+                            const Padding(
+                              padding: EdgeInsets.only(right: 2),
+                              child: Icon(
+                                Icons.error_outline_rounded,
+                                color: Color(0xFFEF4444),
                                 size: 18,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
                               ),
                             ),
-                          ],
-                        ),
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
+                          IconButton(
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: _fieldIconColor,
+                              size: 18,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                          ),
+                        ],
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
                         ),
                       ),
-                      validator: (value) {
-                        if (value == null || value.length < 6) {
-                          return 'A senha deve ter no mínimo 6 caracteres';
-                        }
-                        return null;
-                      },
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _fieldBorderColor,
+                          width: 1.0,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: _hasRegisterError
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF09090B),
+                          width: 1.5,
+                        ),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEF4444),
+                          width: 1.5,
+                        ),
+                      ),
                     ),
+                    validator: (value) {
+                      if (value == null || value.length < 6) {
+                        return 'A senha deve ter no mínimo 6 caracteres';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
                   Row(

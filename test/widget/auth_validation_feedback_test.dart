@@ -6,8 +6,8 @@ import 'package:glow/features/auth/presentation/screens/login_screen.dart';
 import 'package:glow/features/auth/presentation/screens/register_screen.dart';
 
 void main() {
-  group('Auth Form Dynamic Validation Feedback', () {
-    testWidgets('LoginScreen updates colors dynamically based on validity', (tester) async {
+  group('Auth Form Natural State & Error Feedback', () {
+    testWidgets('LoginScreen maintains natural styling and highlights on auth failure', (tester) async {
       await tester.pumpWidget(
         const ProviderScope(
           child: MaterialApp(
@@ -20,18 +20,19 @@ void main() {
       final emailFinder = find.byType(TextFormField).first;
       expect(emailFinder, findsOneWidget);
 
-      await tester.enterText(emailFinder, 'invalido');
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.error_outline_rounded), findsWidgets);
+      final checkInsideInputs = find.descendant(
+        of: find.byType(TextFormField),
+        matching: find.byIcon(Icons.check_circle_rounded),
+      );
+      expect(checkInsideInputs, findsNothing);
 
       await tester.enterText(emailFinder, 'novo@glow.app');
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
+      expect(checkInsideInputs, findsNothing);
     });
 
-    testWidgets('RegisterScreen provides instant green/red feedback', (tester) async {
+    testWidgets('RegisterScreen maintains natural styling without green borders', (tester) async {
       await tester.pumpWidget(
         const ProviderScope(
           child: MaterialApp(
@@ -41,14 +42,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final nameFinder = find.widgetWithText(TextFormField, 'Nome Completo');
-      await tester.enterText(nameFinder, 'Al');
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.error_outline_rounded), findsWidgets);
+      final checkInsideInputs = find.descendant(
+        of: find.byType(TextFormField),
+        matching: find.byIcon(Icons.check_circle_rounded),
+      );
+      expect(checkInsideInputs, findsNothing);
 
+      final nameFinder = find.widgetWithText(TextFormField, 'Nome Completo');
       await tester.enterText(nameFinder, 'Alice Silva');
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
+
+      expect(checkInsideInputs, findsNothing);
     });
 
     testWidgets('GlowToast renders floating pill notification with title and message', (tester) async {

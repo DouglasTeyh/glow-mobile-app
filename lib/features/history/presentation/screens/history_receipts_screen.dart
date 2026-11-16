@@ -107,11 +107,9 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
       return false;
     }).toList();
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBody: true,
-      body: SafeArea(
-        child: Column(
+    return SafeArea(
+      bottom: false,
+      child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -422,7 +420,6 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
           ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

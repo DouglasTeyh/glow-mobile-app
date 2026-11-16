@@ -116,6 +116,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
         branches: [
           StatefulShellBranch(
+            preload: true,
             routes: [
               GoRoute(
                 path: AppRoutes.discover,
@@ -127,6 +128,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            preload: true,
             routes: [
               GoRoute(
                 path: AppRoutes.history,
@@ -138,6 +140,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            preload: true,
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
@@ -303,19 +306,24 @@ class _ShellScaffold extends ConsumerWidget {
     final isDockVisible = ref.watch(dockVisibilityProvider);
     return Scaffold(
       extendBody: true,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.stationaryGradient,
-        ),
-        child: navigationShell,
-      ),
-      bottomNavigationBar: GlowBottomNav(
-        currentIndex: navigationShell.currentIndex,
-        isVisible: isDockVisible,
-        onTap: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: AppColors.stationaryGradient,
+            ),
+            child: navigationShell,
+          ),
+          GlowBottomNav(
+            currentIndex: navigationShell.currentIndex,
+            isVisible: isDockVisible,
+            onTap: (index) => navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -58,11 +58,9 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     final role = user?.roleDisplay ?? 'Cliente GLOW';
     final cpf = user?.cpfCnpj.isNotEmpty == true ? user!.cpfCnpj : '000.000.000-00';
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBody: true,
-      body: SafeArea(
-        child: NotificationListener<ScrollNotification>(
+    return SafeArea(
+      bottom: false,
+      child: NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification is ScrollUpdateNotification) {
               final delta = notification.scrollDelta;
@@ -462,7 +460,6 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }

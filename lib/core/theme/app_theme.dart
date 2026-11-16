@@ -130,7 +130,7 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(color: outline, thickness: 1.0),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(double.infinity, 54),
+          minimumSize: const Size(64, 48),
           backgroundColor: foreground,
           foregroundColor: background,
           elevation: 0,
@@ -145,7 +145,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(double.infinity, 54),
+          minimumSize: const Size(64, 48),
           foregroundColor: foreground,
           side: BorderSide(color: outline, width: 1.0),
           shape: RoundedRectangleBorder(

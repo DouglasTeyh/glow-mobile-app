@@ -482,12 +482,15 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Valor do Procedimento:',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
+                        Expanded(
+                          child: Text(
+                            'Valor do Procedimento:',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           Formatters.currencyFromCents(quote.totalServiceCents),
                           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -498,10 +501,13 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Valor Cobrado Agora (${_scope == PaymentScope.deposit20Percent ? "20%" : "100%"}):',
-                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                        Expanded(
+                          child: Text(
+                            'Valor Cobrado Agora (${_scope == PaymentScope.deposit20Percent ? "20%" : "100%"}):',
+                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           Formatters.currencyFromCents(quote.finalChargeCents),
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -515,12 +521,15 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Taxa de Conveniência ao Cliente:',
-                          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        Expanded(
+                          child: Text(
+                            'Taxa de Conveniência:',
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
-                          'R\$ 0,00 (Preço de Balcão)',
+                          'R\$ 0,00 (Preço Balcão)',
                           style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -529,10 +538,13 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Saldo Restante no Salão:',
-                          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        Expanded(
+                          child: Text(
+                            'Saldo Restante no Salão:',
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           Formatters.currencyFromCents(quote.remainingAtSalonCents),
                           style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),

@@ -33,7 +33,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
         title: const Text('PAINEL FINANCEIRO & GESTÃO'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.discover),
+          onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.profile),
         ),
         actions: [
           IconButton(

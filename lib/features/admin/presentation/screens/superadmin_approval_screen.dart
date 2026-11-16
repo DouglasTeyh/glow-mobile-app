@@ -160,7 +160,13 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
         title: const Text('SuperAdmin • Aprovações'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.login),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.profile);
+            }
+          },
         ),
         actions: [
           IconButton(
@@ -332,20 +338,25 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
                         Row(
                           children: [
                             Expanded(
+                              flex: 3,
                               child: OutlinedButton(
                                 onPressed: isProcessing
                                     ? null
                                     : () => _rejectEstablishment(estId),
                                 style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
                                   foregroundColor: colors.error,
                                   side: BorderSide(color: colors.error),
                                 ),
-                                child: const Text('Recusar'),
+                                child: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Recusar'),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              flex: 2,
+                              flex: 5,
                               child: GlowButton(
                                 label: 'Aprovar & Ativar Asaas',
                                 isLoading: isProcessing,

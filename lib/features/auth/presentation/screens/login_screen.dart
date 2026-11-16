@@ -649,6 +649,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               setState(() {
                                 _hasAuthError = false;
                                 _emailController.text = 'cliente@glow.app';
+                                _passwordController.text = '123456';
                               });
                               _handleLogin(destination: AppRoutes.discover);
                             },
@@ -661,6 +662,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 _hasAuthError = false;
                                 _emailController.text =
                                     'lucas272006.studionoirbeleza@glow.com';
+                                _passwordController.text = '123456';
                               });
                               _handleLogin(
                                 destination: AppRoutes.employeeDashboard,
@@ -675,6 +677,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 _hasAuthError = false;
                                 _emailController.text =
                                     'helena151990.studionoirbeleza@glow.com';
+                                _passwordController.text = '123456';
                               });
                               _handleLogin(destination: AppRoutes.ownerDashboard);
                             },
@@ -686,6 +689,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               setState(() {
                                 _hasAuthError = false;
                                 _emailController.text = 'admin@glow.com';
+                                _passwordController.text = 'admin123';
                               });
                               _handleLogin(destination: AppRoutes.adminApprovals);
                             },

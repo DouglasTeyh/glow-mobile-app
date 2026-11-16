@@ -347,6 +347,10 @@ class SalonProfileScreen extends ConsumerWidget {
                               ),
                             ),
                             FilledButton(
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(80, 36),
+                                padding: const EdgeInsets.symmetric(horizontal: 14),
+                              ),
                               onPressed: () {
                                 ref
                                     .read(bookingFlowProvider.notifier)

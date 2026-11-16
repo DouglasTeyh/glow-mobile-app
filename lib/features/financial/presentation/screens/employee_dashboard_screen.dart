@@ -43,7 +43,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
         title: const Text('PORTAL DO PROFISSIONAL'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.login),
+          onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.profile),
         ),
         actions: [
           IconButton(

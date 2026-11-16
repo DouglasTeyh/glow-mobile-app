@@ -123,10 +123,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   List<Map<String, dynamic>> _salons = [];
   Timer? _dockDebounceTimer;
+  Timer? _pollingTimer;
 
   @override
   void initState() {
     super.initState();
+    _loadLiveEstablishments();
+    _pollingTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (mounted) {
+        _loadLiveEstablishments();
+      }
+    });
+  }
+
+  @override
+  void reassemble() {
+    super.reassemble();
     _loadLiveEstablishments();
   }
 
@@ -185,6 +197,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           loaded.add({
             'id': estId,
             'name': name,
+            'status': map['status']?.toString() ?? 'APPROVED_ACTIVE',
             'category': 'Cabelo & Estética',
             'city': city,
             'address': address,
@@ -226,6 +239,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   @override
   void dispose() {
+    _pollingTimer?.cancel();
     _dockDebounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
@@ -668,7 +682,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               }
               return false;
             },
-            child: CustomScrollView(
+            child: RefreshIndicator(
+              onRefresh: _loadLiveEstablishments,
+              color: Colors.black,
+              backgroundColor: Colors.white,
+              child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
@@ -1524,6 +1542,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 ),
               ),
             ),
+          ),
           ),
         );
   }

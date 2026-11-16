@@ -120,9 +120,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.discover,
                 name: AppRoutes.discoverName,
-                pageBuilder: (context, state) => _buildFluidFadePage(
-                  key: state.pageKey,
-                  child: const DiscoverScreen(),
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: DiscoverScreen(),
                 ),
               ),
             ],
@@ -132,9 +131,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.history,
                 name: AppRoutes.historyName,
-                pageBuilder: (context, state) => _buildFluidFadePage(
-                  key: state.pageKey,
-                  child: const HistoryReceiptsScreen(),
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: HistoryReceiptsScreen(),
                 ),
               ),
             ],
@@ -144,9 +142,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 name: AppRoutes.profileName,
-                pageBuilder: (context, state) => _buildFluidFadePage(
-                  key: state.pageKey,
-                  child: const ProfileQrCodesScreen(),
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: ProfileQrCodesScreen(),
                 ),
               ),
             ],
@@ -293,34 +290,6 @@ Page<dynamic> _buildSlideUpPage({
       ).animate(curved);
 
       return SlideTransition(position: offsetAnimation, child: child);
-    },
-  );
-}
-
-Page<dynamic> _buildFluidFadePage({
-  required LocalKey key,
-  required Widget child,
-}) {
-  return CustomTransitionPage<void>(
-    key: key,
-    child: child,
-    transitionDuration: const Duration(milliseconds: 280),
-    reverseTransitionDuration: const Duration(milliseconds: 220),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-      );
-      return FadeTransition(
-        opacity: Tween<double>(begin: 0.0, end: 1.0).animate(curved),
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.03, 0.0),
-            end: Offset.zero,
-          ).animate(curved),
-          child: child,
-        ),
-      );
     },
   );
 }

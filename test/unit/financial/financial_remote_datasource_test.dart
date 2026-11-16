@@ -10,7 +10,7 @@ void main() {
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    dataSource = FinancialRemoteDataSource(db: db);
+    dataSource = FinancialRemoteDataSource(db: db, baseUrl: 'http://127.0.0.1:9999');
   });
 
   tearDown(() async {

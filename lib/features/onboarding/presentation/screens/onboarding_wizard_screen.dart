@@ -1000,24 +1000,32 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(Icons.badge_outlined, size: 18, color: colors.primary),
-                      const SizedBox(width: 8),
-                      Text(
-                        'IDENTIDADE CORPORATIVA GLOW (GESTOR)',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
-                          fontSize: 10.5,
-                          color: colors.primary,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Icon(Icons.badge_outlined, size: 18, color: colors.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'IDENTIDADE CORPORATIVA GLOW (GESTOR)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                              fontSize: 10.5,
+                              color: colors.primary,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 4),
                   IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                     icon: Icon(Icons.copy_rounded, size: 16, color: colors.primary),
                     tooltip: 'Copiar Credencial',
                     onPressed: () {
@@ -1077,7 +1085,18 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('EQUIPE & HORÁRIOS INDIVIDUAIS', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5, fontSize: 12)),
+            const Expanded(
+              child: Text(
+                'EQUIPE & HORÁRIOS INDIVIDUAIS',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                  fontSize: 12,
+                ),
+              ),
+            ),
             IconButton.filled(
               icon: const Icon(Icons.add),
               onPressed: _showAddEmployeeDialog,
@@ -1111,7 +1130,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(emp['fullName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        Expanded(
+                          child: Text(
+                            emp['fullName'] ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                          ),
+                        ),
                         IconButton(
                           icon: Icon(Icons.delete_outline, color: colors.error),
                           onPressed: () => ref
@@ -1198,7 +1224,18 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('CATÁLOGO DE SERVIÇOS & SPLIT LIVE', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5, fontSize: 12)),
+            const Expanded(
+              child: Text(
+                'CATÁLOGO DE SERVIÇOS & SPLIT LIVE',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                  fontSize: 12,
+                ),
+              ),
+            ),
             IconButton.filled(
               icon: const Icon(Icons.add),
               onPressed: _showAddServiceDialog,

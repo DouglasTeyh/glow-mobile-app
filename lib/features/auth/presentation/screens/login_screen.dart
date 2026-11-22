@@ -139,6 +139,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
       if (email.endsWith('@glow.com')) {
         ref.read(authActiveUserEmailProvider.notifier).state = email;
+        if (email.startsWith('novo') || email.startsWith('sivirino')) {
+          ref.read(authMustChangePasswordProvider.notifier).state = true;
+          context.go(AppRoutes.forcePasswordChange);
+          return;
+        }
         if (email.startsWith('admin')) {
           context.go(AppRoutes.adminApprovals);
           return;
@@ -701,7 +706,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               setState(() {
                                 _hasAuthError = false;
                                 _emailController.text =
-                                    'novo.lucas272006.studionoir@glow.com';
+                                    'sivirino151990.magicodoscortes@glow.com';
+                                _passwordController.text = 'Glow@2026';
                               });
                               _handleLogin();
                             },

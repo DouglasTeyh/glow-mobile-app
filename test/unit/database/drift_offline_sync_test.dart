@@ -88,30 +88,33 @@ void main() {
       },
     );
 
-    test('syncAllPending despacha itens em ordem FIFO e marca synced', () async {
-      await db.enqueueSyncOperation(
-        entity: 'bookings',
-        operation: 'CREATE',
-        payloadMap: {'id': 'bk-1'},
-        timestamp: DateTime(2026, 11, 5, 10, 0),
-      );
-      await db.enqueueSyncOperation(
-        entity: 'bookings',
-        operation: 'CREATE',
-        payloadMap: {'id': 'bk-2'},
-        timestamp: DateTime(2026, 11, 5, 10, 1),
-      );
+    test(
+      'syncAllPending despacha itens em ordem FIFO e marca synced',
+      () async {
+        await db.enqueueSyncOperation(
+          entity: 'bookings',
+          operation: 'CREATE',
+          payloadMap: {'id': 'bk-1'},
+          timestamp: DateTime(2026, 11, 5, 10, 0),
+        );
+        await db.enqueueSyncOperation(
+          entity: 'bookings',
+          operation: 'CREATE',
+          payloadMap: {'id': 'bk-2'},
+          timestamp: DateTime(2026, 11, 5, 10, 1),
+        );
 
-      final dispatchedIds = <String>[];
-      final count = await db.syncAllPending((entry) async {
-        final map = jsonDecode(entry.payload) as Map<String, dynamic>;
-        dispatchedIds.add(map['id'] as String);
-      });
+        final dispatchedIds = <String>[];
+        final count = await db.syncAllPending((entry) async {
+          final map = jsonDecode(entry.payload) as Map<String, dynamic>;
+          dispatchedIds.add(map['id'] as String);
+        });
 
-      expect(count, 2);
-      expect(dispatchedIds, ['bk-1', 'bk-2']);
-      expect(await db.getPendingSyncEntries(), isEmpty);
-    });
+        expect(count, 2);
+        expect(dispatchedIds, ['bk-1', 'bk-2']);
+        expect(await db.getPendingSyncEntries(), isEmpty);
+      },
+    );
 
     test('operacoes offline de booking e split payment persistem na fila Drift e sincronizam online', () async {
       await db.enqueueSyncOperation(
@@ -146,4 +149,3 @@ void main() {
     });
   });
 }
-

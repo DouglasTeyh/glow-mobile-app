@@ -48,13 +48,7 @@ class AuthWelcomeScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(
-                        width: 28,
-                        height: 28,
-                        child: CustomPaint(
-                          painter: MonochromeEmblemPainter(color: Colors.white),
-                        ),
-                      ),
+                      const SizedBox(width: 38),
                     ],
                   ),
                   const Spacer(),

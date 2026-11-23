@@ -262,15 +262,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(
-                              width: 28,
-                              height: 28,
-                              child: CustomPaint(
-                                painter: MonochromeEmblemPainter(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+                            const SizedBox(width: 38),
                           ],
                         ),
                       ),

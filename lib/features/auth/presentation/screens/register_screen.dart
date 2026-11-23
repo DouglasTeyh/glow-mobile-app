@@ -188,13 +188,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(
-                        width: 28,
-                        height: 28,
-                        child: CustomPaint(
-                          painter: MonochromeEmblemPainter(),
-                        ),
-                      ),
+                      const SizedBox(width: 38),
                     ],
                   ),
                   const SizedBox(height: 18),

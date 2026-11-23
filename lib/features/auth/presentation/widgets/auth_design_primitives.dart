@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class EditorialWaveClipper extends CustomClipper<Path> {
@@ -208,11 +209,19 @@ class OfficialAppleSignInButton extends StatelessWidget {
 }
 
 class SocialAuthRow extends StatelessWidget {
-  const SocialAuthRow({super.key, required this.onSocialTap});
-  final VoidCallback onSocialTap;
+  const SocialAuthRow({
+    super.key,
+    required this.onGoogleTap,
+    this.onAppleTap,
+  });
+
+  final VoidCallback onGoogleTap;
+  final VoidCallback? onAppleTap;
 
   @override
   Widget build(BuildContext context) {
+    final isApplePlatform = defaultTargetPlatform == TargetPlatform.iOS;
+
     return Column(
       children: [
         Row(
@@ -240,9 +249,11 @@ class SocialAuthRow extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            OfficialGoogleSignInButton(onTap: onSocialTap),
-            const SizedBox(width: 16),
-            OfficialAppleSignInButton(onTap: onSocialTap),
+            OfficialGoogleSignInButton(onTap: onGoogleTap),
+            if (isApplePlatform) ...[
+              const SizedBox(width: 16),
+              OfficialAppleSignInButton(onTap: onAppleTap ?? () {}),
+            ],
           ],
         ),
       ],

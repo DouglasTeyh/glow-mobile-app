@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/widgets/glow_toast.dart';
+import '../../data/services/social_auth_service.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_design_primitives.dart';
 
@@ -47,12 +48,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _handleSocialTap() {
-    GlowToast.info(
-      context,
-      'Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.',
-      title: 'Em Breve',
-    );
+  final _socialAuthService = SocialAuthService();
+
+  Future<void> _handleGoogleLogin() async {
+    setState(() => _isLoading = true);
+    final profile = await _socialAuthService.signInWithGoogle();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (profile == null) {
+      GlowToast.error(context, 'Não foi possível autenticar com o Google.', title: 'Google Sign In');
+      return;
+    }
+
+    ref.read(authActiveUserProfileProvider.notifier).state = profile;
+    ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
+    ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
+    context.go(AppRoutes.discover);
+  }
+
+  Future<void> _handleAppleLogin() async {
+    setState(() => _isLoading = true);
+    final profile = await _socialAuthService.signInWithApple();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (profile == null) {
+      GlowToast.error(context, 'Não foi possível autenticar com o Apple ID.', title: 'Apple Sign In');
+      return;
+    }
+
+    ref.read(authActiveUserProfileProvider.notifier).state = profile;
+    ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
+    ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
+    context.go(AppRoutes.discover);
   }
 
   Future<void> _handleLogin({String? destination}) async {
@@ -371,6 +400,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         controller: _passwordController,
                         obscureText: _obscurePassword,
                         onChanged: (_) => setState(() => _hasAuthError = false),
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _handleLogin(),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -551,7 +582,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      SocialAuthRow(onSocialTap: _handleSocialTap),
+                      SocialAuthRow(
+                        onGoogleTap: _handleGoogleLogin,
+                        onAppleTap: _handleAppleLogin,
+                      ),
                       const SizedBox(height: 18),
                       OutlinedButton(
                         onPressed: () => context.push(AppRoutes.onboarding),
@@ -613,152 +647,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Row(
-                        children: [
-                          const Expanded(
-                            child: Divider(
-                              color: Color(0xFFE4E4E7),
-                              thickness: 1.0,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: Text(
-                              'ATALHOS DE ACESSO RÁPIDO',
-                              style: const TextStyle(
-                                fontSize: 9.5,
-                                letterSpacing: 2.0,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF71717A),
-                              ),
-                            ),
-                          ),
-                          const Expanded(
-                            child: Divider(
-                              color: Color(0xFFE4E4E7),
-                              thickness: 1.0,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.center,
-                        children: [
-                          _buildRoleChip(
-                            label: 'Cliente',
-                            icon: Icons.person_outline,
-                            onTap: () {
-                              setState(() {
-                                _hasAuthError = false;
-                                _emailController.text = 'cliente@glow.app';
-                                _passwordController.text = '123456';
-                              });
-                              _handleLogin(destination: AppRoutes.discover);
-                            },
-                          ),
-                          _buildRoleChip(
-                            label: 'Profissional',
-                            icon: Icons.content_cut_outlined,
-                            onTap: () {
-                              setState(() {
-                                _hasAuthError = false;
-                                _emailController.text =
-                                    'lucas272006.studionoirbeleza@glow.com';
-                                _passwordController.text = '123456';
-                              });
-                              _handleLogin(
-                                destination: AppRoutes.employeeDashboard,
-                              );
-                            },
-                          ),
-                          _buildRoleChip(
-                            label: 'Dono / Gestor',
-                            icon: Icons.business_center_outlined,
-                            onTap: () {
-                              setState(() {
-                                _hasAuthError = false;
-                                _emailController.text =
-                                    'helena151990.studionoirbeleza@glow.com';
-                                _passwordController.text = '123456';
-                              });
-                              _handleLogin(destination: AppRoutes.ownerDashboard);
-                            },
-                          ),
-                          _buildRoleChip(
-                            label: 'SuperAdmin',
-                            icon: Icons.shield_outlined,
-                            onTap: () {
-                              setState(() {
-                                _hasAuthError = false;
-                                _emailController.text = 'admin@glow.com';
-                                _passwordController.text = 'admin123';
-                              });
-                              _handleLogin(destination: AppRoutes.adminApprovals);
-                            },
-                          ),
-                          _buildRoleChip(
-                            label: '1º Acesso @glow.com',
-                            icon: Icons.lock_reset_outlined,
-                            onTap: () {
-                              setState(() {
-                                _hasAuthError = false;
-                                _emailController.text =
-                                    'sivirino151990.magicodoscortes@glow.com';
-                                _passwordController.text = 'Glow@2026';
-                              });
-                              _handleLogin();
-                            },
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRoleChip({
-    required String label,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF4F4F5),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE4E4E7), width: 1.0),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 14, color: const Color(0xFF09090B)),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.3,
-                  color: Color(0xFF09090B),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

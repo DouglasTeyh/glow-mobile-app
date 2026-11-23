@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../providers/auth_providers.dart';
 import '../widgets/auth_design_primitives.dart';
 
 class AuthWelcomeScreen extends ConsumerWidget {
@@ -110,80 +109,12 @@ class AuthWelcomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      _buildRolePill(
-                        context: context,
-                        ref: ref,
-                        label: 'Cliente',
-                        email: 'cliente@glow.app',
-                        route: AppRoutes.discover,
-                      ),
-                      _buildRolePill(
-                        context: context,
-                        ref: ref,
-                        label: 'Dono',
-                        email: 'helena151990.studionoirbeleza@glow.com',
-                        route: AppRoutes.ownerDashboard,
-                      ),
-                      _buildRolePill(
-                        context: context,
-                        ref: ref,
-                        label: 'Funcionário @glow.com',
-                        email: 'lucas272006.studionoirbeleza@glow.com',
-                        route: AppRoutes.employeeDashboard,
-                      ),
-                      _buildRolePill(
-                        context: context,
-                        ref: ref,
-                        label: 'SuperAdmin',
-                        email: 'admin@glow.com',
-                        route: AppRoutes.adminApprovals,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildRolePill({
-    required BuildContext context,
-    required WidgetRef ref,
-    required String label,
-    required String email,
-    required String route,
-  }) {
-    return InkWell(
-      onTap: () {
-        ref.read(authActiveUserEmailProvider.notifier).state = email;
-        context.go(route);
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
       ),
     );
   }

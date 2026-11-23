@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/widgets/glow_toast.dart';
+import '../../data/services/social_auth_service.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_design_primitives.dart';
 
@@ -46,12 +47,40 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleSocialTap() {
-    GlowToast.info(
-      context,
-      'Autenticação Google / Apple ID será habilitada em breve. Utilize seu e-mail e senha.',
-      title: 'Em Breve',
-    );
+  final _socialAuthService = SocialAuthService();
+
+  Future<void> _handleGoogleLogin() async {
+    setState(() => _isLoading = true);
+    final profile = await _socialAuthService.signInWithGoogle();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (profile == null) {
+      GlowToast.error(context, 'Não foi possível autenticar com o Google.', title: 'Google Sign In');
+      return;
+    }
+
+    ref.read(authActiveUserProfileProvider.notifier).state = profile;
+    ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
+    ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
+    context.go(AppRoutes.discover);
+  }
+
+  Future<void> _handleAppleLogin() async {
+    setState(() => _isLoading = true);
+    final profile = await _socialAuthService.signInWithApple();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (profile == null) {
+      GlowToast.error(context, 'Não foi possível autenticar com o Apple ID.', title: 'Apple Sign In');
+      return;
+    }
+
+    ref.read(authActiveUserProfileProvider.notifier).state = profile;
+    ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
+    ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
+    context.go(AppRoutes.discover);
   }
 
   Future<void> _handleRegister() async {
@@ -673,7 +702,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  SocialAuthRow(onSocialTap: _handleSocialTap),
+                  SocialAuthRow(
+                    onGoogleTap: _handleGoogleLogin,
+                    onAppleTap: _handleAppleLogin,
+                  ),
                   const SizedBox(height: 18),
                   OutlinedButton(
                     onPressed: () => context.push(AppRoutes.onboarding),

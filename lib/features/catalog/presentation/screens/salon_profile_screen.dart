@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -220,12 +221,21 @@ class SalonProfileScreen extends ConsumerWidget {
                     label: 'Ver rota no mapa externo',
                     variant: GlowButtonVariant.secondary,
                     icon: Icons.directions_outlined,
-                    onPressed: () {
-                      GlowToast.info(
-                        context,
-                        'Rota GPS traçada para ${salon.address}, ${salon.city}',
-                        title: 'GPS Traçado',
-                      );
+                    onPressed: () async {
+                      final query = Uri.encodeComponent('${salon.name}, ${salon.address}, ${salon.city}');
+                      final osmUri = Uri.parse('https://www.openstreetmap.org/search?query=$query');
+                      final canOpen = await canLaunchUrl(osmUri);
+                      if (canOpen) {
+                        await launchUrl(osmUri, mode: LaunchMode.externalApplication);
+                      } else {
+                        if (context.mounted) {
+                          GlowToast.info(
+                            context,
+                            'Rota traçada para ${salon.address}, ${salon.city}',
+                            title: 'GPS Traçado',
+                          );
+                        }
+                      }
                     },
                   ),
                   const SizedBox(height: 24),

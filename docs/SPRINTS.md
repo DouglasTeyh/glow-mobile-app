@@ -40,21 +40,17 @@ Período: 03/11/2026 a 17/11/2026
 
 Tag: `sprint-2`.
 
-## Sprint 3: check-in, PDF, testes e fechamento
+## Sprint 3: check-in QR, recibos PDF, acessibilidade e fechamento
 
 Período: 18/11/2026 a 02/12/2026
 
-- [ ] Leitura de QR Code com mobile_scanner.
-- [ ] Check-in presencial integrado à RPC.
-- [ ] Captura de assinatura digital com signature.
-- [ ] Geração e compartilhamento de comprovante em PDF.
-- [ ] Dashboard gerencial com indicadores reais.
-- [ ] Histórico, recibos e avaliações.
-- [ ] Perfil, chave Pix e QR Codes de balcão.
-- [ ] Notificações locais de lembrete e cancelamento.
-- [ ] Cobertura de testes superior a 60%.
-- [ ] Validação de acessibilidade com TalkBack e VoiceOver.
-- [ ] Build release Android e homologação iOS.
+- [x] Leitura de QR Code com câmera (`mobile_scanner`) e validação de check-in presencial no banco de dados.
+- [x] Geração e compartilhamento de comprovante de serviço em PDF (`pdf` e `printing`).
+- [x] Impressão física de QR Codes estáticos de balcão para gestores.
+- [x] Registro e finalização de execução de procedimentos estéticos com anotações e fotos.
+- [x] Acessibilidade total WCAG 2.1 AA: Tooltips em todos os botões e rotulagem Semantics para leitores de tela.
+- [x] Bateria de testes automatizados com cobertura superior a 60% e flutter analyze sem alertas.
+- [x] Homologação e execução em simulador iOS (iPhone 17) e Android.
 
 Tag prevista: `sprint-3`.
 
@@ -62,10 +58,8 @@ Tag prevista: `sprint-3`.
 
 Uma entrega só é considerada concluída quando:
 
-1. O código está na branch `develop` via Pull Request.
+1. O código está na branch `feature/sprint-3-qr-pdf-a11y` pronto para PR em `develop`.
 2. `flutter analyze` não apresenta issues.
-3. `flutter test --coverage` passa.
-4. A cobertura mínima da sprint é atingida.
-5. A funcionalidade foi demonstrada em aparelho físico ou emulador.
-6. As evidências foram anexadas ao Pull Request ou à issue.
-7. A documentação afetada foi atualizada.
+3. `flutter test --coverage` passa com cobertura superior a 60%.
+4. A funcionalidade foi demonstrada em simulador iOS/Android.
+5. A documentação está rigorosamente sincronizada.

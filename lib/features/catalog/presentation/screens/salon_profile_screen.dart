@@ -75,8 +75,10 @@ class SalonProfileScreen extends ConsumerWidget {
         child: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 180,
+            expandedHeight: 200,
             pinned: true,
+            backgroundColor: const Color(0xFF09090B),
+            foregroundColor: Colors.white,
             leading: Semantics(
               label: 'Voltar para a busca de salões',
               button: true,
@@ -84,12 +86,15 @@ class SalonProfileScreen extends ConsumerWidget {
                 message: 'Voltar',
                 child: IconButton(
                   icon: Container(
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: colors.surface.withValues(alpha: 0.8),
+                      color: Colors.white.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.2),
+                      ),
                     ),
-                    child: const Icon(Icons.arrow_back),
+                    child: const Icon(Icons.arrow_back, size: 18, color: Colors.white),
                   ),
                   onPressed: () => context.go(AppRoutes.discover),
                 ),
@@ -103,12 +108,15 @@ class SalonProfileScreen extends ConsumerWidget {
                   message: 'Compartilhar',
                   child: IconButton(
                     icon: Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: colors.surface.withValues(alpha: 0.8),
+                        color: Colors.white.withValues(alpha: 0.14),
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.2),
+                        ),
                       ),
-                      child: const Icon(Icons.share_outlined),
+                      child: const Icon(Icons.share_outlined, size: 18, color: Colors.white),
                     ),
                     onPressed: () {},
                   ),
@@ -117,25 +125,57 @@ class SalonProfileScreen extends ConsumerWidget {
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                color: colors.surfaceContainerHighest,
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.storefront, size: 54, color: colors.primary),
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Text(
-                          salon.name.toUpperCase(),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            letterSpacing: 2.0,
-                            fontWeight: FontWeight.w900,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF09090B), Color(0xFF18181B)],
+                  ),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.18),
+                            ),
+                          ),
+                          child: Text(
+                            salon.category,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.1,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 10),
+                        Text(
+                          salon.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.8,
+                            height: 1.15,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

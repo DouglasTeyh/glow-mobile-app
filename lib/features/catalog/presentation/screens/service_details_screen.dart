@@ -20,9 +20,16 @@ class ServiceDetailsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('DETALHES DO SERVIÇO'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.salon),
+        leading: Semantics(
+          label: 'Voltar para o perfil do salão',
+          button: true,
+          child: Tooltip(
+            message: 'Voltar',
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go(AppRoutes.salon),
+            ),
+          ),
         ),
       ),
       body: SafeArea(

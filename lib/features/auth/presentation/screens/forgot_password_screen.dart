@@ -45,9 +45,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('RECUPERAR SENHA'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.login),
+        leading: Semantics(
+          label: 'Voltar para a tela de login',
+          button: true,
+          child: Tooltip(
+            message: 'Voltar ao Login',
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go(AppRoutes.login),
+            ),
+          ),
         ),
       ),
       body: SafeArea(

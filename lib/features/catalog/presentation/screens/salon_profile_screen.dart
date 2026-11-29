@@ -77,28 +77,42 @@ class SalonProfileScreen extends ConsumerWidget {
           SliverAppBar(
             expandedHeight: 180,
             pinned: true,
-            leading: IconButton(
-              icon: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: colors.surface.withValues(alpha: 0.8),
-                  shape: BoxShape.circle,
+            leading: Semantics(
+              label: 'Voltar para a busca de salões',
+              button: true,
+              child: Tooltip(
+                message: 'Voltar',
+                child: IconButton(
+                  icon: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: colors.surface.withValues(alpha: 0.8),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.arrow_back),
+                  ),
+                  onPressed: () => context.go(AppRoutes.discover),
                 ),
-                child: const Icon(Icons.arrow_back),
               ),
-              onPressed: () => context.go(AppRoutes.discover),
             ),
             actions: [
-              IconButton(
-                icon: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: colors.surface.withValues(alpha: 0.8),
-                    shape: BoxShape.circle,
+              Semantics(
+                label: 'Compartilhar salão',
+                button: true,
+                child: Tooltip(
+                  message: 'Compartilhar',
+                  child: IconButton(
+                    icon: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: colors.surface.withValues(alpha: 0.8),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.share_outlined),
+                    ),
+                    onPressed: () {},
                   ),
-                  child: const Icon(Icons.share_outlined),
                 ),
-                onPressed: () {},
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(

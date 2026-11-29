@@ -27,9 +27,16 @@ class ScheduleSelectionScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('HORÁRIOS DISPONÍVEIS'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.service),
+        leading: Semantics(
+          label: 'Voltar para detalhes do serviço',
+          button: true,
+          child: Tooltip(
+            message: 'Voltar',
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go(AppRoutes.service),
+            ),
+          ),
         ),
       ),
       body: SafeArea(

@@ -218,9 +218,16 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('CHECKOUT & PAGAMENTO'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.schedule),
+        leading: Semantics(
+          label: 'Voltar para seleção de horário',
+          button: true,
+          child: Tooltip(
+            message: 'Voltar',
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go(AppRoutes.schedule),
+            ),
+          ),
         ),
       ),
       body: SafeArea(

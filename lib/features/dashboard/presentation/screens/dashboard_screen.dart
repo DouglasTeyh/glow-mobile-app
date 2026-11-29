@@ -41,15 +41,23 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.qr_code_2, size: 20),
-                        tooltip: 'QR de Balcão',
-                        onPressed: () => context.go(AppRoutes.profile),
+                      Semantics(
+                        label: 'Visualizar QR Code de balcão e totens',
+                        button: true,
+                        child: IconButton(
+                          icon: const Icon(Icons.qr_code_2, size: 20),
+                          tooltip: 'QR de Balcão',
+                          onPressed: () => context.go(AppRoutes.profile),
+                        ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.swap_horiz, size: 20),
-                        tooltip: 'Alternar para visão do cliente',
-                        onPressed: () => context.go(AppRoutes.discover),
+                      Semantics(
+                        label: 'Alternar para visão do cliente no feed de salões',
+                        button: true,
+                        child: IconButton(
+                          icon: const Icon(Icons.swap_horiz, size: 20),
+                          tooltip: 'Alternar para visão do cliente',
+                          onPressed: () => context.go(AppRoutes.discover),
+                        ),
                       ),
                     ],
                   ),

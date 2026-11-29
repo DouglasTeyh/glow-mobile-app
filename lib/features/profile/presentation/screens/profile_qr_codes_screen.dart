@@ -9,6 +9,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/theme_provider.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../../shared/widgets/glow_button.dart';
@@ -36,12 +37,22 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     super.dispose();
   }
 
-  void _printQrCode() {
-    GlowToast.info(
-      context,
-      'Comprovante vetorial do QR Code de balcão pronto para impressão!',
-      title: 'Impressão Pronta',
-    );
+  Future<void> _printQrCode() async {
+    try {
+      await GlowPdfService.printBalcaoQr(
+        salonName: 'Studio Noir Beleza & Estética',
+        qrData: 'GLOW-CHECKIN-EST-001',
+        address: 'Rua da Aurora, 140 · Palmares, PE',
+      );
+    } catch (e) {
+      if (mounted) {
+        GlowToast.error(
+          context,
+          'Erro ao emitir documento para impressão: $e',
+          title: 'Falha na Impressão',
+        );
+      }
+    }
   }
 
   @override

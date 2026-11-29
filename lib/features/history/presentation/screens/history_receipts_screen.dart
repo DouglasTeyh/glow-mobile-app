@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/database_providers.dart';
+import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
@@ -29,12 +30,35 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
     super.dispose();
   }
 
-  void _downloadReceipt(String id) {
-    GlowToast.info(
-      context,
-      'Comprovante PDF do agendamento $id gerado com chave criptográfica!',
-      title: 'Comprovante PDF',
-    );
+  Future<void> _downloadReceipt(Map<String, dynamic> booking) async {
+    try {
+      final totalStr = (booking['total'] as String? ?? 'R\$ 75,00')
+          .replaceAll('R\$', '')
+          .replaceAll(',', '.')
+          .trim();
+      final totalVal = double.tryParse(totalStr) ?? 75.0;
+      final depositVal = totalVal * 0.20;
+
+      await GlowPdfService.printReceipt(
+        bookingId: booking['id'] as String? ?? 'BKG-001',
+        salonName: booking['salon'] as String? ?? 'Studio Noir Beleza',
+        serviceTitle: booking['service'] as String? ?? 'Corte de Cabelo',
+        professionalName: booking['professional'] as String? ?? 'Lucas P.',
+        dateTimeFormatted: '${booking['date']} às ${booking['time']}',
+        totalAmount: totalVal,
+        depositAmount: depositVal,
+        customerName: 'Douglas Tranquilino',
+        status: booking['status'] as String? ?? 'Concluído',
+      );
+    } catch (e) {
+      if (mounted) {
+        GlowToast.error(
+          context,
+          'Erro ao emitir PDF: $e',
+          title: 'Falha no Recibo',
+        );
+      }
+    }
   }
 
   void _showRatingDialog(String salon) {
@@ -389,14 +413,20 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                               ),
                             ] else ...[
                               Expanded(
-                                child: OutlinedButton.icon(
-                                  icon: const Icon(
-                                    Icons.picture_as_pdf,
-                                    size: 16,
+                                child: Semantics(
+                                  label: 'Baixar e imprimir comprovante em PDF do agendamento',
+                                  button: true,
+                                  child: Tooltip(
+                                    message: 'Imprimir ou compartilhar recibo fiscal PDF',
+                                    child: OutlinedButton.icon(
+                                      icon: const Icon(
+                                        Icons.picture_as_pdf,
+                                        size: 16,
+                                      ),
+                                      label: const Text('Recibo PDF'),
+                                      onPressed: () => _downloadReceipt(b),
+                                    ),
                                   ),
-                                  label: const Text('Recibo PDF'),
-                                  onPressed: () =>
-                                      _downloadReceipt(b['id'] as String),
                                 ),
                               ),
                               const SizedBox(width: 8),

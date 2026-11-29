@@ -957,6 +957,67 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             ),
                           ),
                         ],
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 24,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                    color: Color(0xFF71717A),
+                                    letterSpacing: 0.2,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                onTap: () {
+                                  setState(() => _showMap = !_showMap);
+                                  if (_showMap) {
+                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                      _mapController.move(_currentLocation, 14.0);
+                                    });
+                                  }
+                                },
+                                borderRadius: BorderRadius.circular(8),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 4,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        _showMap
+                                            ? Icons.unfold_less_rounded
+                                            : Icons.unfold_more_rounded,
+                                        size: 13,
+                                        color: AppColors.obsidianBlack,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        _showMap ? 'Compactar' : 'Expandir Mapa',
+                                        style: const TextStyle(
+                                          color: AppColors.obsidianBlack,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 11,
+                                          letterSpacing: 0.3,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -965,9 +1026,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   pinned: true,
                   floating: false,
                   automaticallyImplyLeading: false,
-                  toolbarHeight: 156,
-                  collapsedHeight: 156,
-                  expandedHeight: 156,
+                  toolbarHeight: 122,
+                  collapsedHeight: 122,
+                  expandedHeight: 122,
                   backgroundColor: Colors.white,
                   surfaceTintColor: Colors.transparent,
                   elevation: 0,
@@ -1089,67 +1150,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                   ),
                                 );
                               },
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            height: 24,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${filteredSalons.length} estabelecimentos no raio de ${_radiusKm.toInt()} km',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11,
-                                      color: Color(0xFF71717A),
-                                      letterSpacing: 0.2,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                InkWell(
-                                  onTap: () {
-                                    setState(() => _showMap = !_showMap);
-                                    if (_showMap) {
-                                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                                        _mapController.move(_currentLocation, 14.0);
-                                      });
-                                    }
-                                  },
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 4,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          _showMap
-                                              ? Icons.unfold_less_rounded
-                                              : Icons.unfold_more_rounded,
-                                          size: 13,
-                                          color: AppColors.obsidianBlack,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          _showMap ? 'Compactar' : 'Expandir Mapa',
-                                          style: const TextStyle(
-                                            color: AppColors.obsidianBlack,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 11,
-                                            letterSpacing: 0.3,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
                         ],

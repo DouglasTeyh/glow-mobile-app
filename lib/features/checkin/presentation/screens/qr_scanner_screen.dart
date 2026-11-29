@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
+import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
-class QrScannerScreen extends StatefulWidget {
+class QrScannerScreen extends ConsumerStatefulWidget {
   const QrScannerScreen({super.key});
 
   @override
-  State<QrScannerScreen> createState() => _QrScannerScreenState();
+  ConsumerState<QrScannerScreen> createState() => _QrScannerScreenState();
 }
 
-class _QrScannerScreenState extends State<QrScannerScreen> {
+class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.normal,
   );
@@ -35,8 +37,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   }
 
   void _confirmCheckin(String code) {
+    if (_isProcessing) return;
     setState(() => _isProcessing = true);
-    showDialog(
+
+    ref.read(bookingFlowProvider.notifier).completeLastBooking();
+
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
@@ -48,15 +54,22 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
           ],
         ),
         content: Text(
-          'Presença validada com sucesso no balcão.\nCódigo: ${code.isNotEmpty ? code : "BALCAO-STUDIO-NOIR-01"}\nSua chegada foi notificada ao profissional.',
+          'Presença validada com sucesso no balcão.\nCódigo: ${code.isNotEmpty ? code : "GLOW-BALCAO-001"}\nO status do agendamento foi atualizado para "Em Atendimento".',
         ),
         actions: [
-          FilledButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              context.go(AppRoutes.execution);
-            },
-            child: const Text('Acompanhar Atendimento'),
+          Semantics(
+            label: 'Acompanhar execução e atendimento',
+            button: true,
+            child: Tooltip(
+              message: 'Ir para tela de execução da ordem de serviço',
+              child: FilledButton(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  context.go(AppRoutes.execution);
+                },
+                child: const Text('Acompanhar Atendimento'),
+              ),
+            ),
           ),
         ],
       ),
@@ -71,17 +84,31 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('VALIDAR CHECK-IN'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.discover),
+        leading: Semantics(
+          label: 'Voltar para Descoberta de Salões',
+          button: true,
+          child: Tooltip(
+            message: 'Voltar',
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go(AppRoutes.discover),
+            ),
+          ),
         ),
         actions: [
-          IconButton(
-            icon: Icon(_torchEnabled ? Icons.flash_on : Icons.flash_off),
-            onPressed: () {
-              _controller.toggleTorch();
-              setState(() => _torchEnabled = !_torchEnabled);
-            },
+          Semantics(
+            label: _torchEnabled ? 'Desativar lanterna' : 'Ativar lanterna',
+            button: true,
+            child: Tooltip(
+              message: _torchEnabled ? 'Desligar flash' : 'Ligar flash',
+              child: IconButton(
+                icon: Icon(_torchEnabled ? Icons.flash_on : Icons.flash_off),
+                onPressed: () {
+                  _controller.toggleTorch();
+                  setState(() => _torchEnabled = !_torchEnabled);
+                },
+              ),
+            ),
           ),
         ],
       ),
@@ -172,7 +199,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Utilize o botão abaixo para testar a leitura ótica.',
+                                  'Utilize o botão abaixo para testar a validação de presença.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.7),
@@ -202,16 +229,30 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 children: [
-                  GlowButton(
-                    label: 'Simular Leitura do QR de Balcão',
-                    icon: Icons.qr_code_scanner,
-                    onPressed: () =>
-                        _confirmCheckin('GLOW-BALCAO-STUDIO-NOIR-140'),
+                  Semantics(
+                    label: 'Validar presença via QR Code de balcão',
+                    button: true,
+                    child: Tooltip(
+                      message: 'Confirmar check-in presencial no salão',
+                      child: GlowButton(
+                        label: 'Simular Leitura do QR de Balcão',
+                        icon: Icons.qr_code_scanner,
+                        onPressed: () =>
+                            _confirmCheckin('GLOW-BALCAO-STUDIO-NOIR-140'),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => context.go(AppRoutes.discover),
-                    child: const Text('Voltar à Descoberta'),
+                  Semantics(
+                    label: 'Voltar à descoberta de salões',
+                    button: true,
+                    child: Tooltip(
+                      message: 'Retornar para tela inicial de busca',
+                      child: TextButton(
+                        onPressed: () => context.go(AppRoutes.discover),
+                        child: const Text('Voltar à Descoberta'),
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -292,6 +292,21 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
 
     return newBooking;
   }
+
+  void completeLastBooking() {
+    if (state.bookingsHistory.isEmpty) return;
+    final updated = state.bookingsHistory.map((b) {
+      if (b['isScheduled'] == true) {
+        return {
+          ...b,
+          'status': 'Em Atendimento',
+          'isScheduled': false,
+        };
+      }
+      return b;
+    }).toList();
+    state = state.copyWith(bookingsHistory: updated);
+  }
 }
 
 final bookingFlowProvider =

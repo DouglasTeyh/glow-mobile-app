@@ -39,10 +39,11 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
 
   Future<void> _printQrCode() async {
     try {
-      await GlowPdfService.printBalcaoQr(
+      await GlowPdfService.showBalcaoQrViewer(
+        context,
         salonName: 'Studio Noir Beleza & Estética',
         qrData: 'GLOW-CHECKIN-EST-001',
-        address: 'Rua da Aurora, 140 · Palmares, PE',
+        address: 'Rua da Aurora · Centro, Palmares, PE',
       );
     } catch (e) {
       if (mounted) {

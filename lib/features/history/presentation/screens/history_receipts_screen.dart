@@ -39,7 +39,8 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
       final totalVal = double.tryParse(totalStr) ?? 75.0;
       final depositVal = totalVal * 0.20;
 
-      await GlowPdfService.printReceipt(
+      await GlowPdfService.showReceiptViewer(
+        context,
         bookingId: booking['id'] as String? ?? 'BKG-001',
         salonName: booking['salon'] as String? ?? 'Studio Noir Beleza',
         serviceTitle: booking['service'] as String? ?? 'Corte de Cabelo',
@@ -177,8 +178,8 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                   Flexible(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+                        horizontal: 12,
+                        vertical: 6,
                       ),
                       decoration: BoxDecoration(
                         color: colors.surfaceContainerHighest,
@@ -188,10 +189,10 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                         'RECIBOS & COMPROVANTES',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.0,
-                          fontSize: 10,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                          fontSize: 11,
                         ),
                       ),
                     ),
@@ -202,8 +203,10 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                       'Documentos Fiscais',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
+                      style: theme.textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
+                        fontSize: 13,
+                        letterSpacing: -0.1,
                       ),
                     ),
                   ),
@@ -310,12 +313,12 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                   final isScheduled = b['isScheduled'] == true;
 
                   return Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: colors.surface,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: colors.outline.withValues(alpha: 0.3),
+                        color: colors.outline,
                       ),
                     ),
                     child: Column(

@@ -36,28 +36,24 @@ class FloatingCapsuleDock extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.only(bottom: 6),
+        minimum: const EdgeInsets.only(bottom: 8),
         child: AnimatedSlide(
-          duration: const Duration(milliseconds: 260),
+          duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
           offset: isVisible ? Offset.zero : const Offset(0, 1.8),
           child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 200),
+            duration: const Duration(milliseconds: 180),
             opacity: isVisible ? 1.0 : 0.0,
             child: Container(
-              margin: const EdgeInsets.only(bottom: 8),
+              margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: const Color(0xFF09090B),
-                borderRadius: BorderRadius.circular(40),
-                border: Border.all(color: const Color(0xFF27272A), width: 1),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.28),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  width: 1,
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -80,7 +76,7 @@ class FloatingCapsuleDock extends StatelessWidget {
   }
 }
 
-class _CapsuleItem extends StatelessWidget {
+class _CapsuleItem extends StatefulWidget {
   const _CapsuleItem({
     required this.item,
     required this.isSelected,
@@ -92,50 +88,85 @@ class _CapsuleItem extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_CapsuleItem> createState() => _CapsuleItemState();
+}
+
+class _CapsuleItemState extends State<_CapsuleItem> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      key: item.key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        height: 46,
-        padding: EdgeInsets.symmetric(horizontal: isSelected ? 16 : 0),
-        constraints: const BoxConstraints(minWidth: 46),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white : const Color(0xFF18181B),
-          borderRadius: BorderRadius.circular(23),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Icon(
-              item.icon,
-              color: isSelected ? const Color(0xFF09090B) : const Color(0xFF71717A),
-              size: 20,
-            ),
-            if (isSelected) ...[
-              const SizedBox(width: 8),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF09090B),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
-                  height: 1.1,
+    return Semantics(
+      label: widget.item.label,
+      button: true,
+      selected: widget.isSelected,
+      child: Tooltip(
+        message: widget.item.label,
+        child: GestureDetector(
+          key: widget.item.key,
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _isPressed = true),
+          onTapUp: (_) => setState(() => _isPressed = false),
+          onTapCancel: () => setState(() => _isPressed = false),
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: _isPressed ? 0.96 : 1.0,
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOutCubic,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              height: 48,
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.isSelected ? 18 : 0,
+              ),
+              constraints: const BoxConstraints(minWidth: 48),
+              decoration: BoxDecoration(
+                color: widget.isSelected
+                    ? Colors.white
+                    : const Color(0xFF151517),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: widget.isSelected
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.08),
+                  width: 1,
                 ),
               ),
-            ] else
-              SizedBox.shrink(
-                child: Text(item.label),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    widget.item.icon,
+                    color: widget.isSelected
+                        ? const Color(0xFF09090B)
+                        : const Color(0xFFA1A1AA),
+                    size: 20,
+                  ),
+                  if (widget.isSelected) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      widget.item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF09090B),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                        height: 1.1,
+                      ),
+                    ),
+                  ] else
+                    SizedBox.shrink(
+                      child: Text(widget.item.label),
+                    ),
+                ],
               ),
-          ],
+            ),
+          ),
         ),
       ),
     );

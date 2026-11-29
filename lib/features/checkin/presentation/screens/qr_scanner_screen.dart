@@ -17,9 +17,11 @@ class QrScannerScreen extends ConsumerStatefulWidget {
 class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.normal,
+    autoStart: false,
   );
   bool _torchEnabled = false;
   bool _isProcessing = false;
+  bool _cameraStarted = false;
 
   @override
   void dispose() {
@@ -34,6 +36,15 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       final code = barcodes.first.rawValue ?? '';
       _confirmCheckin(code);
     }
+  }
+
+  Future<void> _startCamera() async {
+    try {
+      await _controller.start();
+      if (mounted) {
+        setState(() => _cameraStarted = true);
+      }
+    } catch (_) {}
   }
 
   void _confirmCheckin(String code) {
@@ -83,7 +94,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('VALIDAR CHECK-IN'),
+        title: const Text('Validar Check-in'),
         leading: Semantics(
           label: 'Voltar para Descoberta de Salões',
           button: true,
@@ -122,25 +133,24 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+                      horizontal: 12,
+                      vertical: 6,
                     ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'CHECK-IN DIGITAL',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.0,
-                        fontSize: 10,
+                      'Check-in Digital',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.1,
                       ),
                     ),
                   ),
                   Text(
-                    'Câmera Ativa',
-                    style: theme.textTheme.labelSmall?.copyWith(
+                    _cameraStarted ? 'Câmera Ativa' : 'Leitor Óptico',
+                    style: theme.textTheme.labelMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
@@ -163,61 +173,81 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 24),
                 decoration: BoxDecoration(
-                  color: Colors.black,
+                  color: const Color(0xFF09090B),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: colors.outline.withValues(alpha: 0.4),
-                    width: 2,
+                    color: colors.outline,
+                    width: 1.5,
                   ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    MobileScanner(
-                      controller: _controller,
-                      onDetect: _onDetect,
-                      errorBuilder: (context, error) {
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.camera_alt_outlined,
-                                  size: 48,
-                                  color: Colors.white70,
+                    if (_cameraStarted)
+                      MobileScanner(
+                        controller: _controller,
+                        onDetect: _onDetect,
+                      )
+                    else
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.qr_code_scanner_rounded,
+                                size: 54,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(height: 14),
+                              const Text(
+                                'Visor Óptico Pronto',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                  letterSpacing: -0.3,
                                 ),
-                                const SizedBox(height: 12),
-                                const Text(
-                                  'Câmera em modo simulação',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Ative a câmera física ou valide instantaneamente o código do balcão abaixo.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.72),
+                                  fontSize: 13.5,
+                                  height: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.35),
                                   ),
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Utilize o botão abaixo para testar a validação de presença.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
+                                onPressed: _startCamera,
+                                icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                                label: const Text('Ativar Câmera Física'),
+                              ),
+                            ],
                           ),
-                        );
-                      },
-                    ),
-                    Container(
-                      width: 200,
-                      height: 200,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.white, width: 2),
-                        borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    IgnorePointer(
+                      child: Container(
+                        width: 210,
+                        height: 210,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.45),
+                            width: 1.5,
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
                       ),
                     ),
                   ],
@@ -229,18 +259,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 children: [
-                  Semantics(
-                    label: 'Validar presença via QR Code de balcão',
-                    button: true,
-                    child: Tooltip(
-                      message: 'Confirmar check-in presencial no salão',
-                      child: GlowButton(
-                        label: 'Simular Leitura do QR de Balcão',
-                        icon: Icons.qr_code_scanner,
-                        onPressed: () =>
-                            _confirmCheckin('GLOW-BALCAO-STUDIO-NOIR-140'),
-                      ),
-                    ),
+                  GlowButton(
+                    label: 'Simular Leitura do QR de Balcão',
+                    icon: Icons.qr_code_scanner,
+                    onPressed: () =>
+                        _confirmCheckin('GLOW-BALCAO-STUDIO-NOIR-140'),
                   ),
                   const SizedBox(height: 8),
                   Semantics(

@@ -132,23 +132,28 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
     final dayInfo = BookingFlowState.scheduleDays[flow.selectedDayIndex];
     final timeStr = '${dayInfo['num']}/${dayInfo['day']} às ${flow.selectedSlotTime}';
 
-    await notifService.showBookingConfirmation(
-      salonName: flow.salon.name,
-      serviceName: flow.service.name,
-      dateTime: timeStr,
-      isDeposit: isDeposit,
-      amount: formattedAmount,
-    );
-
     final slotParts = flow.selectedSlotTime.split(':');
     final hour = int.tryParse(slotParts[0]) ?? 9;
     final minute = slotParts.length > 1 ? (int.tryParse(slotParts[1]) ?? 0) : 0;
     final appointmentTime = DateTime(2026, 11, 3 + flow.selectedDayIndex, hour, minute);
-    await notifService.scheduleAppointmentReminder(
-      id: (bookingRecord['id'] as String).hashCode,
-      salonName: flow.salon.name,
-      serviceName: flow.service.name,
-      appointmentTime: appointmentTime,
+
+    unawaited(
+      notifService.showBookingConfirmation(
+        salonName: flow.salon.name,
+        serviceName: flow.service.name,
+        dateTime: timeStr,
+        isDeposit: isDeposit,
+        amount: formattedAmount,
+      ),
+    );
+
+    unawaited(
+      notifService.scheduleAppointmentReminder(
+        id: (bookingRecord['id'] as String).hashCode,
+        salonName: flow.salon.name,
+        serviceName: flow.service.name,
+        appointmentTime: appointmentTime,
+      ),
     );
 
     await Future<void>.delayed(const Duration(milliseconds: 300));

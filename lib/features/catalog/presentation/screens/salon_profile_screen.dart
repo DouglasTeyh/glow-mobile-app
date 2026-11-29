@@ -252,80 +252,68 @@ class SalonProfileScreen extends ConsumerWidget {
                       }
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
                   Text(
-                    'PORTFÓLIO VISUAL',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
+                    'Portfólio Visual',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   SizedBox(
-                    height: 100,
+                    height: 108,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: 4,
                       separatorBuilder: (_, _) => const SizedBox(width: 12),
                       itemBuilder: (context, idx) {
                         return Container(
-                          width: 120,
+                          width: 140,
                           decoration: BoxDecoration(
-                            color: colors.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(12),
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: colors.outline.withValues(alpha: 0.3),
+                              color: colors.outline,
                             ),
                           ),
                           child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  switch (idx) {
-                                    0 => Icons.face,
-                                    1 => Icons.content_cut,
-                                    2 => Icons.spa,
-                                    _ => Icons.brush,
-                                  },
-                                  size: 28,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Foto #${idx + 1}',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontSize: 10,
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
+                            child: Icon(
+                              switch (idx) {
+                                0 => Icons.face,
+                                1 => Icons.content_cut,
+                                2 => Icons.spa,
+                                _ => Icons.brush,
+                              },
+                              size: 30,
+                              color: colors.onSurface,
                             ),
                           ),
                         );
                       },
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 32),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'MENU DE SERVIÇOS',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
+                        'Menu de Serviços',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
                         ),
                       ),
                       Text(
                         '${_catalogServices.length} disponíveis',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
+                          fontSize: 13,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -334,11 +322,12 @@ class SalonProfileScreen extends ConsumerWidget {
                     itemBuilder: (context, index) {
                       final item = _catalogServices[index];
                       return Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: colors.outline.withValues(alpha: 0.3),
+                            color: colors.outline,
                           ),
                         ),
                         child: Row(
@@ -349,31 +338,35 @@ class SalonProfileScreen extends ConsumerWidget {
                                 children: [
                                   Text(
                                     item.name,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${item.durationMinutes} min · ${item.category} · Sinal Pix: ${item.formattedDeposit}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colors.onSurfaceVariant,
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
+                                    '${item.durationMinutes} min · ${item.category} · Sinal Pix: ${item.formattedDeposit}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
                                     item.formattedPrice,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w800,
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 17,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 12),
                             FilledButton(
                               style: FilledButton.styleFrom(
-                                minimumSize: const Size(80, 36),
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
+                                minimumSize: const Size(92, 48),
+                                padding: const EdgeInsets.symmetric(horizontal: 18),
                               ),
                               onPressed: () {
                                 ref

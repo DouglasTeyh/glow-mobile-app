@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -301,7 +302,8 @@ class GlowPdfService {
     return pdf.save();
   }
 
-  static Future<void> printReceipt({
+  static Future<void> showReceiptViewer(
+    BuildContext context, {
     required String bookingId,
     required String salonName,
     required String serviceTitle,
@@ -324,42 +326,56 @@ class GlowPdfService {
       status: status,
     );
 
-    await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdfBytes,
-      name: 'Comprovante_GLOW_$bookingId.pdf',
+    if (!context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.sizeOf(ctx).height * 0.85,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Comprovante PDF ($bookingId)',
+                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Fechar Visualizador PDF',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: PdfPreview(
+                build: (format) async => pdfBytes,
+                canChangeOrientation: false,
+                canChangePageFormat: false,
+                canDebug: false,
+                pdfFileName: 'Comprovante_GLOW_$bookingId.pdf',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  static Future<void> shareReceipt({
-    required String bookingId,
-    required String salonName,
-    required String serviceTitle,
-    required String professionalName,
-    required String dateTimeFormatted,
-    required double totalAmount,
-    required double depositAmount,
-    required String customerName,
-    required String status,
-  }) async {
-    final pdfBytes = await generateReceiptPdf(
-      bookingId: bookingId,
-      salonName: salonName,
-      serviceTitle: serviceTitle,
-      professionalName: professionalName,
-      dateTimeFormatted: dateTimeFormatted,
-      totalAmount: totalAmount,
-      depositAmount: depositAmount,
-      customerName: customerName,
-      status: status,
-    );
-
-    await Printing.sharePdf(
-      bytes: pdfBytes,
-      filename: 'Comprovante_GLOW_$bookingId.pdf',
-    );
-  }
-
-  static Future<void> printBalcaoQr({
+  static Future<void> showBalcaoQrViewer(
+    BuildContext context, {
     required String salonName,
     required String qrData,
     required String address,
@@ -370,9 +386,51 @@ class GlowPdfService {
       address: address,
     );
 
-    await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdfBytes,
-      name: 'Totem_Balcao_GLOW.pdf',
+    if (!context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.sizeOf(ctx).height * 0.85,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Totem QR Code para Impressão',
+                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Fechar Visualizador PDF',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: PdfPreview(
+                build: (format) async => pdfBytes,
+                canChangeOrientation: false,
+                canChangePageFormat: false,
+                canDebug: false,
+                pdfFileName: 'Totem_Balcao_GLOW.pdf',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

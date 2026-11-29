@@ -1150,12 +1150,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                     decoration: BoxDecoration(
                                       color: isSelected
                                           ? const Color(0xFF09090B)
-                                          : const Color(0xFFF4F4F5),
+                                          : Colors.white,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: isSelected
                                             ? const Color(0xFF09090B)
-                                            : const Color(0xFFE4E4E7),
+                                            : const Color(0xFF09090B).withValues(alpha: 0.14),
                                         width: 1.0,
                                       ),
                                     ),
@@ -1164,23 +1164,21 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       children: [
                                         Icon(
                                           icon,
-                                          size: 13,
+                                          size: 14,
                                           color: isSelected
                                               ? Colors.white
-                                              : const Color(0xFF71717A),
+                                              : const Color(0xFF09090B),
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
                                           label,
                                           style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: isSelected
-                                                ? FontWeight.w700
-                                                : FontWeight.w600,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
                                             color: isSelected
                                                 ? Colors.white
                                                 : const Color(0xFF09090B),
-                                            letterSpacing: 0.2,
+                                            letterSpacing: -0.1,
                                           ),
                                         ),
                                       ],
@@ -1299,16 +1297,23 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               margin: const EdgeInsets.only(bottom: 14),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: isHighlighted
                                       ? const Color(0xFF09090B)
-                                      : const Color(0xFF09090B).withValues(alpha: 0.10),
+                                      : const Color(0xFF09090B).withValues(alpha: 0.12),
                                   width: isHighlighted ? 1.8 : 1.0,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.03),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(18),
                                 onTap: () {
                                   ref
                                       .read(bookingFlowProvider.notifier)
@@ -1316,7 +1321,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                   context.go(AppRoutes.salon);
                                 },
                                 child: Padding(
-                                  padding: const EdgeInsets.all(16),
+                                  padding: const EdgeInsets.all(18),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [

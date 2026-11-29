@@ -15,7 +15,6 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
@@ -641,7 +640,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       });
 
     final isOffline = ref.watch(isOfflineProvider);
-    final pendingSyncCount = ref.watch(offlineSyncControllerProvider).pendingItems.length;
 
     return Scaffold(
       extendBody: true,
@@ -740,98 +738,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(20),
-                              onTap: () async {
-                                final currentlyOffline = ref.read(isOfflineProvider);
-                                ref.read(airplaneModeProvider.notifier).toggle();
-                                if (currentlyOffline) {
-                                  final synced = await ref
-                                      .read(offlineSyncControllerProvider.notifier)
-                                      .syncPendingOperations();
-                                  if (context.mounted && synced > 0) {
-                                    GlowToast.success(
-                                      context,
-                                      '$synced reserva(s) sincronizada(s)!',
-                                      title: 'Sincronização Drift',
-                                    );
-                                  }
-                                }
-                              },
-                              child: Container(
-                                height: 36,
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: isOffline
-                                      ? AppColors.obsidianBlack
-                                      : const Color(0xFFF4F4F5),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: isOffline
-                                        ? AppColors.obsidianBlack
-                                        : const Color(0xFFE4E4E7),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 6,
-                                      height: 6,
-                                      decoration: BoxDecoration(
-                                        color: isOffline ? Colors.white : const Color(0xFF22C55E),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      isOffline ? 'Offline ($pendingSyncCount)' : 'Online',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: isOffline
-                                            ? Colors.white
-                                            : const Color(0xFF09090B),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Semantics(
-                              label: 'Abrir meu perfil e configurações',
-                              button: true,
-                              child: Tooltip(
-                                message: 'Meu Perfil',
-                                child: InkWell(
-                                  onTap: () => context.go(AppRoutes.profile),
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: Container(
-                                    width: 38,
-                                    height: 38,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF09090B),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Center(
-                                      child: Text(
-                                        'D',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         Row(
                           children: [
                             Expanded(

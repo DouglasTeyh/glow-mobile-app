@@ -1099,22 +1099,28 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       )
                                     : null,
                                 filled: true,
-                                fillColor: const Color(0xFFF4F4F5),
+                                fillColor: const Color(0xFFFAFAFA),
                                 contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
+                                  horizontal: 18,
+                                  vertical: 14,
                                 ),
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: const BorderSide(color: Color(0xFFE4E4E7), width: 1),
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(
+                                    color: const Color(0xFF09090B).withValues(alpha: 0.12),
+                                    width: 1,
+                                  ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: const BorderSide(color: Color(0xFFE4E4E7), width: 1),
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(
+                                    color: const Color(0xFF09090B).withValues(alpha: 0.12),
+                                    width: 1,
+                                  ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: const BorderSide(color: Color(0xFF09090B), width: 1),
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Color(0xFF09090B), width: 1.4),
                                 ),
                               ),
                             ),
@@ -1290,19 +1296,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 salon['id'] == _highlightedSalonId;
 
                             return Container(
-                              margin: const EdgeInsets.only(bottom: 12),
+                              margin: const EdgeInsets.only(bottom: 14),
                               decoration: BoxDecoration(
-                                color: AppColors.canvasWhite,
-                                borderRadius: BorderRadius.circular(24),
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: isHighlighted
-                                      ? AppColors.obsidianBlack
-                                      : AppColors.borderLight,
-                                  width: isHighlighted ? 2.0 : 1.0,
+                                      ? const Color(0xFF09090B)
+                                      : const Color(0xFF09090B).withValues(alpha: 0.10),
+                                  width: isHighlighted ? 1.8 : 1.0,
                                 ),
                               ),
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(20),
                                 onTap: () {
                                   ref
                                       .read(bookingFlowProvider.notifier)

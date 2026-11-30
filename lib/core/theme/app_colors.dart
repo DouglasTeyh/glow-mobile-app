@@ -16,11 +16,11 @@ abstract final class AppColors {
   static const limeAccent = Color(0xFFB8EB0E);
 
   static const stationaryGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
     colors: [
+      Color(0xFFFFFFFF),
       Color(0xFFF7F7F7),
-      Color(0xFFF0F0F0),
     ],
   );
 

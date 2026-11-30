@@ -1120,7 +1120,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             final emp = entry.value;
             return Card(
               margin: const EdgeInsets.only(bottom: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: const StadiumBorder(),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -1260,7 +1260,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             final price = srv['fullPrice'] as num? ?? 75.0;
             return Card(
               margin: const EdgeInsets.only(bottom: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: const StadiumBorder(),
               child: ListTile(
                 title: Text(srv['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text('${srv['durationMinutes']} min · R\$ ${price.toStringAsFixed(2)}'),

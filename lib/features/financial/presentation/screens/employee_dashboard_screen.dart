@@ -91,7 +91,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
                     label: const Text('Bloquear Horário'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: const StadiumBorder(),
                     ),
                     onPressed: () => _showBlockScheduleModal(context, data),
                   ),

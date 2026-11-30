@@ -6,13 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../../app/router/app_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/theme_provider.dart';
-import '../../../../core/database/database_providers.dart';
 import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
-import '../../../../shared/widgets/glow_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 
 class ProfileQrCodesScreen extends ConsumerStatefulWidget {
@@ -24,16 +23,12 @@ class ProfileQrCodesScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
-  final _pixKeyController = TextEditingController(
-    text: 'douglas.tranquilino@pix.ifpe.edu.br',
-  );
   bool _notificationsEnabled = true;
   Timer? _dockDebounceTimer;
 
   @override
   void dispose() {
     _dockDebounceTimer?.cancel();
-    _pixKeyController.dispose();
     super.dispose();
   }
 
@@ -59,51 +54,36 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final user = ref.watch(authActiveUserProfileProvider);
+    final fullName = user?.fullName.isNotEmpty == true
+        ? user!.fullName
+        : 'Visitante GLOW';
     final email = user?.email.isNotEmpty == true
         ? user!.email
-        : ref.watch(authActiveUserEmailProvider);
-    final name = user?.fullName.isNotEmpty == true
-        ? user!.fullName
-        : 'Douglas Tranquilino';
-    final role = user?.roleDisplay ?? 'Cliente GLOW';
-    final cpf = user?.cpfCnpj.isNotEmpty == true ? user!.cpfCnpj : '000.000.000-00';
+        : 'sem-email@glow.app';
+    const cpf = '000.000.000-00';
+    final role = user?.role ?? 'CLIENT';
+    final isStaffOrOwner = role == 'OWNER' ||
+        role == 'EMPLOYEE' ||
+        role == 'STAFF' ||
+        role == 'ADMIN';
+    final initials = fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((e) => e.isNotEmpty)
+        .take(2)
+        .map((e) => e[0].toUpperCase())
+        .join();
 
-    return SafeArea(
-      bottom: false,
-      child: NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification is ScrollUpdateNotification) {
-              final delta = notification.scrollDelta;
-              if (delta != null && delta > 2.0) {
-                if (ref.read(dockVisibilityProvider)) {
-                  ref.read(dockVisibilityProvider.notifier).state = false;
-                }
-                _dockDebounceTimer?.cancel();
-                _dockDebounceTimer = Timer(const Duration(milliseconds: 180), () {
-                  if (mounted && !ref.read(dockVisibilityProvider)) {
-                    ref.read(dockVisibilityProvider.notifier).state = true;
-                  }
-                });
-              } else if (delta != null && delta < -1.0) {
-                _dockDebounceTimer?.cancel();
-                if (!ref.read(dockVisibilityProvider)) {
-                  ref.read(dockVisibilityProvider.notifier).state = true;
-                }
-              }
-            } else if (notification is ScrollEndNotification ||
-                (notification is UserScrollNotification &&
-                    notification.direction == ScrollDirection.idle)) {
-              _dockDebounceTimer?.cancel();
-              if (!ref.read(dockVisibilityProvider)) {
-                ref.read(dockVisibilityProvider.notifier).state = true;
-              }
-            }
-            return false;
-          },
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+    final themeMode = ref.watch(themeModeProvider);
+    final isDarkMode = themeMode == ThemeMode.dark;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7F7F7),
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 140),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -116,360 +96,292 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                     color: const Color(0xFF242424),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'CONTA & SEGURANÇA',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'Membro Verified',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
+
+                // Social-style centered profile card
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 28,
+                  ),
                   decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(14),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(28),
                     border: Border.all(
-                      color: colors.outline.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundColor: colors.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.person,
-                          size: 36,
-                          color: colors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              email,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'CPF: $cpf',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                                fontSize: 11,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.primary,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                role,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.onPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  'ATALHOS & GESTÃO DO ECOSSISTEMA',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Material(
-                  color: colors.surface,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(
-                      color: colors.outline.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.storefront_outlined),
-                        title: const Text('Cadastrar Meu Estabelecimento'),
-                        subtitle: const Text('Assistente de 4 passos para novo salão'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.onboarding),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.dashboard_outlined),
-                        title: const Text('Painel do Proprietário'),
-                        subtitle: const Text('Métricas, equipe e vales de adiantamento'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.ownerDashboard),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.badge_outlined),
-                        title: const Text('Portal do Profissional'),
-                        subtitle: const Text('Saldos, pedidos de vale e bloqueios de agenda'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.employeeDashboard),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.verified_user_outlined),
-                        title: const Text('Curadoria SuperAdmin (Aprovar Salões)'),
-                        subtitle: const Text('Aprovação de novos estabelecimentos e Asaas'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.adminApprovals),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  'CHAVE PIX PARA REPASSES',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _pixKeyController,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.pix_outlined),
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.check),
-                      tooltip: 'Salvar Chave Pix',
-                      onPressed: () {
-                        GlowToast.success(
-                          context,
-                          'Chave Pix atualizada com sucesso!',
-                          title: 'Chave Pix Salva',
-                        );
-                      },
-                    ),
-                    filled: true,
-                    fillColor: colors.surfaceContainerHighest.withValues(
-                      alpha: 0.35,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: colors.outline.withValues(alpha: 0.3),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  'QR CODE DO BALCÃO (CHECK-IN PRESENCIAL)',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: colors.outline.withValues(alpha: 0.3),
+                      color: const Color(0xFF242424).withValues(alpha: 0.08),
                     ),
                   ),
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        width: 96,
+                        height: 96,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 10,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFFB8EB0E),
+                            width: 3,
+                          ),
+                        ),
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF242424),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            initials.isEmpty ? 'G' : initials,
+                            style: const TextStyle(
+                              color: Color(0xFFB8EB0E),
+                              fontSize: 30,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
                             ),
-                          ],
-                        ),
-                        child: QrImageView(
-                          data: 'GLOW_CHECKIN_USER_${user?.userId ?? "42"}_PALMARES',
-                          version: QrVersions.auto,
-                          size: 180,
-                          backgroundColor: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Apresente este código na recepção do salão para confirmação de presença e liquidação instantânea.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.print_outlined, size: 16),
-                        label: const Text('Exportar QR para Impressão'),
-                        onPressed: _printQrCode,
+                      Text(
+                        fullName,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF242424),
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        email,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF71717A),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'CPF: $cpf',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF71717A),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF242424),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          isStaffOrOwner ? 'Parceiro GLOW' : 'Cliente GLOW',
+                          style: const TextStyle(
+                            color: Color(0xFFB8EB0E),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                Text(
-                  'CONFIGURAÇÕES & ACESSIBILIDADE',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
+
+                // Counter QR Code: ONLY for staff or establishment owners
+                if (isStaffOrOwner) ...[
+                  const SizedBox(height: 22),
+                  const Text(
+                    'QR Code do Balcão',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF242424),
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: const Color(0xFF242424).withValues(alpha: 0.08),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        QrImageView(
+                          data: 'GLOW-CHECKIN-EST-001',
+                          version: QrVersions.auto,
+                          size: 168,
+                          backgroundColor: Colors.white,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Apresente na recepção para confirmação de presença.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF71717A),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        InkWell(
+                          onTap: _printQrCode,
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFB8EB0E),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'Exportar QR para Impressão',
+                              style: TextStyle(
+                                color: Color(0xFF242424),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 22),
+                const Text(
+                  'Configurações',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF242424),
+                    letterSpacing: -0.3,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Material(
-                  color: colors.surface,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(
-                      color: colors.outline.withValues(alpha: 0.3),
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: const Color(0xFF242424).withValues(alpha: 0.08),
                     ),
                   ),
                   child: Column(
                     children: [
-                      SwitchListTile(
-                        title: const Text('Lembretes e Notificações'),
+                      SwitchListTile.adaptive(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 6,
+                        ),
+                        title: const Text(
+                          'Lembretes e Notificações',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF242424),
+                          ),
+                        ),
                         subtitle: const Text(
-                          'Avisos de slots e prazo de cancelamento',
+                          'Avisos de agendamentos e horários',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF71717A),
+                          ),
                         ),
                         value: _notificationsEnabled,
-                        onChanged: (val) =>
-                            setState(() => _notificationsEnabled = val),
+                        activeTrackColor: const Color(0xFFB8EB0E),
+                        activeThumbColor: const Color(0xFF242424),
+                        onChanged: (v) =>
+                            setState(() => _notificationsEnabled = v),
                       ),
-                      const Divider(height: 1),
-                      SwitchListTile(
-                        title: const Text('Tema Escuro'),
+                      Divider(
+                        height: 1,
+                        indent: 18,
+                        endIndent: 18,
+                        color: const Color(0xFF242424).withValues(alpha: 0.08),
+                      ),
+                      SwitchListTile.adaptive(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 6,
+                        ),
+                        title: const Text(
+                          'Tema Escuro',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF242424),
+                          ),
+                        ),
                         subtitle: const Text(
-                          'Estética Monochrome Luxury dark mode',
+                          'Alternar entre modo claro e escuro',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF71717A),
+                          ),
                         ),
-                        value: ref.watch(themeModeProvider) == ThemeMode.dark,
-                        onChanged: (val) {
-                          ref
-                              .read(themeModeProvider.notifier)
-                              .setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
+                        value: isDarkMode,
+                        activeTrackColor: const Color(0xFFB8EB0E),
+                        activeThumbColor: const Color(0xFF242424),
+                        onChanged: (v) {
+                          ref.read(themeModeProvider.notifier).state =
+                              v ? ThemeMode.dark : ThemeMode.light;
                         },
-                      ),
-                      const Divider(height: 1),
-                      SwitchListTile(
-                        title: const Text('Modo Avião (Simulador Offline)'),
-                        subtitle: Text(
-                          ref.watch(isOfflineProvider)
-                              ? 'Lendo cache local Drift SQLite · ${ref.watch(offlineSyncControllerProvider).pendingItems.length} na fila'
-                              : 'Conectado · Sincronização automática ativa',
-                        ),
-                        value: ref.watch(airplaneModeProvider),
-                        onChanged: (val) async {
-                          ref
-                              .read(airplaneModeProvider.notifier)
-                              .setAirplaneMode(val);
-                          if (!val) {
-                            final synced = await ref
-                                .read(offlineSyncControllerProvider.notifier)
-                                .syncPendingOperations();
-                            if (context.mounted && synced > 0) {
-                              GlowToast.success(
-                                context,
-                                '$synced operação(ões) da fila offline sincronizada(s) com sucesso!',
-                                title: 'Sincronização Drift',
-                              );
-                            }
-                          }
-                        },
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        title: const Text('Painel Gerencial'),
-                        subtitle: const Text(
-                          'Mudar para visão de gestor / salão',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go(AppRoutes.dashboard),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                GlowButton(
-                  label: 'Sair da Conta (Logout)',
-                  variant: GlowButtonVariant.secondary,
-                  icon: Icons.logout,
-                  onPressed: () {
-                    ref.read(authActiveUserProfileProvider.notifier).state = null;
-                    ref.read(authMustChangePasswordProvider.notifier).state = false;
-                    context.go(AppRoutes.login);
+
+                const SizedBox(height: 22),
+                InkWell(
+                  onTap: () {
+                    ref.read(authActiveUserProfileProvider.notifier).state =
+                        null;
+                    ref.read(authActiveUserEmailProvider.notifier).state = '';
+                    context.go(AppRoutes.welcome);
                   },
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF242424),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.logout_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Sair da Conta',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 16),
               ],
             ),
           ),

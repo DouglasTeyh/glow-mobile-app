@@ -91,12 +91,10 @@ class _GlowButtonState extends State<GlowButton> {
                 style: FilledButton.styleFrom(
                   minimumSize: minSize,
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  backgroundColor: colors.primary,
-                  foregroundColor: colors.onPrimary,
+                  backgroundColor: colors.secondary,
+                  foregroundColor: colors.onSecondary,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 child: child,
               ),

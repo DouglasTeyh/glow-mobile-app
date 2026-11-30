@@ -85,7 +85,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
               child: Tooltip(
                 message: 'Voltar',
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF09090B)),
+                  icon: const Icon(Icons.arrow_back, color: Color(0xFF242424)),
                   onPressed: () => context.go(AppRoutes.discover),
                 ),
               ),
@@ -93,7 +93,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
             title: Text(
               salon.name.toUpperCase(),
               style: const TextStyle(
-                color: Color(0xFF09090B),
+                color: Color(0xFF242424),
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.6,
@@ -107,7 +107,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                 child: Tooltip(
                   message: 'Compartilhar',
                   child: IconButton(
-                    icon: const Icon(Icons.ios_share, size: 19, color: Color(0xFF09090B)),
+                    icon: const Icon(Icons.ios_share, size: 19, color: Color(0xFF242424)),
                     onPressed: () {
                       GlowToast.info(
                         context,
@@ -123,7 +123,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
               preferredSize: const Size.fromHeight(1),
               child: Container(
                 height: 1,
-                color: const Color(0xFF09090B).withValues(alpha: 0.10),
+                color: const Color(0xFF242424).withValues(alpha: 0.10),
               ),
             ),
           ),
@@ -147,14 +147,14 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                       ),
                       Row(
                         children: [
-                          const Icon(Icons.star, size: 14, color: Color(0xFF09090B)),
+                          const Icon(Icons.star, size: 14, color: Color(0xFF242424)),
                           const SizedBox(width: 4),
                           Text(
                             '${salon.rating} (${salon.reviews})',
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF09090B),
+                              color: Color(0xFF242424),
                             ),
                           ),
                         ],
@@ -169,7 +169,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                       fontWeight: FontWeight.w800,
                       letterSpacing: -1.0,
                       height: 1.12,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF242424),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -200,14 +200,14 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                   const SizedBox(height: 8),
                   const Row(
                     children: [
-                      Icon(Icons.schedule, size: 15, color: Color(0xFF09090B)),
+                      Icon(Icons.schedule, size: 15, color: Color(0xFF242424)),
                       SizedBox(width: 6),
                       Text(
                         'Aberto agora · Fecha às 18:00',
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF09090B),
+                          color: Color(0xFF242424),
                         ),
                       ),
                     ],
@@ -238,21 +238,21 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             border: Border.all(
-                              color: const Color(0xFF09090B).withValues(alpha: 0.18),
+                              color: const Color(0xFF242424).withValues(alpha: 0.18),
                             ),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.directions_outlined, size: 17, color: Color(0xFF09090B)),
+                              Icon(Icons.directions_outlined, size: 17, color: Color(0xFF242424)),
                               SizedBox(width: 8),
                               Text(
                                 'Ver rota no mapa',
                                 style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF09090B),
+                                  color: Color(0xFF242424),
                                 ),
                               ),
                             ],
@@ -264,7 +264,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                   const SizedBox(height: 28),
                   Container(
                     height: 1,
-                    color: const Color(0xFF09090B).withValues(alpha: 0.10),
+                    color: const Color(0xFF242424).withValues(alpha: 0.10),
                   ),
                   const SizedBox(height: 24),
                   Row(
@@ -276,7 +276,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.5,
-                          color: Color(0xFF09090B),
+                          color: Color(0xFF242424),
                         ),
                       ),
                       Text(
@@ -304,12 +304,12 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: selected ? const Color(0xFF09090B) : Colors.white,
+                              color: selected ? const Color(0xFF242424) : Colors.white,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: selected
-                                    ? const Color(0xFF09090B)
-                                    : const Color(0xFF09090B).withValues(alpha: 0.14),
+                                    ? const Color(0xFF242424)
+                                    : const Color(0xFF242424).withValues(alpha: 0.14),
                               ),
                             ),
                             child: Text(
@@ -317,7 +317,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: selected ? Colors.white : const Color(0xFF09090B),
+                                color: selected ? Colors.white : const Color(0xFF242424),
                               ),
                             ),
                           ),
@@ -336,7 +336,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
               itemCount: filteredServices.length,
               separatorBuilder: (_, _) => Container(
                 height: 1,
-                color: const Color(0xFF09090B).withValues(alpha: 0.08),
+                color: const Color(0xFF242424).withValues(alpha: 0.08),
               ),
               itemBuilder: (context, index) {
                 final item = filteredServices[index];
@@ -355,7 +355,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: -0.2,
-                                color: Color(0xFF09090B),
+                                color: Color(0xFF242424),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -390,7 +390,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF09090B),
+                              color: Color(0xFF242424),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -413,7 +413,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                                     vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF09090B),
+                                    color: const Color(0xFF242424),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: const Text(

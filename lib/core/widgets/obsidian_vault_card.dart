@@ -42,7 +42,7 @@ class ObsidianVaultCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF09090B),
+        color: const Color(0xFF242424),
         borderRadius: BorderRadius.circular(32),
         border: Border.all(color: const Color(0xFF27272A)),
       ),

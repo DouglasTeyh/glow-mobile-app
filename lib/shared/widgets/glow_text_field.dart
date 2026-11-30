@@ -44,7 +44,7 @@ class _GlowTextFieldState extends State<GlowTextField> {
     final isDark = theme.brightness == Brightness.dark;
     final hairline = isDark
         ? Colors.white.withValues(alpha: 0.12)
-        : const Color(0xFF09090B).withValues(alpha: 0.12);
+        : const Color(0xFF242424).withValues(alpha: 0.12);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

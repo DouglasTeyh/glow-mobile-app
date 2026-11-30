@@ -66,7 +66,7 @@ class SilkContourPainter extends CustomPainter {
 }
 
 class MonochromeEmblemPainter extends CustomPainter {
-  const MonochromeEmblemPainter({this.color = const Color(0xFF09090B)});
+  const MonochromeEmblemPainter({this.color = const Color(0xFF242424)});
   final Color color;
 
   @override
@@ -189,7 +189,7 @@ class OfficialAppleSignInButton extends StatelessWidget {
         width: 52,
         height: 52,
         decoration: BoxDecoration(
-          color: const Color(0xFF09090B),
+          color: const Color(0xFF242424),
           shape: BoxShape.circle,
           border: Border.all(color: const Color(0xFF27272A), width: 1.0),
           boxShadow: [

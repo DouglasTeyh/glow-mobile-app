@@ -289,7 +289,7 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 14,
-                                  color: Color(0xFF09090B),
+                                  color: Color(0xFF242424),
                                 ),
                               ),
                               const SizedBox(height: 6),

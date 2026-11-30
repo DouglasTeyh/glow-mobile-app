@@ -32,14 +32,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Color get _emailBorderColor =>
       _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFFE4E4E7);
   Color get _emailIconColor =>
-      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFF09090B);
+      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFF242424);
 
   Color get _passwordBgColor =>
       _hasAuthError ? const Color(0xFFFEF2F2) : const Color(0xFFF4F4F5);
   Color get _passwordBorderColor =>
       _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFFE4E4E7);
   Color get _passwordIconColor =>
-      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFF09090B);
+      _hasAuthError ? const Color(0xFFEF4444) : const Color(0xFF242424);
 
   @override
   void dispose() {
@@ -217,7 +217,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0xFF09090B), Color(0xFF18181B)],
+                    colors: [Color(0xFF242424), Color(0xFF18181B)],
                   ),
                 ),
                 child: Stack(
@@ -286,7 +286,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF09090B),
+                            color: Color(0xFF242424),
                             letterSpacing: -0.8,
                           ),
                         ),
@@ -316,7 +316,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF09090B),
+                          color: Color(0xFF242424),
                         ),
                         decoration: InputDecoration(
                           filled: true,
@@ -361,7 +361,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             borderSide: BorderSide(
                               color: _hasAuthError
                                   ? const Color(0xFFEF4444)
-                                  : const Color(0xFF09090B),
+                                  : const Color(0xFF242424),
                               width: 1.5,
                             ),
                           ),
@@ -397,7 +397,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF09090B),
+                          color: Color(0xFF242424),
                         ),
                         decoration: InputDecoration(
                           filled: true,
@@ -461,7 +461,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             borderSide: BorderSide(
                               color: _hasAuthError
                                   ? const Color(0xFFEF4444)
-                                  : const Color(0xFF09090B),
+                                  : const Color(0xFF242424),
                               width: 1.5,
                             ),
                           ),
@@ -502,7 +502,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         ? Icons.check_circle_rounded
                                         : Icons.radio_button_unchecked,
                                     size: 18,
-                                    color: const Color(0xFF09090B),
+                                    color: const Color(0xFF242424),
                                   ),
                                   const SizedBox(width: 6),
                                   const Flexible(
@@ -529,7 +529,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF09090B),
+                                color: Color(0xFF242424),
                               ),
                             ),
                           ),
@@ -549,7 +549,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           height: 54,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF09090B),
+                            color: const Color(0xFF242424),
                             borderRadius: BorderRadius.circular(28),
                           ),
                           alignment: Alignment.center,
@@ -583,7 +583,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onPressed: () => context.push(AppRoutes.onboarding),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(50),
-                          foregroundColor: const Color(0xFF09090B),
+                          foregroundColor: const Color(0xFF242424),
                           side: const BorderSide(
                             color: Color(0xFFE4E4E7),
                             width: 1.0,
@@ -629,7 +629,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF09090B),
+                                    color: Color(0xFF242424),
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),

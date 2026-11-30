@@ -173,7 +173,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF09090B),
+                  color: const Color(0xFF242424),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: colors.outline,

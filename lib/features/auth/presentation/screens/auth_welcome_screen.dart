@@ -11,7 +11,7 @@ class AuthWelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: const Color(0xFF09090B),
+      backgroundColor: const Color(0xFF242424),
       body: Stack(
         children: [
           const Positioned.fill(

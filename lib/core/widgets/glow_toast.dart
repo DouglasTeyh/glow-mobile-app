@@ -57,7 +57,7 @@ abstract final class GlowToast {
         content: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFF09090B),
+            color: const Color(0xFF242424),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: accentColor.withValues(alpha: 0.65),

@@ -740,7 +740,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       fontSize: 22,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: -0.6,
-                                      color: Color(0xFF09090B),
+                                      color: Color(0xFF242424),
                                     ),
                                   ),
                                   SizedBox.shrink(
@@ -769,7 +769,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                         color: const Color(0xFFF3F3F1),
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
-                                          color: const Color(0xFF09090B).withValues(alpha: 0.1),
+                                          color: const Color(0xFF242424).withValues(alpha: 0.1),
                                         ),
                                       ),
                                       child: Row(
@@ -778,7 +778,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                           const Icon(
                                             Icons.location_on_rounded,
                                             size: 14,
-                                            color: Color(0xFF09090B),
+                                            color: Color(0xFF242424),
                                           ),
                                           const SizedBox(width: 5),
                                           Flexible(
@@ -789,7 +789,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                               style: const TextStyle(
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w600,
-                                                color: Color(0xFF09090B),
+                                                color: Color(0xFF242424),
                                               ),
                                             ),
                                           ),
@@ -973,14 +973,32 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       decoration: BoxDecoration(
                                         color: AppColors.obsidianBlack,
                                         borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text(
-                                        'Raio ${_radiusKm.toInt()} km · GPS Ativo',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
+                                        border: Border.all(
+                                          color: const Color(0xFFB8EB0E).withValues(alpha: 0.7),
+                                          width: 1,
                                         ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            width: 7,
+                                            height: 7,
+                                            decoration: const BoxDecoration(
+                                              color: Color(0xFFB8EB0E),
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            'Raio ${_radiusKm.toInt()} km · GPS Ativo',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -1107,20 +1125,20 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   borderSide: BorderSide(
-                                    color: const Color(0xFF09090B).withValues(alpha: 0.12),
+                                    color: const Color(0xFF242424).withValues(alpha: 0.12),
                                     width: 1,
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   borderSide: BorderSide(
-                                    color: const Color(0xFF09090B).withValues(alpha: 0.12),
+                                    color: const Color(0xFF242424).withValues(alpha: 0.12),
                                     width: 1,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(color: Color(0xFF09090B), width: 1.4),
+                                  borderSide: const BorderSide(color: Color(0xFF242424), width: 1.4),
                                 ),
                               ),
                             ),
@@ -1149,13 +1167,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: isSelected
-                                          ? const Color(0xFF09090B)
+                                          ? const Color(0xFFB8EB0E)
                                           : Colors.white,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: isSelected
-                                            ? const Color(0xFF09090B)
-                                            : const Color(0xFF09090B).withValues(alpha: 0.14),
+                                            ? const Color(0xFFB8EB0E)
+                                            : const Color(0xFF242424).withValues(alpha: 0.14),
                                         width: 1.0,
                                       ),
                                     ),
@@ -1165,19 +1183,15 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                         Icon(
                                           icon,
                                           size: 14,
-                                          color: isSelected
-                                              ? Colors.white
-                                              : const Color(0xFF09090B),
+                                          color: const Color(0xFF242424),
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
                                           label,
                                           style: TextStyle(
                                             fontSize: 12.5,
-                                            fontWeight: FontWeight.w600,
-                                            color: isSelected
-                                                ? Colors.white
-                                                : const Color(0xFF09090B),
+                                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                            color: const Color(0xFF242424),
                                             letterSpacing: -0.1,
                                           ),
                                         ),
@@ -1226,7 +1240,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 child: const Icon(
                                   Icons.storefront_outlined,
                                   size: 28,
-                                  color: Color(0xFF09090B),
+                                  color: Color(0xFF242424),
                                 ),
                               ),
                               const SizedBox(height: 18),
@@ -1236,7 +1250,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 16,
-                                  color: Color(0xFF09090B),
+                                  color: Color(0xFF242424),
                                   letterSpacing: -0.3,
                                 ),
                               ),
@@ -1258,7 +1272,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                   height: 48,
                                   padding: const EdgeInsets.symmetric(horizontal: 22),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF09090B),
+                                    color: const Color(0xFF242424),
                                     borderRadius: BorderRadius.circular(24),
                                   ),
                                   alignment: Alignment.center,
@@ -1300,8 +1314,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: isHighlighted
-                                      ? const Color(0xFF09090B)
-                                      : const Color(0xFF09090B).withValues(alpha: 0.12),
+                                      ? const Color(0xFF242424)
+                                      : const Color(0xFF242424).withValues(alpha: 0.12),
                                   width: isHighlighted ? 1.8 : 1.0,
                                 ),
                                 boxShadow: [
@@ -1426,11 +1440,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                           const SizedBox(width: 8),
                                           Container(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 7,
-                                              vertical: 3,
+                                              horizontal: 8,
+                                              vertical: 4,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.obsidianBlack,
+                                              color: const Color(0xFFB8EB0E),
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                             ),
@@ -1440,14 +1454,14 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                                 const Icon(
                                                   Icons.star,
                                                   size: 12,
-                                                  color: Colors.white,
+                                                  color: Color(0xFF242424),
                                                 ),
                                                 const SizedBox(width: 3),
                                                 Text(
                                                   salon['rating'].toString(),
                                                   style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.bold,
+                                                    color: Color(0xFF242424),
+                                                    fontWeight: FontWeight.w800,
                                                     fontSize: 11,
                                                   ),
                                                 ),

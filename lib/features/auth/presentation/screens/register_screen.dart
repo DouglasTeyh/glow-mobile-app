@@ -35,7 +35,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Color get _fieldBorderColor =>
       _hasRegisterError ? const Color(0xFFEF4444) : const Color(0xFFE4E4E7);
   Color get _fieldIconColor =>
-      _hasRegisterError ? const Color(0xFFEF4444) : const Color(0xFF09090B);
+      _hasRegisterError ? const Color(0xFFEF4444) : const Color(0xFF242424);
 
   @override
   void dispose() {
@@ -182,7 +182,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           child: const Center(
                             child: Icon(
                               Icons.chevron_left_rounded,
-                              color: Color(0xFF09090B),
+                              color: Color(0xFF242424),
                               size: 22,
                             ),
                           ),
@@ -198,7 +198,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF09090B),
+                        color: Color(0xFF242424),
                         letterSpacing: -0.8,
                       ),
                     ),
@@ -221,7 +221,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF242424),
                     ),
                     decoration: InputDecoration(
                       filled: true,
@@ -266,7 +266,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         borderSide: BorderSide(
                           color: _hasRegisterError
                               ? const Color(0xFFEF4444)
-                              : const Color(0xFF09090B),
+                              : const Color(0xFF242424),
                               width: 1.5,
                         ),
                       ),
@@ -300,7 +300,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF242424),
                     ),
                     decoration: InputDecoration(
                       filled: true,
@@ -345,7 +345,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         borderSide: BorderSide(
                           color: _hasRegisterError
                               ? const Color(0xFFEF4444)
-                              : const Color(0xFF09090B),
+                              : const Color(0xFF242424),
                           width: 1.5,
                         ),
                       ),
@@ -379,7 +379,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF242424),
                     ),
                     decoration: InputDecoration(
                       filled: true,
@@ -424,7 +424,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         borderSide: BorderSide(
                           color: _hasRegisterError
                               ? const Color(0xFFEF4444)
-                              : const Color(0xFF09090B),
+                              : const Color(0xFF242424),
                           width: 1.5,
                         ),
                       ),
@@ -452,7 +452,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF242424),
                     ),
                     decoration: InputDecoration(
                       filled: true,
@@ -497,7 +497,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         borderSide: BorderSide(
                           color: _hasRegisterError
                               ? const Color(0xFFEF4444)
-                              : const Color(0xFF09090B),
+                              : const Color(0xFF242424),
                           width: 1.5,
                         ),
                       ),
@@ -525,7 +525,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF242424),
                     ),
                     decoration: InputDecoration(
                       filled: true,
@@ -589,7 +589,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         borderSide: BorderSide(
                           color: _hasRegisterError
                               ? const Color(0xFFEF4444)
-                              : const Color(0xFF09090B),
+                              : const Color(0xFF242424),
                           width: 1.5,
                         ),
                       ),
@@ -630,7 +630,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     ? Icons.check_circle_rounded
                                     : Icons.radio_button_unchecked,
                                 size: 18,
-                                color: const Color(0xFF09090B),
+                                color: const Color(0xFF242424),
                               ),
                               const SizedBox(width: 6),
                               const Flexible(
@@ -657,7 +657,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF09090B),
+                            color: Color(0xFF242424),
                           ),
                         ),
                       ),
@@ -671,7 +671,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       height: 54,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF09090B),
+                        color: const Color(0xFF242424),
                         borderRadius: BorderRadius.circular(28),
                       ),
                       alignment: Alignment.center,
@@ -705,7 +705,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     onPressed: () => context.push(AppRoutes.onboarding),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
-                      foregroundColor: const Color(0xFF09090B),
+                      foregroundColor: const Color(0xFF242424),
                       side: const BorderSide(
                         color: Color(0xFFE4E4E7),
                         width: 1.0,
@@ -751,7 +751,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF09090B),
+                                color: Color(0xFF242424),
                                 decoration: TextDecoration.underline,
                               ),
                             ),

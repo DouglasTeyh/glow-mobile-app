@@ -1162,44 +1162,46 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
                                 return GestureDetector(
                                   onTap: () => setState(() => _selectedCategory = label),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 180),
-                                    curve: Curves.easeOutCubic,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? const Color(0xFFB8EB0E)
-                                          : Colors.white,
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
+                                  child: Center(
+                                    child: AnimatedContainer(
+                                      duration: const Duration(milliseconds: 180),
+                                      curve: Curves.easeOutCubic,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 10,
+                                      ),
+                                      decoration: BoxDecoration(
                                         color: isSelected
                                             ? const Color(0xFFB8EB0E)
-                                            : const Color(0xFF242424).withValues(alpha: 0.14),
-                                        width: 1.0,
+                                            : Colors.white,
+                                        borderRadius: BorderRadius.circular(999),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? const Color(0xFFB8EB0E)
+                                              : const Color(0xFF242424).withValues(alpha: 0.14),
+                                          width: 1.0,
+                                        ),
                                       ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          icon,
-                                          size: 14,
-                                          color: const Color(0xFF242424),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          label,
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            icon,
+                                            size: 14,
                                             color: const Color(0xFF242424),
-                                            letterSpacing: -0.1,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            label,
+                                            style: TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                              color: const Color(0xFF242424),
+                                              letterSpacing: -0.1,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 );

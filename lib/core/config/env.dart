@@ -7,7 +7,10 @@ abstract final class Env {
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const pixSandboxKey = String.fromEnvironment('PIX_SANDBOX_KEY');
 
-  static const _rawApiBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const _rawApiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://glow-api-verdant-stone-2553.fly.dev',
+  );
 
   /// Base URL for `glow-api` (no trailing slash).
   /// Override in release/staging via `--dart-define=API_BASE_URL=https://...`.

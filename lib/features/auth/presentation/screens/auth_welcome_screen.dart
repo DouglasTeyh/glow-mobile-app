@@ -67,23 +67,20 @@ class AuthWelcomeScreen extends ConsumerWidget {
                     onTap: () => context.go(AppRoutes.login),
                     borderRadius: BorderRadius.circular(28),
                     child: Container(
-                      height: 54,
+                      height: 60,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: const Color(0xFFB8EB0E),
                         borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.35),
-                        ),
                       ),
                       alignment: Alignment.center,
                       child: const Text(
                         'Entrar',
                         style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
+                          color: Color(0xFF242424),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.3,
                         ),
                       ),
                     ),

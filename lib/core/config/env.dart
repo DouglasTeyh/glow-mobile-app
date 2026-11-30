@@ -1,7 +1,27 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 abstract final class Env {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const pixSandboxKey = String.fromEnvironment('PIX_SANDBOX_KEY');
+
+  static const _rawApiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  /// Base URL for `glow-api` (no trailing slash).
+  /// Override in release/staging via `--dart-define=API_BASE_URL=https://...`.
+  static String get apiBaseUrl {
+    if (_rawApiBaseUrl.isNotEmpty) {
+      return _rawApiBaseUrl.endsWith('/')
+          ? _rawApiBaseUrl.substring(0, _rawApiBaseUrl.length - 1)
+          : _rawApiBaseUrl;
+    }
+    if (!kIsWeb && Platform.isAndroid) {
+      return 'http://10.0.2.2:8000';
+    }
+    return 'http://127.0.0.1:8000';
+  }
 
   static bool get hasSupabaseConfig =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

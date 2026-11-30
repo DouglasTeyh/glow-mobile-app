@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/config/env.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../data/services/social_auth_service.dart';
 import '../providers/auth_providers.dart';
@@ -94,7 +95,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     try {
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
-      final req = await client.postUrl(Uri.parse('http://127.0.0.1:8000/api/v1/auth/register'));
+      final req = await client.postUrl(Uri.parse('${Env.apiBaseUrl}/api/v1/auth/register'));
       req.headers.contentType = ContentType.json;
       req.write(jsonEncode({
         'fullName': name,

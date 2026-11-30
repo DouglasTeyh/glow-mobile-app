@@ -1,6 +1,6 @@
 import 'dart:convert';
+import '../../../../core/config/env.dart';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../presentation/providers/auth_providers.dart';
@@ -8,11 +8,7 @@ import '../../presentation/providers/auth_providers.dart';
 class SocialAuthService {
   bool _initialized = false;
 
-  static String get baseUrl {
-    if (kIsWeb) return 'http://127.0.0.1:8000';
-    if (Platform.isAndroid) return 'http://10.0.2.2:8000';
-    return 'http://127.0.0.1:8000';
-  }
+  static String get baseUrl => Env.apiBaseUrl;
 
   Future<void> _ensureInitialized() async {
     if (!_initialized) {

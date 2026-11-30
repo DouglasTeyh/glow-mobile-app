@@ -20,5 +20,5 @@ final calculateCheckoutQuoteProvider = Provider<CalculateCheckoutQuote>(
 );
 
 final glowApiPaymentDataSourceProvider = Provider<GlowApiPaymentDataSource>(
-  (ref) => const GlowApiPaymentDataSource(),
+  (ref) => GlowApiPaymentDataSource(),
 );

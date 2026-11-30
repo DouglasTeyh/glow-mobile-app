@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/config/env.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/animated_background_carousel.dart';
 import '../../data/services/social_auth_service.dart';
@@ -94,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     try {
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
-      final req = await client.postUrl(Uri.parse('http://127.0.0.1:8000/api/v1/auth/login'));
+      final req = await client.postUrl(Uri.parse('${Env.apiBaseUrl}/api/v1/auth/login'));
       req.headers.contentType = ContentType.json;
       req.write(jsonEncode({'email': email, 'password': pass}));
       final res = await req.close();

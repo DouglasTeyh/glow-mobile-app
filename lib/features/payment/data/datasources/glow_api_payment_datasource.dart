@@ -1,12 +1,13 @@
 import 'dart:convert';
+import '../../../../core/config/env.dart';
 import 'dart:io';
 
 import '../../domain/entities/checkout_quote.dart';
 
 class GlowApiPaymentDataSource {
-  const GlowApiPaymentDataSource({
-    this.baseUrl = 'http://127.0.0.1:8000/api/v1',
-  });
+  GlowApiPaymentDataSource({
+    String? baseUrl,
+  }) : baseUrl = baseUrl ?? '${Env.apiBaseUrl}/api/v1';
 
   final String baseUrl;
 

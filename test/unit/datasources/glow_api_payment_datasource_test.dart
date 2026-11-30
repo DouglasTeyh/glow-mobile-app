@@ -110,7 +110,7 @@ void main() {
     });
 
     test('retorna null graciosamente quando backend estiver offline', () async {
-      final dataSource = const GlowApiPaymentDataSource(baseUrl: 'http://127.0.0.1:59999/api/v1');
+      final dataSource = GlowApiPaymentDataSource(baseUrl: 'http://127.0.0.1:59999/api/v1');
       final quote = await dataSource.fetchQuote(totalServiceCents: 5000);
       expect(quote, isNull);
 

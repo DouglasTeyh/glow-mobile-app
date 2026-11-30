@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../../core/config/env.dart';
 import 'dart:io';
 
 import '../../../../core/database/app_database.dart';
@@ -8,10 +9,10 @@ class FinancialRemoteDataSource {
   final AppDatabase db;
   final String baseUrl;
 
-  const FinancialRemoteDataSource({
+  FinancialRemoteDataSource({
     required this.db,
-    this.baseUrl = 'http://127.0.0.1:8000',
-  });
+    String? baseUrl,
+  }) : baseUrl = baseUrl ?? Env.apiBaseUrl;
 
   Future<OwnerDashboardSummary> fetchOwnerDashboard(String establishmentId) async {
     try {

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import '../../../../core/config/env.dart';
 import '../../../../shared/widgets/glow_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +18,7 @@ import '../../../../shared/widgets/glow_button.dart';
 final pendingEstablishmentsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   try {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
-    final req = await client.getUrl(Uri.parse('http://127.0.0.1:8000/api/v1/admin/establishments/pending'));
+    final req = await client.getUrl(Uri.parse('${Env.apiBaseUrl}/api/v1/admin/establishments/pending'));
     final res = await req.close();
     if (res.statusCode == 200) {
       final body = await res.transform(utf8.decoder).join();
@@ -82,7 +83,7 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
     try {
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
       final req = await client.patchUrl(
-        Uri.parse('http://127.0.0.1:8000/api/v1/admin/establishments/$estId/approve'),
+        Uri.parse('${Env.apiBaseUrl}/api/v1/admin/establishments/$estId/approve'),
       );
       final res = await req.close();
       if (res.statusCode == 200) {
@@ -134,7 +135,7 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
     try {
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
       final req = await client.patchUrl(
-        Uri.parse('http://127.0.0.1:8000/api/v1/admin/establishments/$estId/reject'),
+        Uri.parse('${Env.apiBaseUrl}/api/v1/admin/establishments/$estId/reject'),
       );
       await req.close();
     } catch (_) {}

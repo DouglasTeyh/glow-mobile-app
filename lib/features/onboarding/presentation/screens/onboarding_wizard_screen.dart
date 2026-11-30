@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../../core/config/env.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,7 +193,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
 
     try {
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
-      final req = await client.postUrl(Uri.parse('http://127.0.0.1:8000/api/v1/establishments/onboarding'));
+      final req = await client.postUrl(Uri.parse('${Env.apiBaseUrl}/api/v1/establishments/onboarding'));
       req.headers.contentType = ContentType.json;
       req.write(jsonEncode(payload));
       final res = await req.close();

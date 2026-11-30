@@ -79,7 +79,7 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     final isDarkMode = themeMode == ThemeMode.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F7),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(

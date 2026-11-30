@@ -35,37 +35,34 @@ class FloatingCapsuleDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bg = Theme.of(context).scaffoldBackgroundColor;
     return Align(
       alignment: Alignment.bottomCenter,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          if (isVisible)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 145,
-              child: IgnorePointer(
-                child: ShaderMask(
-                  shaderCallback: (rect) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.0, 0.58, 1.0],
-                    colors: [Colors.transparent, Colors.black, Colors.black],
-                  ).createShader(rect),
-                  blendMode: BlendMode.dstIn,
+      child: SizedBox(
+        width: double.infinity,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            if (isVisible)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 140,
+                child: IgnorePointer(
                   child: ClipRect(
                     child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                       child: Container(
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.55, 1.0],
                             colors: [
-                              Color(0x00F7F7F7),
-                              Color(0xCCFFFFFF),
+                              bg.withValues(alpha: 0.0),
+                              bg.withValues(alpha: 0.75),
+                              bg.withValues(alpha: 0.96),
                             ],
                           ),
                         ),
@@ -74,7 +71,6 @@ class FloatingCapsuleDock extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
           SafeArea(
         top: false,
         bottom: false,
@@ -132,7 +128,8 @@ class FloatingCapsuleDock extends StatelessWidget {
           ),
         ),
         ),
-        ],
+          ],
+        ),
       ),
     );
   }

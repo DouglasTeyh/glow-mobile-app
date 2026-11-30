@@ -71,13 +71,13 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
         : _catalogServices.where((s) => s.category == _selectedCategory).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F8),
+      backgroundColor: const Color(0xFFF7F7F7),
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
             elevation: 0,
-            backgroundColor: const Color(0xFFF9F9F8),
+            backgroundColor: const Color(0xFFF7F7F7),
             surfaceTintColor: Colors.transparent,
             leading: Semantics(
               label: 'Voltar para a busca de salões',
@@ -91,12 +91,12 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
               ),
             ),
             title: Text(
-              salon.name.toUpperCase(),
+              salon.name,
               style: const TextStyle(
                 color: Color(0xFF242424),
-                fontSize: 12,
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 1.6,
+                letterSpacing: -0.3,
               ),
             ),
             centerTitle: true,
@@ -406,22 +406,22 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                                       .selectService(item);
                                   context.go(AppRoutes.service);
                                 },
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(12),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
+                                    horizontal: 16,
+                                    vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF242424),
-                                    borderRadius: BorderRadius.circular(8),
+                                    color: const Color(0xFFB8EB0E),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: const Text(
                                     'Agendar',
                                     style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF242424),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),

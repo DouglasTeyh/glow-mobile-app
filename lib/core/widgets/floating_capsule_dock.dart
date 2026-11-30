@@ -45,25 +45,29 @@ class FloatingCapsuleDock extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             opacity: isVisible ? 1.0 : 0.0,
             child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(6),
+              margin: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: const Color(0xFF242424),
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(38),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.14),
                   width: 1,
                 ),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (int i = 0; i < items.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    _CapsuleItem(
-                      item: items[i],
-                      isSelected: currentIndex == i,
-                      onTap: () => onTap(i),
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      flex: currentIndex == i ? 2 : 1,
+                      child: _CapsuleItem(
+                        item: items[i],
+                        isSelected: currentIndex == i,
+                        onTap: () => onTap(i),
+                      ),
                     ),
                   ],
                 ],
@@ -116,16 +120,16 @@ class _CapsuleItemState extends State<_CapsuleItem> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
-              height: 48,
+              height: 58,
               padding: EdgeInsets.symmetric(
                 horizontal: widget.isSelected ? 18 : 0,
               ),
-              constraints: const BoxConstraints(minWidth: 48),
+              constraints: const BoxConstraints(minWidth: 58),
               decoration: BoxDecoration(
                 color: widget.isSelected
                     ? const Color(0xFFB8EB0E)
                     : const Color(0xFF2E2E2E),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(29),
                 border: Border.all(
                   color: widget.isSelected
                       ? const Color(0xFFB8EB0E)
@@ -143,20 +147,22 @@ class _CapsuleItemState extends State<_CapsuleItem> {
                     color: widget.isSelected
                         ? const Color(0xFF242424)
                         : const Color(0xFFA1A1AA),
-                    size: 20,
+                    size: 24,
                   ),
                   if (widget.isSelected) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      widget.item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF242424),
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                        height: 1.1,
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        widget.item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF242424),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                          height: 1.1,
+                        ),
                       ),
                     ),
                   ] else

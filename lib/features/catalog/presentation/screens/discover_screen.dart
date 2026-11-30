@@ -1091,7 +1091,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           SizedBox(
-                            height: 46,
+                            height: 54,
                             child: TextField(
                               controller: _searchController,
                               onChanged: (_) => setState(() {}),
@@ -1145,10 +1145,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ),
                           const SizedBox(height: 10),
                           SizedBox(
-                            height: 36,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: _categories.length,
+                            height: 42,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(21),
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                padding: const EdgeInsets.only(right: 4),
+                                itemCount: _categories.length,
                               separatorBuilder: (_, _) => const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final cat = _categories[index];
@@ -1202,6 +1205,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               },
                             ),
                           ),
+                        ),
                         ],
                       ),
                     ),

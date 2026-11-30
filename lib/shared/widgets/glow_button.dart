@@ -69,7 +69,7 @@ class _GlowButtonState extends State<GlowButton> {
             ],
           );
 
-    final minSize = Size(widget.fullWidth ? double.infinity : 48, 52);
+    final minSize = Size(widget.fullWidth ? double.infinity : 56, 60);
 
     return Semantics(
       button: true,

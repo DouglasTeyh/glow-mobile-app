@@ -104,8 +104,8 @@ class _GlowTextFieldState extends State<GlowTextField> {
             filled: true,
             fillColor: isDark ? const Color(0xFF151517) : const Color(0xFFFAFAFA),
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 18,
-              vertical: 16,
+              horizontal: 20,
+              vertical: 20,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),

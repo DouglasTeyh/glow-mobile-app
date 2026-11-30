@@ -97,12 +97,20 @@ class _AnimatedBackgroundCarouselState extends State<AnimatedBackgroundCarousel>
                   ],
                 );
               },
-              child: Image.asset(
-                widget.images[_currentIndex],
-                key: ValueKey<String>(widget.images[_currentIndex]),
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.matrix(<double>[
+                  0.2126, 0.7152, 0.0722, 0, 0,
+                  0.2126, 0.7152, 0.0722, 0, 0,
+                  0.2126, 0.7152, 0.0722, 0, 0,
+                  0, 0, 0, 1, 0,
+                ]),
+                child: Image.asset(
+                  widget.images[_currentIndex],
+                  key: ValueKey<String>(widget.images[_currentIndex]),
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
               ),
             ),
           ),

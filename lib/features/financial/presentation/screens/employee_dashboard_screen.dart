@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/glow_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -65,7 +66,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
           gradient: AppColors.stationaryGradient,
         ),
         child: dashboardAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const GlowSkeletonList(),
         error: (err, _) => Center(child: Text('Erro ao carregar dados: $err')),
         data: (data) => SafeArea(
           child: SingleChildScrollView(

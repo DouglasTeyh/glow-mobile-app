@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/glow_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -177,7 +178,7 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
       ),
       body: SafeArea(
         child: asyncPending.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const GlowSkeletonList(),
           error: (err, _) => Center(child: Text('Erro: $err')),
           data: (list) {
             if (list.isEmpty) {

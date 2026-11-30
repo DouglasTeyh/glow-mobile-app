@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/widgets/offline_reservations_gate.dart';
 import 'router/app_router.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
@@ -40,7 +41,9 @@ class GlowApp extends ConsumerWidget {
                   isDark ? Brightness.light : Brightness.dark,
               systemNavigationBarDividerColor: Colors.transparent,
             ),
-            child: child ?? const SizedBox.shrink(),
+            child: OfflineReservationsGate(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },

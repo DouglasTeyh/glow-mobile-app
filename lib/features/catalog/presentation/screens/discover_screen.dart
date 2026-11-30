@@ -836,7 +836,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ),
                             ],
                           ),
-                          if (isOffline) ...[
+                          if (false && isOffline) ...[
                             const SizedBox(height: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(

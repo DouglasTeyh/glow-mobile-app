@@ -16,6 +16,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/config/env.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
@@ -754,8 +755,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
-                                      'Olá, Douglas',
+                                    Text(
+                                      'Olá, ${ref.watch(authActiveUserProfileProvider)?.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'Visitante'}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 class FloatingCapsuleDockItem {
@@ -34,7 +36,45 @@ class FloatingCapsuleDock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.bottomCenter,
-      child: SafeArea(
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          if (isVisible)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 145,
+              child: IgnorePointer(
+                child: ShaderMask(
+                  shaderCallback: (rect) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.0, 0.58, 1.0],
+                    colors: [Colors.transparent, Colors.black, Colors.black],
+                  ).createShader(rect),
+                  blendMode: BlendMode.dstIn,
+                  child: ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0x00F7F7F7),
+                              Color(0xCCFFFFFF),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          SafeArea(
         top: false,
         bottom: false,
         child: AnimatedSlide(
@@ -84,6 +124,8 @@ class FloatingCapsuleDock extends StatelessWidget {
             ),
           ),
         ),
+        ),
+        ],
       ),
     );
   }

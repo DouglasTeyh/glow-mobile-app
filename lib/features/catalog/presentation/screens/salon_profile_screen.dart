@@ -406,7 +406,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                                       .selectService(item);
                                   context.go(AppRoutes.service);
                                 },
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(999),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
@@ -414,7 +414,7 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFB8EB0E),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: const Text(
                                     'Agendar',

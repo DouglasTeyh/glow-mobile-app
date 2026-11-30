@@ -237,10 +237,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             context.go(AppRoutes.welcome);
                           }
                         },
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(26),
                         child: Container(
-                          width: 40,
-                          height: 40,
+                          width: 52,
+                          height: 52,
                           decoration: BoxDecoration(
                             color: const Color(0xFF242424).withValues(alpha: 0.65),
                             shape: BoxShape.circle,
@@ -250,36 +250,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           child: const Center(
                             child: Icon(
-                              Icons.chevron_left_rounded,
+                              Icons.close_rounded,
                               color: Colors.white,
-                              size: 22,
+                              size: 24,
                             ),
                           ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF242424).withValues(alpha: 0.65),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.22),
-                          ),
-                        ),
-                        child: const Text(
-                          'G L O W',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 4.0,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 40),
                     ],
                   ),
                 ),

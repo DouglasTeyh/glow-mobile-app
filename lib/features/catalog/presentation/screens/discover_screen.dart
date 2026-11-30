@@ -1085,14 +1085,16 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   flexibleSpace: FlexibleSpaceBar(
                     background: Container(
                       color: Colors.transparent,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SizedBox(
-                            height: 54,
-                            child: TextField(
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: SizedBox(
+                              height: 54,
+                              child: TextField(
                               controller: _searchController,
                               onChanged: (_) => setState(() {}),
                               style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
@@ -1143,15 +1145,14 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ),
                             ),
                           ),
+                          ),
                           const SizedBox(height: 10),
                           SizedBox(
                             height: 64,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(32),
-                              child: ListView.separated(
-                                scrollDirection: Axis.horizontal,
-                                padding: const EdgeInsets.only(right: 4),
-                                itemCount: _categories.length,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              itemCount: _categories.length,
                               separatorBuilder: (_, _) => const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final cat = _categories[index];
@@ -1205,7 +1206,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               },
                             ),
                           ),
-                        ),
                         ],
                       ),
                     ),

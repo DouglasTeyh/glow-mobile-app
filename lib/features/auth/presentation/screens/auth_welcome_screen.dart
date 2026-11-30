@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../widgets/auth_design_primitives.dart';
+import '../../../../shared/widgets/animated_background_carousel.dart';
 
 class AuthWelcomeScreen extends ConsumerWidget {
   const AuthWelcomeScreen({super.key});
@@ -15,7 +15,7 @@ class AuthWelcomeScreen extends ConsumerWidget {
       body: Stack(
         children: [
           const Positioned.fill(
-            child: CustomPaint(painter: SilkContourPainter()),
+            child: AnimatedBackgroundCarousel(),
           ),
           SafeArea(
             child: Padding(

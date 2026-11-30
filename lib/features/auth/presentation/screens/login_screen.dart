@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/widgets/glow_toast.dart';
+import '../../../../shared/widgets/animated_background_carousel.dart';
 import '../../data/services/social_auth_service.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_design_primitives.dart';
@@ -223,7 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Stack(
                   children: [
                     const Positioned.fill(
-                      child: CustomPaint(painter: SilkContourPainter()),
+                      child: AnimatedBackgroundCarousel(),
                     ),
                     SafeArea(
                       child: Padding(

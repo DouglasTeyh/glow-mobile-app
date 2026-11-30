@@ -36,7 +36,7 @@ class FloatingCapsuleDock extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.only(bottom: 8),
+        bottom: false,
         child: AnimatedSlide(
           duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
@@ -45,7 +45,7 @@ class FloatingCapsuleDock extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             opacity: isVisible ? 1.0 : 0.0,
             child: Container(
-              margin: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+              margin: const EdgeInsets.fromLTRB(22, 0, 22, 22),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: const Color(0xFF242424),

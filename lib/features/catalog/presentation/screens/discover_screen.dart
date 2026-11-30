@@ -1145,9 +1145,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ),
                           const SizedBox(height: 10),
                           SizedBox(
-                            height: 42,
+                            height: 50,
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(21),
+                              borderRadius: BorderRadius.circular(25),
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 padding: const EdgeInsets.only(right: 4),

@@ -45,7 +45,7 @@ class FloatingCapsuleDock extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             opacity: isVisible ? 1.0 : 0.0,
             child: Container(
-              margin: const EdgeInsets.fromLTRB(22, 0, 22, 22),
+              margin: const EdgeInsets.fromLTRB(28, 0, 28, 28),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: const Color(0xFF242424),
@@ -56,19 +56,28 @@ class FloatingCapsuleDock extends StatelessWidget {
                 ),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   for (int i = 0; i < items.length; i++) ...[
                     if (i > 0) const SizedBox(width: 8),
-                    Expanded(
-                      flex: currentIndex == i ? 2 : 1,
-                      child: _CapsuleItem(
-                        item: items[i],
-                        isSelected: currentIndex == i,
-                        onTap: () => onTap(i),
+                    if (currentIndex == i)
+                      Flexible(
+                        child: _CapsuleItem(
+                          item: items[i],
+                          isSelected: true,
+                          onTap: () => onTap(i),
+                        ),
+                      )
+                    else
+                      SizedBox(
+                        width: 58,
+                        height: 58,
+                        child: _CapsuleItem(
+                          item: items[i],
+                          isSelected: false,
+                          onTap: () => onTap(i),
+                        ),
                       ),
-                    ),
                   ],
                 ],
               ),

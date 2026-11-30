@@ -53,7 +53,7 @@ class AuthWelcomeScreen extends ConsumerWidget {
                   ),
                   const Spacer(),
                   const Text(
-                    'O melhor app\npara a sua\nbeleza & estilo',
+                    'Para sua\nbeleza & estilo',
                     style: TextStyle(
                       fontSize: 38,
                       fontWeight: FontWeight.w800,
@@ -62,7 +62,7 @@ class AuthWelcomeScreen extends ConsumerWidget {
                       letterSpacing: -1.0,
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 24),
                   InkWell(
                     onTap: () => context.go(AppRoutes.login),
                     borderRadius: BorderRadius.circular(28),

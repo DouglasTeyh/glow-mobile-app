@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -207,6 +208,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         children: [
           const Positioned.fill(
             child: AnimatedBackgroundCarousel(),
+          ),
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                color: const Color(0xFF242424).withValues(alpha: 0.72),
+              ),
+            ),
           ),
           SafeArea(
             bottom: false,

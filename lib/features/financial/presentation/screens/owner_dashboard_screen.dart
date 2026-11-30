@@ -120,7 +120,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ObsidianVaultCard(
-          title: summary.establishmentName.toUpperCase(),
+          title: summary.establishmentName,
           subtitle: 'CONTA DIGITAL PJ ASAAS',
           badgeText: 'ESCROW GLOW ATIVO',
           balanceLabel: 'LÍQUIDO DA EMPRESA',

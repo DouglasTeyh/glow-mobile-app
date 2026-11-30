@@ -48,7 +48,7 @@ class FloatingCapsuleDock extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFF09090B),
+                color: const Color(0xFF242424),
                 borderRadius: BorderRadius.circular(32),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.14),
@@ -123,12 +123,12 @@ class _CapsuleItemState extends State<_CapsuleItem> {
               constraints: const BoxConstraints(minWidth: 48),
               decoration: BoxDecoration(
                 color: widget.isSelected
-                    ? Colors.white
-                    : const Color(0xFF151517),
+                    ? const Color(0xFFB8EB0E)
+                    : const Color(0xFF2E2E2E),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: widget.isSelected
-                      ? Colors.white
+                      ? const Color(0xFFB8EB0E)
                       : Colors.white.withValues(alpha: 0.08),
                   width: 1,
                 ),
@@ -141,7 +141,7 @@ class _CapsuleItemState extends State<_CapsuleItem> {
                   Icon(
                     widget.item.icon,
                     color: widget.isSelected
-                        ? const Color(0xFF09090B)
+                        ? const Color(0xFF242424)
                         : const Color(0xFFA1A1AA),
                     size: 20,
                   ),
@@ -152,9 +152,9 @@ class _CapsuleItemState extends State<_CapsuleItem> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF09090B),
+                        color: Color(0xFF242424),
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.2,
                         height: 1.1,
                       ),

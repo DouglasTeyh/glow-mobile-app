@@ -11,19 +11,19 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final foreground = isDark ? AppColors.pureWhite : AppColors.obsidianBlack;
-    final background = isDark ? AppColors.obsidianBlack : AppColors.pureWhite;
-    final surface = isDark ? const Color(0xFF151517) : const Color(0xFFF3F3F1);
+    final foreground = isDark ? AppColors.canvasWhite : AppColors.obsidianBlack;
+    final background = isDark ? AppColors.obsidianBlack : AppColors.canvasWhite;
+    final surface = isDark ? const Color(0xFF2E2E2E) : AppColors.surfacePlatinum;
     final outline = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : const Color(0xFF09090B).withValues(alpha: 0.10);
+        ? Colors.white.withValues(alpha: 0.14)
+        : AppColors.obsidianBlack.withValues(alpha: 0.10);
 
     final colorScheme = ColorScheme(
       brightness: brightness,
-      primary: foreground,
-      onPrimary: background,
-      secondary: foreground,
-      onSecondary: background,
+      primary: AppColors.obsidianBlack,
+      onPrimary: AppColors.canvasWhite,
+      secondary: AppColors.limeAccent,
+      onSecondary: AppColors.obsidianBlack,
       error: AppColors.error,
       onError: AppColors.pureWhite,
       surface: surface,
@@ -31,9 +31,9 @@ abstract final class AppTheme {
       outline: outline,
       outlineVariant: outline,
       surfaceContainerHighest: isDark
-          ? const Color(0xFF1C1D20)
-          : const Color(0xFFF4F4F5),
-      onSurfaceVariant: isDark ? AppColors.silver : const Color(0xFF3F3F46),
+          ? const Color(0xFF333333)
+          : AppColors.canvasAlabaster,
+      onSurfaceVariant: isDark ? AppColors.silver : const Color(0xFF52525B),
     );
 
     final base = ThemeData(

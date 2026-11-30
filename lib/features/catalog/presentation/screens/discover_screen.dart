@@ -767,7 +767,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       padding: const EdgeInsets.symmetric(horizontal: 12),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFF3F3F1),
-                                        borderRadius: BorderRadius.circular(20),
+                                        borderRadius: BorderRadius.circular(999),
                                         border: Border.all(
                                           color: const Color(0xFF242424).withValues(alpha: 0.1),
                                         ),
@@ -1173,7 +1173,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       color: isSelected
                                           ? const Color(0xFFB8EB0E)
                                           : Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
+                                      borderRadius: BorderRadius.circular(999),
                                       border: Border.all(
                                         color: isSelected
                                             ? const Color(0xFFB8EB0E)

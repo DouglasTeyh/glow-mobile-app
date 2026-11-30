@@ -182,14 +182,12 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(color: outline, thickness: 1.0),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 50),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          minimumSize: const Size(64, 56),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           backgroundColor: foreground,
           foregroundColor: background,
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: const StadiumBorder(),
           textStyle: textTheme.labelLarge?.copyWith(
             letterSpacing: -0.1,
             fontWeight: FontWeight.w600,
@@ -198,13 +196,11 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 50),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          minimumSize: const Size(64, 56),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           foregroundColor: foreground,
           side: BorderSide(color: outline, width: 1.0),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: const StadiumBorder(),
           textStyle: textTheme.labelLarge?.copyWith(
             letterSpacing: -0.1,
             fontWeight: FontWeight.w600,

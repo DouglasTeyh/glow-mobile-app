@@ -18,8 +18,9 @@ class AuthWelcomeScreen extends ConsumerWidget {
             child: AnimatedBackgroundCarousel(),
           ),
           SafeArea(
+            bottom: false,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -85,7 +86,7 @@ class AuthWelcomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 8),
                   Center(
                     child: TextButton(
                       onPressed: () => context.push(AppRoutes.register),
@@ -100,7 +101,6 @@ class AuthWelcomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
                 ],
               ),
             ),

@@ -1251,7 +1251,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ),
                               const SizedBox(height: 18),
                               const Text(
-                                'Nenhum estabelecimento ativo na região',
+                                'Nenhum estabelecimento encontrado',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
@@ -1262,7 +1262,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                'Cadastre o primeiro salão ou barbearia e aprove no painel SuperAdmin para operar no mapa.',
+                                'Ainda não encontramos estabelecimentos para essa busca ou categoria neste raio. Tente outra categoria ou amplie sua região.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Color(0xFF71717A),
@@ -1272,20 +1272,25 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ),
                               const SizedBox(height: 22),
                               InkWell(
-                                onTap: () => context.push(AppRoutes.onboarding),
-                                borderRadius: BorderRadius.circular(24),
+                                onTap: () {
+                                  setState(() {
+                                    _selectedCategory = 'Todos';
+                                    _searchController.clear();
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(999),
                                 child: Container(
                                   height: 48,
-                                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                                  padding: const EdgeInsets.symmetric(horizontal: 24),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF242424),
-                                    borderRadius: BorderRadius.circular(24),
+                                    color: const Color(0xFFB8EB0E),
+                                    borderRadius: BorderRadius.circular(999),
                                   ),
                                   alignment: Alignment.center,
                                   child: const Text(
-                                    'Cadastrar Estabelecimento Agora',
+                                    'Limpar filtros',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: Color(0xFF242424),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 0.2,

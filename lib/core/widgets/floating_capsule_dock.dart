@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class FloatingCapsuleDockItem {
   final IconData icon;
@@ -105,7 +106,10 @@ class FloatingCapsuleDock extends StatelessWidget {
                         child: _CapsuleItem(
                           item: items[i],
                           isSelected: true,
-                          onTap: () => onTap(i),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onTap(i);
+                          },
                         ),
                       )
                     else
@@ -115,7 +119,10 @@ class FloatingCapsuleDock extends StatelessWidget {
                         child: _CapsuleItem(
                           item: items[i],
                           isSelected: false,
-                          onTap: () => onTap(i),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onTap(i);
+                          },
                         ),
                       ),
                   ],

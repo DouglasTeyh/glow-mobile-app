@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/config/env.dart';
+import '../../../../core/services/glow_notification_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/animated_background_carousel.dart';
 import '../../data/services/social_auth_service.dart';
@@ -67,7 +68,118 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.read(authActiveUserProfileProvider.notifier).state = profile;
     ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
     ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
+    final firstName = profile.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'você';
+    await GlowNotificationService.showWelcomeNotification(firstName);
+    if (!mounted) return;
+    if (profile.cpfCnpj.isEmpty || profile.phone.isEmpty) {
+      await _promptCompleteProfile(profile);
+    }
+    if (!mounted) return;
     context.go(AppRoutes.discover);
+  }
+
+  Future<void> _promptCompleteProfile(AuthUserProfile profile) async {
+    final cpfCtrl = TextEditingController(text: profile.cpfCnpj);
+    final phoneCtrl = TextEditingController(text: profile.phone);
+    await showModalBottomSheet<void>(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFFF7F7F7),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          24 + MediaQuery.viewInsetsOf(ctx).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Conclua seu cadastro',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF242424),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Informe seu CPF e telefone para liberar agendamentos e Pix.',
+              style: TextStyle(fontSize: 13, color: Color(0xFF71717A)),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: cpfCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'CPF',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: phoneCtrl,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                labelText: 'Telefone / WhatsApp',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            InkWell(
+              onTap: () {
+                final updated = AuthUserProfile(
+                  userId: profile.userId,
+                  fullName: profile.fullName,
+                  email: profile.email,
+                  cpfCnpj: cpfCtrl.text.trim(),
+                  phone: phoneCtrl.text.trim(),
+                  role: profile.role,
+                  establishmentId: profile.establishmentId,
+                  employeeId: profile.employeeId,
+                  mustChangePassword: profile.mustChangePassword,
+                  token: profile.token,
+                );
+                ref.read(authActiveUserProfileProvider.notifier).state = updated;
+                Navigator.of(ctx).pop();
+              },
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: 54,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFB8EB0E),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                alignment: Alignment.center,
+                child: const Text(
+                  'Salvar e continuar',
+                  style: TextStyle(
+                    color: Color(0xFF242424),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _handleAppleLogin() async {
@@ -84,6 +196,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.read(authActiveUserProfileProvider.notifier).state = profile;
     ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
     ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
+    final firstName = profile.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'você';
+    await GlowNotificationService.showWelcomeNotification(firstName);
+    if (!mounted) return;
+    if (profile.cpfCnpj.isEmpty || profile.phone.isEmpty) {
+      await _promptCompleteProfile(profile);
+    }
+    if (!mounted) return;
     context.go(AppRoutes.discover);
   }
 

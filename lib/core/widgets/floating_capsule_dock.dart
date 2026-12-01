@@ -87,7 +87,10 @@ class FloatingCapsuleDock extends StatelessWidget {
                   width: 1,
                 ),
               ),
-              child: Row(
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (int i = 0; i < items.length; i++) ...[
@@ -118,6 +121,7 @@ class FloatingCapsuleDock extends StatelessWidget {
                       ),
                   ],
                 ],
+              ),
               ),
             ),
           ),

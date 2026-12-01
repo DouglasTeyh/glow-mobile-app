@@ -429,18 +429,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         InkWell(
                           onTap: () {
                             setState(() {
-                              _currentAddress = 'Localização Atual (GPS)';
-                              _currentCity = 'Palmares, PE';
-                              _currentLocation = const LatLng(
-                                -8.6833,
-                                -35.5922,
-                              );
                               _radiusKm = tempRadius;
                             });
-                            if (_showMap) {
-                              _mapController.move(_currentLocation, 14.5);
-                            }
                             Navigator.pop(modalContext);
+                            _initRealGps();
                           },
                           borderRadius: BorderRadius.circular(12),
                           child: Container(

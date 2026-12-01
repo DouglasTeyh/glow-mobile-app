@@ -79,8 +79,12 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     final themeMode = ref.watch(themeModeProvider);
     final isDarkMode = themeMode == ThemeMode.dark;
 
+    final cardColor = isDarkMode ? const Color(0xFF2E2E2E) : Colors.white;
+    final textPrimary = isDarkMode ? const Color(0xFFF7F7F7) : const Color(0xFF242424);
+    final borderCol = textPrimary.withValues(alpha: 0.08);
+
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: isDarkMode ? const Color(0xFF242424) : const Color(0xFFF7F7F7),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(

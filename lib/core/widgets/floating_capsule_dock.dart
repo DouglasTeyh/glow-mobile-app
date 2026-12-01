@@ -40,15 +40,12 @@ class FloatingCapsuleDock extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: SizedBox(
         width: double.infinity,
+        height: 180,
         child: Stack(
           alignment: Alignment.bottomCenter,
           children: [
             if (isVisible)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 200,
+              Positioned.fill(
                 child: IgnorePointer(
                   child: Container(
                     decoration: BoxDecoration(

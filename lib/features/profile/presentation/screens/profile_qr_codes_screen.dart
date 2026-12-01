@@ -61,7 +61,9 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     final email = user?.email.isNotEmpty == true
         ? user!.email
         : 'sem-email@glow.app';
-    const cpf = '000.000.000-00';
+    final cpf = user?.cpfCnpj.isNotEmpty == true
+        ? user!.cpfCnpj
+        : '000.000.000-00';
     final role = user?.role ?? 'CLIENT';
     final isStaffOrOwner =
         role == 'OWNER' ||

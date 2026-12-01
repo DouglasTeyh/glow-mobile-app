@@ -28,6 +28,8 @@ abstract final class GlowNotificationService {
       const details = NotificationDetails(
         iOS: DarwinNotificationDetails(
           presentAlert: true,
+          presentBanner: true,
+          presentList: true,
           presentBadge: true,
           presentSound: true,
         ),

@@ -75,12 +75,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.read(authActiveUserProfileProvider.notifier).state = profile;
     ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
     ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
-    final firstName = profile.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'você';
-    await GlowNotificationService.showWelcomeNotification(firstName);
-    if (!mounted) return;
     if (profile.cpfCnpj.isEmpty || profile.phone.isEmpty) {
       await _promptCompleteProfile(profile);
     }
+    final activeProfile = ref.read(authActiveUserProfileProvider) ?? profile;
+    final firstName =
+        activeProfile.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'você';
+    await GlowNotificationService.showWelcomeNotification(firstName);
     if (!mounted) return;
     context.go(AppRoutes.discover);
   }
@@ -231,12 +232,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.read(authActiveUserProfileProvider.notifier).state = profile;
     ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
     ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
-    final firstName = profile.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'você';
-    await GlowNotificationService.showWelcomeNotification(firstName);
-    if (!mounted) return;
     if (profile.cpfCnpj.isEmpty || profile.phone.isEmpty) {
       await _promptCompleteProfile(profile);
     }
+    final activeProfile = ref.read(authActiveUserProfileProvider) ?? profile;
+    final firstName =
+        activeProfile.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'você';
+    await GlowNotificationService.showWelcomeNotification(firstName);
     if (!mounted) return;
     context.go(AppRoutes.discover);
   }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -118,8 +119,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             TextField(
               controller: cpfCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: [_CpfInputFormatter()],
               decoration: InputDecoration(
                 labelText: 'CPF',
+                hintText: '000.000.000-00',
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -131,8 +134,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             TextField(
               controller: phoneCtrl,
               keyboardType: TextInputType.phone,
+              inputFormatters: [_PhoneInputFormatter()],
               decoration: InputDecoration(
                 labelText: 'Telefone / WhatsApp',
+                hintText: '(00) 0 0000-0000',
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -743,5 +748,51 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 ],
 ),
 );
+  }
+}
+
+class _CpfInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final d = digits.length > 11 ? digits.substring(0, 11) : digits;
+    final buf = StringBuffer();
+    for (var i = 0; i < d.length; i++) {
+      if (i == 3 || i == 6) buf.write('.');
+      if (i == 9) buf.write('-');
+      buf.write(d[i]);
+    }
+    final formatted = buf.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
+class _PhoneInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final d = digits.length > 11 ? digits.substring(0, 11) : digits;
+    final buf = StringBuffer();
+    for (var i = 0; i < d.length; i++) {
+      if (i == 0) buf.write('(');
+      if (i == 2) buf.write(') ');
+      if (i == 3) buf.write(' ');
+      if (i == 7) buf.write('-');
+      buf.write(d[i]);
+    }
+    final formatted = buf.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
   }
 }

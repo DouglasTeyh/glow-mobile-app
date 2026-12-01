@@ -429,7 +429,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                             ),
                                       ),
                                       Text(
-                                        'Palmares, PE · Centro',
+                                        'Localização atual via GPS',
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
                                               color: colors.onSurfaceVariant,

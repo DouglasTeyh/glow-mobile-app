@@ -153,21 +153,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: 18),
             InkWell(
-              onTap: () {
-                final updated = AuthUserProfile(
+              onTap: () async {
+                final cpfText = cpfCtrl.text.trim();
+                final phoneText = phoneCtrl.text.trim();
+                AuthUserProfile updated = AuthUserProfile(
                   userId: profile.userId,
                   fullName: profile.fullName,
                   email: profile.email,
-                  cpfCnpj: cpfCtrl.text.trim(),
-                  phone: phoneCtrl.text.trim(),
+                  cpfCnpj: cpfText,
+                  phone: phoneText,
                   role: profile.role,
                   establishmentId: profile.establishmentId,
                   employeeId: profile.employeeId,
                   mustChangePassword: profile.mustChangePassword,
                   token: profile.token,
                 );
+                try {
+                  final client = HttpClient()
+                    ..connectionTimeout = const Duration(seconds: 5);
+                  final req = await client.putUrl(
+                    Uri.parse('${Env.apiBaseUrl}/api/v1/auth/profile'),
+                  );
+                  req.headers.contentType = ContentType.json;
+                  req.write(jsonEncode({
+                    'email': profile.email,
+                    'fullName': profile.fullName,
+                    'cpfCnpj': cpfText,
+                    'phone': phoneText,
+                  }));
+                  final res = await req.close();
+                  if (res.statusCode == 200) {
+                    final raw = await res.transform(utf8.decoder).join();
+                    updated = AuthUserProfile.fromJson(
+                      jsonDecode(raw) as Map<String, dynamic>,
+                    );
+                  }
+                  client.close();
+                } catch (_) {}
                 ref.read(authActiveUserProfileProvider.notifier).state = updated;
-                Navigator.of(ctx).pop();
+                if (ctx.mounted) Navigator.of(ctx).pop();
               },
               borderRadius: BorderRadius.circular(999),
               child: Container(

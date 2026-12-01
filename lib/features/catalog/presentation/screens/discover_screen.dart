@@ -133,7 +133,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     super.initState();
     _initRealGps();
     _loadLiveEstablishments();
-    _pollingTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+    _pollingTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted) {
         _loadLiveEstablishments();
       }

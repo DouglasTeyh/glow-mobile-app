@@ -1,18 +1,20 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../app/router/app_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/theme_provider.dart';
 import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
-import '../../../../shared/widgets/glow_bottom_nav.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+
+const _kProfilePhotoKey = 'glow_profile_photo_path';
 
 class ProfileQrCodesScreen extends ConsumerStatefulWidget {
   const ProfileQrCodesScreen({super.key});
@@ -25,6 +27,35 @@ class ProfileQrCodesScreen extends ConsumerStatefulWidget {
 class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
   bool _notificationsEnabled = true;
   Timer? _dockDebounceTimer;
+  String? _photoPath;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPhoto();
+  }
+
+  Future<void> _loadPhoto() async {
+    final prefs = await SharedPreferences.getInstance();
+    final path = prefs.getString(_kProfilePhotoKey);
+    if (path != null && File(path).existsSync() && mounted) {
+      setState(() => _photoPath = path);
+    }
+  }
+
+  Future<void> _pickPhoto() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 600,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kProfilePhotoKey, picked.path);
+      if (mounted) setState(() => _photoPath = picked.path);
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -83,6 +114,7 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
 
     final cardColor = isDarkMode ? const Color(0xFF2E2E2E) : Colors.white;
     final textPrimary = isDarkMode ? const Color(0xFFF7F7F7) : const Color(0xFF242424);
+    final textMuted = isDarkMode ? const Color(0xFFA1A1AA) : const Color(0xFF71717A);
     final borderCol = textPrimary.withValues(alpha: 0.08);
 
     return Scaffold(
@@ -100,7 +132,7 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
-                  color: const Color(0xFF242424),
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -112,50 +144,81 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                   vertical: 28,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: const Color(0xFF242424).withValues(alpha: 0.08),
-                  ),
+                  border: Border.all(color: borderCol),
                 ),
                 child: Column(
                   children: [
-                    Container(
-                      width: 96,
-                      height: 96,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFFB8EB0E),
-                          width: 3,
-                        ),
-                      ),
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF242424),
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          initials.isEmpty ? 'G' : initials,
-                          style: const TextStyle(
-                            color: Color(0xFFB8EB0E),
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
+                    GestureDetector(
+                      onTap: _pickPhoto,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: 96,
+                            height: 96,
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFFB8EB0E),
+                                width: 3,
+                              ),
+                            ),
+                            child: ClipOval(
+                              child: _photoPath != null
+                                  ? Image.file(
+                                      File(_photoPath!),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Container(
+                                      color: const Color(0xFF242424),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        initials.isEmpty ? 'G' : initials,
+                                        style: const TextStyle(
+                                          color: Color(0xFFB8EB0E),
+                                          fontSize: 30,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                    ),
+                            ),
                           ),
-                        ),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFB8EB0E),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: cardColor,
+                                  width: 2,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt_rounded,
+                                size: 15,
+                                color: Color(0xFF242424),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       fullName,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF242424),
+                        color: textPrimary,
                         letterSpacing: -0.4,
                       ),
                     ),
@@ -163,20 +226,20 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                     Text(
                       email,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF71717A),
+                        color: textMuted,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'CPF: $cpf',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF71717A),
+                        color: textMuted,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -268,23 +331,21 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
               ],
 
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'Configurações',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF242424),
+                  color: textPrimary,
                   letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 10),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: const Color(0xFF242424).withValues(alpha: 0.08),
-                  ),
+                  border: Border.all(color: borderCol),
                 ),
                 child: Column(
                   children: [
@@ -293,19 +354,19 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                         horizontal: 18,
                         vertical: 6,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Lembretes e Notificações',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF242424),
+                          color: textPrimary,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Avisos de agendamentos e horários',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF71717A),
+                          color: textMuted,
                         ),
                       ),
                       value: _notificationsEnabled,
@@ -318,26 +379,26 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                       height: 1,
                       indent: 18,
                       endIndent: 18,
-                      color: const Color(0xFF242424).withValues(alpha: 0.08),
+                      color: borderCol,
                     ),
                     SwitchListTile.adaptive(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 18,
                         vertical: 6,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Tema Escuro',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF242424),
+                          color: textPrimary,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Alternar entre modo claro e escuro',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF71717A),
+                          color: textMuted,
                         ),
                       ),
                       value: isDarkMode,

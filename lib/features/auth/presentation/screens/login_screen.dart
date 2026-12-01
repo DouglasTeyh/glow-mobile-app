@@ -580,26 +580,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      OutlinedButton.icon(
-                        onPressed: _isLoading ? null : _handleGoogleLogin,
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(54),
-                          foregroundColor: const Color(0xFF242424),
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(
-                            color: Color(0xFFE4E4E7),
-                            width: 1.0,
-                          ),
-                          shape: const StadiumBorder(),
-                        ),
-                        icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
-                        label: const Text(
-                          'Continuar com Google',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      OfficialGoogleSignInButton(
+                        onTap: _isLoading ? () {} : _handleGoogleLogin,
                       ),
                       const SizedBox(height: 16),
                       Center(

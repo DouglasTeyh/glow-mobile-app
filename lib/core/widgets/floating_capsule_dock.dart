@@ -83,41 +83,57 @@ class FloatingCapsuleDock extends StatelessWidget {
                   width: 1,
                 ),
               ),
-              child: AnimatedSize(
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (int i = 0; i < items.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    if (currentIndex == i)
-                      Flexible(
-                        child: _CapsuleItem(
-                          item: items[i],
-                          isSelected: true,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onTap(i);
-                          },
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = 6.0;
+                  final count = items.length;
+                  const slotWidth = 98.0;
+                  final totalWidth = count * slotWidth + (count - 1) * gap;
+                  final clampedIndex = currentIndex.clamp(0, count - 1);
+
+                  return SizedBox(
+                    width: totalWidth,
+                    height: 58,
+                    child: Stack(
+                      children: [
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 340),
+                          curve: Curves.easeOutCubic,
+                          left: clampedIndex * (slotWidth + gap),
+                          top: 0,
+                          bottom: 0,
+                          width: slotWidth,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFB8EB0E),
+                              borderRadius: BorderRadius.circular(29),
+                            ),
+                          ),
                         ),
-                      )
-                    else
-                      SizedBox(
-                        width: 58,
-                        height: 58,
-                        child: _CapsuleItem(
-                          item: items[i],
-                          isSelected: false,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onTap(i);
-                          },
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (int i = 0; i < count; i++) ...[
+                              if (i > 0) const SizedBox(width: gap),
+                              SizedBox(
+                                width: slotWidth,
+                                height: 58,
+                                child: _CapsuleItem(
+                                  item: items[i],
+                                  isSelected: clampedIndex == i,
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    onTap(i);
+                                  },
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                      ),
-                  ],
-                ],
-              ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -167,28 +183,14 @@ class _CapsuleItemState extends State<_CapsuleItem> {
             scale: _isPressed ? 0.96 : 1.0,
             duration: const Duration(milliseconds: 120),
             curve: Curves.easeOutCubic,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+            child: Container(
               height: 58,
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.isSelected ? 18 : 0,
-              ),
-              constraints: const BoxConstraints(minWidth: 58),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: widget.isSelected
-                    ? const Color(0xFFB8EB0E)
-                    : const Color(0xFF2E2E2E),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.circular(29),
-                border: Border.all(
-                  color: widget.isSelected
-                      ? const Color(0xFFB8EB0E)
-                      : Colors.white.withValues(alpha: 0.08),
-                  width: 1,
-                ),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -197,28 +199,29 @@ class _CapsuleItemState extends State<_CapsuleItem> {
                     color: widget.isSelected
                         ? const Color(0xFF242424)
                         : const Color(0xFFA1A1AA),
-                    size: 24,
+                    size: 20,
                   ),
-                  if (widget.isSelected) ...[
-                    const SizedBox(width: 10),
-                    Flexible(
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      style: TextStyle(
+                        color: widget.isSelected
+                            ? const Color(0xFF242424)
+                            : const Color(0xFFA1A1AA),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                        height: 1.1,
+                      ),
                       child: Text(
                         widget.item.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF242424),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          height: 1.1,
-                        ),
                       ),
                     ),
-                  ] else
-                    SizedBox.shrink(
-                      child: Text(widget.item.label),
-                    ),
+                  ),
                 ],
               ),
             ),

@@ -167,7 +167,53 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
       });
       _mapController.move(realLatLng, 14.5);
+      await _reverseGeocode(pos.latitude, pos.longitude);
     } catch (_) {}
+  }
+
+  Future<void> _reverseGeocode(double lat, double lon) async {
+    try {
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
+      final req = await client.getUrl(
+        Uri.parse(
+          'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=$lat&lon=$lon',
+        ),
+      );
+      req.headers.set('User-Agent', 'GlowMobileApp/1.0');
+      final res = await req.close();
+      if (res.statusCode == 200) {
+        final raw = await res.transform(utf8.decoder).join();
+        final data = jsonDecode(raw) as Map<String, dynamic>;
+        final addr = data['address'] as Map<String, dynamic>? ?? {};
+        final suburb = (addr['suburb'] ?? addr['neighbourhood'] ?? '').toString().trim();
+        final city = (addr['city'] ?? addr['town'] ?? addr['village'] ?? addr['municipality'] ?? '').toString().trim();
+        final state = (addr['state'] ?? '').toString().trim();
+        final uf = state.length == 2 ? state.toUpperCase() : _ufFromState(state);
+        final parts = <String>[];
+        if (suburb.isNotEmpty) parts.add(suburb);
+        if (city.isNotEmpty) parts.add(uf.isNotEmpty ? '$city - $uf' : city);
+        if (parts.isNotEmpty && mounted) {
+          setState(() => _currentCity = parts.join(', '));
+        }
+      }
+      client.close();
+    } catch (_) {}
+  }
+
+  String _ufFromState(String state) {
+    const map = {
+      'Pernambuco': 'PE',
+      'São Paulo': 'SP',
+      'Rio de Janeiro': 'RJ',
+      'Minas Gerais': 'MG',
+      'Bahia': 'BA',
+      'Ceará': 'CE',
+      'Alagoas': 'AL',
+      'Paraíba': 'PB',
+      'Rio Grande do Norte': 'RN',
+      'Sergipe': 'SE',
+    };
+    return map[state] ?? '';
   }
 
   @override

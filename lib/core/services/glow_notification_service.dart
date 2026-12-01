@@ -15,6 +15,10 @@ abstract final class GlowNotificationService {
     await _plugin.initialize(
       settings: const InitializationSettings(iOS: ios, android: android),
     );
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
     _initialized = true;
   }
 

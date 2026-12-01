@@ -55,6 +55,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   final _socialAuthService = SocialAuthService();
 
+  @override
+  void initState() {
+    super.initState();
+    GlowNotificationService.ensureInitialized();
+  }
+
   Future<void> _handleGoogleLogin() async {
     setState(() => _isLoading = true);
     final profile = await _socialAuthService.signInWithGoogle();

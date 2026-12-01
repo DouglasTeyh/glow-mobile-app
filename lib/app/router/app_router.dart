@@ -29,16 +29,106 @@ import 'app_routes.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
+const _publicRoutes = <String>{
+  '/',
+  AppRoutes.welcome,
+  AppRoutes.login,
+  AppRoutes.register,
+  AppRoutes.forgotPassword,
+  AppRoutes.onboarding,
+};
+
+const _authEntryRoutes = <String>{
+  AppRoutes.welcome,
+  AppRoutes.login,
+  AppRoutes.register,
+  AppRoutes.forgotPassword,
+};
+
+const _customerRoutes = <String>{
+  AppRoutes.discover,
+  AppRoutes.salon,
+  AppRoutes.service,
+  AppRoutes.schedule,
+  AppRoutes.checkout,
+  AppRoutes.history,
+  AppRoutes.profile,
+  AppRoutes.scanner,
+  AppRoutes.dashboard,
+  AppRoutes.execution,
+};
+
+const _ownerRoutes = <String>{
+  AppRoutes.ownerDashboard,
+  AppRoutes.profile,
+  AppRoutes.onboarding,
+  AppRoutes.dashboard,
+  AppRoutes.scanner,
+  AppRoutes.execution,
+};
+
+const _employeeRoutes = <String>{
+  AppRoutes.employeeDashboard,
+  AppRoutes.profile,
+  AppRoutes.scanner,
+  AppRoutes.execution,
+};
+
+String _homeForRole(String role) {
+  switch (role.toUpperCase()) {
+    case 'ESTABLISHMENT_OWNER':
+      return AppRoutes.ownerDashboard;
+    case 'EMPLOYEE':
+      return AppRoutes.employeeDashboard;
+    case 'SUPER_ADMIN':
+      return AppRoutes.adminApprovals;
+    case 'CUSTOMER':
+    default:
+      return AppRoutes.discover;
+  }
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: ref.read(authActiveUserProfileProvider) != null
-        ? AppRoutes.discover
+        ? _homeForRole(ref.read(authActiveUserProfileProvider)!.role)
         : AppRoutes.welcome,
     redirect: (context, state) {
+      final loc = state.matchedLocation;
       final mustChange = ref.watch(authMustChangePasswordProvider);
-      if (mustChange && state.matchedLocation != AppRoutes.forcePasswordChange) {
+      if (mustChange && loc != AppRoutes.forcePasswordChange) {
         return AppRoutes.forcePasswordChange;
+      }
+
+      final user = ref.watch(authActiveUserProfileProvider);
+      if (user == null) {
+        if (_publicRoutes.contains(loc)) return null;
+        return AppRoutes.welcome;
+      }
+
+      final isProfileIncomplete =
+          user.cpfCnpj.trim().isEmpty || user.phone.trim().isEmpty;
+      if (isProfileIncomplete) {
+        if (_publicRoutes.contains(loc)) return null;
+        return AppRoutes.login;
+      }
+
+      final home = _homeForRole(user.role);
+      if (_authEntryRoutes.contains(loc)) {
+        return home;
+      }
+
+      final role = user.role.toUpperCase();
+      if (role == 'SUPER_ADMIN') return null;
+      if (role == 'ESTABLISHMENT_OWNER' && !_ownerRoutes.contains(loc)) {
+        return home;
+      }
+      if (role == 'EMPLOYEE' && !_employeeRoutes.contains(loc)) {
+        return home;
+      }
+      if (role == 'CUSTOMER' && !_customerRoutes.contains(loc)) {
+        return home;
       }
       return null;
     },

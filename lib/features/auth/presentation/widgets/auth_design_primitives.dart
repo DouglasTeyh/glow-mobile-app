@@ -220,8 +220,6 @@ class SocialAuthRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isApplePlatform = defaultTargetPlatform == TargetPlatform.iOS;
-
     return Column(
       children: [
         Row(
@@ -250,10 +248,6 @@ class SocialAuthRow extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             OfficialGoogleSignInButton(onTap: onGoogleTap),
-            if (isApplePlatform) ...[
-              const SizedBox(width: 16),
-              OfficialAppleSignInButton(onTap: onAppleTap ?? () {}),
-            ],
           ],
         ),
       ],

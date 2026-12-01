@@ -3,8 +3,15 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 abstract final class Env {
-  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://baknbjagraizfchpdosq.supabase.co',
+  );
+  static const supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJha25iamFncmFpemZjaHBkb3NxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0MDEyMTEsImV4cCI6MjEwNDk3NzIxMX0.6aJHHsY3wot5mnFx6nLe2eocmYbeDjns34hRw02b2XQ',
+  );
   static const pixSandboxKey = String.fromEnvironment('PIX_SANDBOX_KEY');
 
   static const _rawApiBaseUrl = String.fromEnvironment(

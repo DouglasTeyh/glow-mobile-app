@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +20,7 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import 'dart:convert';
 
 const _kProfilePhotoKey = 'glow_profile_photo_path';
+const _kProfilePhotoB64Key = 'glow_profile_photo_b64';
 
 class ProfileQrCodesScreen extends ConsumerStatefulWidget {
   const ProfileQrCodesScreen({super.key});
@@ -30,7 +33,7 @@ class ProfileQrCodesScreen extends ConsumerStatefulWidget {
 class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
   bool _notificationsEnabled = true;
   Timer? _dockDebounceTimer;
-  String? _photoPath;
+  Uint8List? _photoBytes;
 
   @override
   void initState() {
@@ -40,9 +43,19 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
 
   Future<void> _loadPhoto() async {
     final prefs = await SharedPreferences.getInstance();
+    final b64 = prefs.getString(_kProfilePhotoB64Key);
+    if (b64 != null && b64.isNotEmpty) {
+      try {
+        final bytes = base64Decode(b64);
+        if (mounted) setState(() => _photoBytes = bytes);
+        return;
+      } catch (_) {}
+    }
     final path = prefs.getString(_kProfilePhotoKey);
-    if (path != null && File(path).existsSync() && mounted) {
-      setState(() => _photoPath = path);
+    if (path != null && File(path).existsSync()) {
+      final bytes = await File(path).readAsBytes();
+      await prefs.setString(_kProfilePhotoB64Key, base64Encode(bytes));
+      if (mounted) setState(() => _photoBytes = bytes);
     }
   }
 
@@ -50,13 +63,14 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     try {
       final picked = await ImagePicker().pickImage(
         source: ImageSource.gallery,
-        maxWidth: 600,
-        imageQuality: 85,
+        maxWidth: 400,
+        imageQuality: 75,
       );
       if (picked == null) return;
+      final bytes = await picked.readAsBytes();
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kProfilePhotoKey, picked.path);
-      if (mounted) setState(() => _photoPath = picked.path);
+      await prefs.setString(_kProfilePhotoB64Key, base64Encode(bytes));
+      if (mounted) setState(() => _photoBytes = bytes);
     } catch (_) {}
   }
 
@@ -292,9 +306,9 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                               ),
                             ),
                             child: ClipOval(
-                              child: _photoPath != null
-                                  ? Image.file(
-                                      File(_photoPath!),
+                              child: _photoBytes != null
+                                  ? Image.memory(
+                                      _photoBytes!,
                                       fit: BoxFit.cover,
                                     )
                                   : Container(

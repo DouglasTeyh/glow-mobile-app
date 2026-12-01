@@ -10,7 +10,7 @@ class AnimatedBackgroundCarousel extends StatefulWidget {
     super.key,
     this.images = defaultOnboardingImages,
     this.displayDuration = const Duration(seconds: 5),
-    this.transitionDuration = const Duration(seconds: 1),
+    this.transitionDuration = const Duration(milliseconds: 1400),
   });
 
   static const List<String> defaultOnboardingImages = [
@@ -111,6 +111,7 @@ class _AnimatedBackgroundCarouselState extends State<AnimatedBackgroundCarousel>
                 );
               },
               child: ColorFiltered(
+                key: ValueKey<String>(widget.images[_currentIndex]),
                 colorFilter: const ColorFilter.matrix(<double>[
                   0.2126, 0.7152, 0.0722, 0, 0,
                   0.2126, 0.7152, 0.0722, 0, 0,
@@ -119,7 +120,6 @@ class _AnimatedBackgroundCarouselState extends State<AnimatedBackgroundCarousel>
                 ]),
                 child: Image.asset(
                   widget.images[_currentIndex],
-                  key: ValueKey<String>(widget.images[_currentIndex]),
                   fit: BoxFit.cover,
                   gaplessPlayback: true,
                   width: double.infinity,

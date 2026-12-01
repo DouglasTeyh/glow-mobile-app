@@ -13,6 +13,7 @@ import '../../../../app/theme/theme_provider.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
+import '../../../auth/data/services/social_auth_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import 'dart:convert';
 
@@ -152,6 +153,7 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                   }
                   client.close();
                 } catch (_) {}
+                await SocialAuthService.saveProfileCache(profile: updated);
                 ref.read(authActiveUserProfileProvider.notifier).state = updated;
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
@@ -590,6 +592,7 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 110),
             ],
           ),
         ),

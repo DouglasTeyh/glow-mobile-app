@@ -722,7 +722,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'Cadastrar meu Salão / Barbearia',
+                            'Cadastrar meu Estabelecimento',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

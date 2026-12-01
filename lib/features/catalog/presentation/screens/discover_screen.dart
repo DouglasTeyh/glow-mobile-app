@@ -1275,6 +1275,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
                                           Icon(
                                             icon,
@@ -1288,6 +1289,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                             label,
                                             style: TextStyle(
                                               fontSize: 12.5,
+                                              height: 1.0,
                                               fontWeight: FontWeight.w600,
                                               color: isSelected
                                                   ? Colors.white

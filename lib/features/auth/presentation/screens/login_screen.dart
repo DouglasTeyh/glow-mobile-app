@@ -91,6 +91,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final phoneCtrl = TextEditingController(text: profile.phone);
     final birthCtrl = TextEditingController();
     String? errorMsg;
+    bool isSaving = false;
     await showModalBottomSheet<void>(
       context: context,
       isDismissible: false,
@@ -183,70 +184,83 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ],
               const SizedBox(height: 18),
               InkWell(
-                onTap: () async {
-                  final cpfText = cpfCtrl.text.trim();
-                  final phoneText = phoneCtrl.text.trim();
-                  final birthText = birthCtrl.text.trim();
-                  if (!_isValidCpf(cpfText)) {
-                    setModalState(() => errorMsg = 'Informe um CPF válido.');
-                    return;
-                  }
-                  if (birthText.length < 10) {
-                    setModalState(
-                      () => errorMsg = 'Informe a data de nascimento (dd/mm/aaaa).',
-                    );
-                    return;
-                  }
-                  if (phoneText.replaceAll(RegExp(r'\D'), '').length < 10) {
-                    setModalState(
-                      () => errorMsg = 'Informe um WhatsApp válido com DDD.',
-                    );
-                    return;
-                  }
-                  AuthUserProfile updated = AuthUserProfile(
-                    userId: profile.userId,
-                    fullName: profile.fullName,
-                    email: profile.email,
-                    cpfCnpj: cpfText,
-                    phone: phoneText,
-                    role: profile.role,
-                    establishmentId: profile.establishmentId,
-                    employeeId: profile.employeeId,
-                    mustChangePassword: profile.mustChangePassword,
-                    token: profile.token,
-                  );
-                  try {
-                    final client = HttpClient()
-                      ..connectionTimeout = const Duration(seconds: 5);
-                    final req = await client.putUrl(
-                      Uri.parse('${Env.apiBaseUrl}/api/v1/auth/profile'),
-                    );
-                    req.headers.contentType = ContentType.json;
-                    req.write(jsonEncode({
-                      'email': profile.email,
-                      'fullName': profile.fullName,
-                      'cpfCnpj': cpfText,
-                      'phone': phoneText,
-                    }));
-                    final res = await req.close();
-                    if (res.statusCode == 200) {
-                      final raw = await res.transform(utf8.decoder).join();
-                      updated = AuthUserProfile.fromJson(
-                        jsonDecode(raw) as Map<String, dynamic>,
-                      );
-                    } else if (res.statusCode == 400 || res.statusCode == 409) {
-                      client.close();
-                      setModalState(
-                        () => errorMsg = 'CPF já vinculado a outra conta.',
-                      );
-                      return;
-                    }
-                    client.close();
-                  } catch (_) {}
-                  ref.read(authActiveUserProfileProvider.notifier).state =
-                      updated;
-                  if (ctx.mounted) Navigator.of(ctx).pop();
-                },
+                onTap: isSaving
+                    ? null
+                    : () async {
+                        final cpfText = cpfCtrl.text.trim();
+                        final phoneText = phoneCtrl.text.trim();
+                        final birthText = birthCtrl.text.trim();
+                        if (!_isValidCpf(cpfText)) {
+                          setModalState(() => errorMsg = 'Informe um CPF válido.');
+                          return;
+                        }
+                        if (birthText.length < 10) {
+                          setModalState(
+                            () => errorMsg =
+                                'Informe a data de nascimento (dd/mm/aaaa).',
+                          );
+                          return;
+                        }
+                        if (phoneText.replaceAll(RegExp(r'\D'), '').length < 10) {
+                          setModalState(
+                            () => errorMsg = 'Informe um WhatsApp válido com DDD.',
+                          );
+                          return;
+                        }
+                        setModalState(() {
+                          errorMsg = null;
+                          isSaving = true;
+                        });
+                        AuthUserProfile updated = AuthUserProfile(
+                          userId: profile.userId,
+                          fullName: profile.fullName,
+                          email: profile.email,
+                          cpfCnpj: cpfText,
+                          phone: phoneText,
+                          role: profile.role,
+                          establishmentId: profile.establishmentId,
+                          employeeId: profile.employeeId,
+                          mustChangePassword: profile.mustChangePassword,
+                          token: profile.token,
+                        );
+                        try {
+                          final client = HttpClient()
+                            ..connectionTimeout = const Duration(seconds: 6);
+                          final req = await client.putUrl(
+                            Uri.parse('${Env.apiBaseUrl}/api/v1/auth/profile'),
+                          );
+                          req.headers.contentType = ContentType.json;
+                          req.write(jsonEncode({
+                            'email': profile.email,
+                            'fullName': profile.fullName,
+                            'cpfCnpj': cpfText,
+                            'phone': phoneText,
+                          }));
+                          final res = await req.close();
+                          if (res.statusCode == 200) {
+                            final raw = await res.transform(utf8.decoder).join();
+                            updated = AuthUserProfile.fromJson(
+                              jsonDecode(raw) as Map<String, dynamic>,
+                            );
+                          } else if (res.statusCode == 400 ||
+                              res.statusCode == 409) {
+                            client.close();
+                            setModalState(() {
+                              isSaving = false;
+                              errorMsg = 'CPF já vinculado a outra conta.';
+                            });
+                            return;
+                          }
+                          client.close();
+                        } catch (_) {}
+                        await SocialAuthService.saveProfileCache(
+                          profile: updated,
+                          birthDate: birthText,
+                        );
+                        ref.read(authActiveUserProfileProvider.notifier).state =
+                            updated;
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                      },
                 borderRadius: BorderRadius.circular(999),
                 child: Container(
                   height: 54,
@@ -255,14 +269,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   alignment: Alignment.center,
-                  child: const Text(
-                    'Salvar e continuar',
-                    style: TextStyle(
-                      color: Color(0xFF242424),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  child: isSaving
+                      ? const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: Color(0xFF242424),
+                              ),
+                            ),
+                            SizedBox(width: 10),
+                            Text(
+                              'Salvando...',
+                              style: TextStyle(
+                                color: Color(0xFF242424),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        )
+                      : const Text(
+                          'Salvar e continuar',
+                          style: TextStyle(
+                            color: Color(0xFF242424),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
             ],

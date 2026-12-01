@@ -10,9 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/theme_provider.dart';
+import '../../../../core/config/env.dart';
 import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import 'dart:convert';
 
 const _kProfilePhotoKey = 'glow_profile_photo_path';
 
@@ -57,6 +59,126 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     } catch (_) {}
   }
 
+  Future<void> _openEditProfileSheet(AuthUserProfile user) async {
+    final nameCtrl = TextEditingController(text: user.fullName);
+    final phoneCtrl = TextEditingController(text: user.phone);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFFF7F7F7),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          24 + MediaQuery.viewInsetsOf(ctx).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Editar perfil',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF242424),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: nameCtrl,
+              decoration: InputDecoration(
+                labelText: 'Nome completo',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: phoneCtrl,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                labelText: 'WhatsApp',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            InkWell(
+              onTap: () async {
+                final newName = nameCtrl.text.trim();
+                final newPhone = phoneCtrl.text.trim();
+                AuthUserProfile updated = AuthUserProfile(
+                  userId: user.userId,
+                  fullName: newName.isNotEmpty ? newName : user.fullName,
+                  email: user.email,
+                  cpfCnpj: user.cpfCnpj,
+                  phone: newPhone.isNotEmpty ? newPhone : user.phone,
+                  role: user.role,
+                  establishmentId: user.establishmentId,
+                  employeeId: user.employeeId,
+                  mustChangePassword: user.mustChangePassword,
+                  token: user.token,
+                );
+                try {
+                  final client = HttpClient()
+                    ..connectionTimeout = const Duration(seconds: 5);
+                  final req = await client.putUrl(
+                    Uri.parse('${Env.apiBaseUrl}/api/v1/auth/profile'),
+                  );
+                  req.headers.contentType = ContentType.json;
+                  req.write(jsonEncode({
+                    'email': user.email,
+                    'fullName': updated.fullName,
+                    'cpfCnpj': updated.cpfCnpj,
+                    'phone': updated.phone,
+                  }));
+                  final res = await req.close();
+                  if (res.statusCode == 200) {
+                    final raw = await res.transform(utf8.decoder).join();
+                    updated = AuthUserProfile.fromJson(
+                      jsonDecode(raw) as Map<String, dynamic>,
+                    );
+                  }
+                  client.close();
+                } catch (_) {}
+                ref.read(authActiveUserProfileProvider.notifier).state = updated;
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: 54,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFB8EB0E),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                alignment: Alignment.center,
+                child: const Text(
+                  'Salvar alterações',
+                  style: TextStyle(
+                    color: Color(0xFF242424),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _dockDebounceTimer?.cancel();
@@ -95,6 +217,7 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
     final cpf = user?.cpfCnpj.isNotEmpty == true
         ? user!.cpfCnpj
         : '000.000.000-00';
+    final phone = user?.phone.isNotEmpty == true ? user!.phone : 'Não informado';
     final role = user?.role ?? 'CLIENT';
     final isStaffOrOwner =
         role == 'OWNER' ||
@@ -240,6 +363,27 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'WhatsApp: $phone',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: user == null
+                          ? null
+                          : () => _openEditProfileSheet(user),
+                      icon: const Icon(Icons.edit_rounded, size: 16),
+                      label: const Text('Editar nome e WhatsApp'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 14),

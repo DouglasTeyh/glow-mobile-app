@@ -1146,12 +1146,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     toolbarHeight: 122,
                     collapsedHeight: 122,
                     expandedHeight: 122,
-                    backgroundColor: Colors.white,
+                    backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
                     elevation: 0,
                     flexibleSpace: FlexibleSpaceBar(
                       background: Container(
-                        color: Colors.white,
+                        color: Colors.transparent,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 20,
                           vertical: 10,

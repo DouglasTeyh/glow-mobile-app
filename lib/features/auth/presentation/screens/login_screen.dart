@@ -89,6 +89,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _promptCompleteProfile(AuthUserProfile profile) async {
     final cpfCtrl = TextEditingController(text: profile.cpfCnpj);
     final phoneCtrl = TextEditingController(text: profile.phone);
+    final birthCtrl = TextEditingController();
+    String? errorMsg;
     await showModalBottomSheet<void>(
       context: context,
       isDismissible: false,
@@ -98,124 +100,196 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          24,
-          24,
-          24,
-          24 + MediaQuery.viewInsetsOf(ctx).bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'Conclua seu cadastro',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF242424),
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Informe seu CPF e telefone para liberar agendamentos e Pix.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF71717A)),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: cpfCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [_CpfInputFormatter()],
-              decoration: InputDecoration(
-                labelText: 'CPF',
-                hintText: '000.000.000-00',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            24 + MediaQuery.viewInsetsOf(ctx).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Conclua seu cadastro',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF242424),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: phoneCtrl,
-              keyboardType: TextInputType.phone,
-              inputFormatters: [_PhoneInputFormatter()],
-              decoration: InputDecoration(
-                labelText: 'Telefone / WhatsApp',
-                hintText: '(00) 0 0000-0000',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+              const SizedBox(height: 6),
+              const Text(
+                'Informe seu CPF, data de nascimento e WhatsApp para validar sua conta.',
+                style: TextStyle(fontSize: 13, color: Color(0xFF71717A)),
               ),
-            ),
-            const SizedBox(height: 18),
-            InkWell(
-              onTap: () async {
-                final cpfText = cpfCtrl.text.trim();
-                final phoneText = phoneCtrl.text.trim();
-                AuthUserProfile updated = AuthUserProfile(
-                  userId: profile.userId,
-                  fullName: profile.fullName,
-                  email: profile.email,
-                  cpfCnpj: cpfText,
-                  phone: phoneText,
-                  role: profile.role,
-                  establishmentId: profile.establishmentId,
-                  employeeId: profile.employeeId,
-                  mustChangePassword: profile.mustChangePassword,
-                  token: profile.token,
-                );
-                try {
-                  final client = HttpClient()
-                    ..connectionTimeout = const Duration(seconds: 5);
-                  final req = await client.putUrl(
-                    Uri.parse('${Env.apiBaseUrl}/api/v1/auth/profile'),
-                  );
-                  req.headers.contentType = ContentType.json;
-                  req.write(jsonEncode({
-                    'email': profile.email,
-                    'fullName': profile.fullName,
-                    'cpfCnpj': cpfText,
-                    'phone': phoneText,
-                  }));
-                  final res = await req.close();
-                  if (res.statusCode == 200) {
-                    final raw = await res.transform(utf8.decoder).join();
-                    updated = AuthUserProfile.fromJson(
-                      jsonDecode(raw) as Map<String, dynamic>,
-                    );
-                  }
-                  client.close();
-                } catch (_) {}
-                ref.read(authActiveUserProfileProvider.notifier).state = updated;
-                if (ctx.mounted) Navigator.of(ctx).pop();
-              },
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                height: 54,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFB8EB0E),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                alignment: Alignment.center,
-                child: const Text(
-                  'Salvar e continuar',
-                  style: TextStyle(
-                    color: Color(0xFF242424),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+              const SizedBox(height: 16),
+              TextField(
+                controller: cpfCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [_CpfInputFormatter()],
+                decoration: InputDecoration(
+                  labelText: 'CPF',
+                  hintText: '000.000.000-00',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              TextField(
+                controller: birthCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [_DateInputFormatter()],
+                decoration: InputDecoration(
+                  labelText: 'Data de nascimento',
+                  hintText: 'dd/mm/aaaa',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: phoneCtrl,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [_PhoneInputFormatter()],
+                decoration: InputDecoration(
+                  labelText: 'Telefone / WhatsApp',
+                  hintText: '(00) 0 0000-0000',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              if (errorMsg != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  errorMsg!,
+                  style: const TextStyle(
+                    color: Color(0xFFEF4444),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              InkWell(
+                onTap: () async {
+                  final cpfText = cpfCtrl.text.trim();
+                  final phoneText = phoneCtrl.text.trim();
+                  final birthText = birthCtrl.text.trim();
+                  if (!_isValidCpf(cpfText)) {
+                    setModalState(() => errorMsg = 'Informe um CPF válido.');
+                    return;
+                  }
+                  if (birthText.length < 10) {
+                    setModalState(
+                      () => errorMsg = 'Informe a data de nascimento (dd/mm/aaaa).',
+                    );
+                    return;
+                  }
+                  if (phoneText.replaceAll(RegExp(r'\D'), '').length < 10) {
+                    setModalState(
+                      () => errorMsg = 'Informe um WhatsApp válido com DDD.',
+                    );
+                    return;
+                  }
+                  AuthUserProfile updated = AuthUserProfile(
+                    userId: profile.userId,
+                    fullName: profile.fullName,
+                    email: profile.email,
+                    cpfCnpj: cpfText,
+                    phone: phoneText,
+                    role: profile.role,
+                    establishmentId: profile.establishmentId,
+                    employeeId: profile.employeeId,
+                    mustChangePassword: profile.mustChangePassword,
+                    token: profile.token,
+                  );
+                  try {
+                    final client = HttpClient()
+                      ..connectionTimeout = const Duration(seconds: 5);
+                    final req = await client.putUrl(
+                      Uri.parse('${Env.apiBaseUrl}/api/v1/auth/profile'),
+                    );
+                    req.headers.contentType = ContentType.json;
+                    req.write(jsonEncode({
+                      'email': profile.email,
+                      'fullName': profile.fullName,
+                      'cpfCnpj': cpfText,
+                      'phone': phoneText,
+                    }));
+                    final res = await req.close();
+                    if (res.statusCode == 200) {
+                      final raw = await res.transform(utf8.decoder).join();
+                      updated = AuthUserProfile.fromJson(
+                        jsonDecode(raw) as Map<String, dynamic>,
+                      );
+                    } else if (res.statusCode == 400 || res.statusCode == 409) {
+                      client.close();
+                      setModalState(
+                        () => errorMsg = 'CPF já vinculado a outra conta.',
+                      );
+                      return;
+                    }
+                    client.close();
+                  } catch (_) {}
+                  ref.read(authActiveUserProfileProvider.notifier).state =
+                      updated;
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                },
+                borderRadius: BorderRadius.circular(999),
+                child: Container(
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB8EB0E),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Salvar e continuar',
+                    style: TextStyle(
+                      color: Color(0xFF242424),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  bool _isValidCpf(String raw) {
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.length != 11) return false;
+    if (RegExp(r'^(\d)\1{10}$').hasMatch(digits)) return false;
+    var sum = 0;
+    for (var i = 0; i < 9; i++) {
+      sum += int.parse(digits[i]) * (10 - i);
+    }
+    var d1 = (sum * 10) % 11;
+    if (d1 == 10) d1 = 0;
+    if (d1 != int.parse(digits[9])) return false;
+    sum = 0;
+    for (var i = 0; i < 10; i++) {
+      sum += int.parse(digits[i]) * (11 - i);
+    }
+    var d2 = (sum * 10) % 11;
+    if (d2 == 10) d2 = 0;
+    return d2 == int.parse(digits[10]);
   }
 
   Future<void> _handleAppleLogin() async {
@@ -780,6 +854,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 ],
 ),
 );
+  }
+}
+
+class _DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final d = digits.length > 8 ? digits.substring(0, 8) : digits;
+    final buf = StringBuffer();
+    for (var i = 0; i < d.length; i++) {
+      if (i == 2 || i == 4) buf.write('/');
+      buf.write(d[i]);
+    }
+    final formatted = buf.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
@@ -17,6 +18,11 @@ Future<void> main() async {
   }
 
   final initialProfile = await loadPersistedAuthProfile();
+  try {
+    await GoogleFonts.pendingFonts([GoogleFonts.poppins()]).timeout(
+      const Duration(seconds: 3),
+    );
+  } catch (_) {}
 
   runApp(
     ProviderScope(

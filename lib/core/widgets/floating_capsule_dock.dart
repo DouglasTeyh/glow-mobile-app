@@ -227,36 +227,42 @@ class _CapsuleItemState extends State<_CapsuleItem> {
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(29),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    widget.item.icon,
-                    color: widget.isSelected
-                        ? const Color(0xFF242424)
-                        : const Color(0xFFA1A1AA),
-                    size: 24,
-                  ),
-                  if (widget.isSelected) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        widget.item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF242424),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          height: 1.1,
-                        ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final showLabel =
+                      widget.isSelected && constraints.maxWidth >= 88;
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(
+                        widget.item.icon,
+                        color: widget.isSelected
+                            ? const Color(0xFF242424)
+                            : const Color(0xFFA1A1AA),
+                        size: 24,
                       ),
-                    ),
-                  ],
-                ],
+                      if (showLabel) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            widget.item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF242424),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
             ),
           ),

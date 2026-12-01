@@ -1020,15 +1020,25 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                                         ),
                                                       ],
                                                     ),
-                                                    child: Icon(
-                                                      Icons.storefront_outlined,
-                                                      size: isSelected
-                                                          ? 20
-                                                          : 16,
-                                                      color: isSelected
-                                                          ? Colors.white
-                                                          : Colors.black,
-                                                    ),
+                                                    child: () {
+                                                      final rawMap = s['raw'] as Map<String, dynamic>?;
+                                                      final logoB64 = rawMap?['logoBase64']?.toString() ?? '';
+                                                      if (logoB64.isNotEmpty) {
+                                                        try {
+                                                          return ClipOval(
+                                                            child: Image.memory(
+                                                              base64Decode(logoB64),
+                                                              fit: BoxFit.cover,
+                                                            ),
+                                                          );
+                                                        } catch (_) {}
+                                                      }
+                                                      return Icon(
+                                                        Icons.storefront_outlined,
+                                                        size: isSelected ? 20 : 16,
+                                                        color: isSelected ? Colors.white : Colors.black,
+                                                      );
+                                                    }(),
                                                   ),
                                                 ),
                                               );
@@ -1488,11 +1498,24 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                               color: AppColors.borderLight,
                                             ),
                                           ),
-                                          child: const Icon(
-                                            Icons.storefront_outlined,
-                                            size: 20,
-                                            color: AppColors.obsidianBlack,
-                                          ),
+                                          clipBehavior: Clip.antiAlias,
+                                          child: () {
+                                            final rawMap = salon['raw'] as Map<String, dynamic>?;
+                                            final logoB64 = rawMap?['logoBase64']?.toString() ?? '';
+                                            if (logoB64.isNotEmpty) {
+                                              try {
+                                                return Image.memory(
+                                                  base64Decode(logoB64),
+                                                  fit: BoxFit.cover,
+                                                );
+                                              } catch (_) {}
+                                            }
+                                            return const Icon(
+                                              Icons.storefront_outlined,
+                                              size: 20,
+                                              color: AppColors.obsidianBlack,
+                                            );
+                                          }(),
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(

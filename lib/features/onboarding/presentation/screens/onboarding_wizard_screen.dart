@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -157,6 +158,21 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     _mapController.move(LatLng(lat, lng), 15.0);
   }
 
+  Future<String?> _pickImageBase64({int maxWidth = 720, int quality = 75}) async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: maxWidth.toDouble(),
+        imageQuality: quality,
+      );
+      if (picked == null) return null;
+      final bytes = await picked.readAsBytes();
+      return base64Encode(bytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _submitOnboarding() async {
     setState(() => _isSubmitting = true);
     final s = ref.read(onboardingWizardProvider);
@@ -189,6 +205,8 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       'ownerPixKey': s.ownerPixKey,
       'employees': s.employees,
       'services': s.services,
+      'logoBase64': s.logoBase64,
+      'bannerBase64': s.bannerBase64,
     };
 
     try {
@@ -395,6 +413,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     final buffCtrl = TextEditingController(text: '5');
     final supplyCtrl = TextEditingController(text: '10.00');
     final priceCtrl = TextEditingController(text: '75.00');
+    String serviceImageBase64 = '';
 
     showModalBottomSheet<void>(
       context: context,
@@ -426,6 +445,70 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text('Adicionar Serviço', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () async {
+                      final b64 = await _pickImageBase64(maxWidth: 600, quality: 72);
+                      if (b64 != null) {
+                        setModalState(() => serviceImageBase64 = b64);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      height: 112,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F4F5),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: serviceImageBase64.isNotEmpty
+                              ? const Color(0xFFB8EB0E)
+                              : const Color(0xFFE4E4E7),
+                          width: serviceImageBase64.isNotEmpty ? 2 : 1,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: serviceImageBase64.isNotEmpty
+                          ? Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.memory(
+                                  base64Decode(serviceImageBase64),
+                                  fit: BoxFit.cover,
+                                ),
+                                Positioned(
+                                  right: 8,
+                                  bottom: 8,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF242424).withValues(alpha: 0.85),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Text(
+                                      'Trocar foto',
+                                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.add_photo_alternate_outlined, size: 28, color: Color(0xFF52525B)),
+                                SizedBox(height: 6),
+                                Text(
+                                  'Adicionar foto do serviço',
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF242424)),
+                                ),
+                                Text(
+                                  'Mostre ao cliente o resultado do procedimento',
+                                  style: TextStyle(fontSize: 11, color: Color(0xFF71717A)),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   GlowTextField(
                     label: 'Nome do Serviço',
@@ -622,6 +705,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                         'supplyFixedCost': double.tryParse(supplyCtrl.text) ?? 0.0,
                         'fullPrice': rawPrice,
                         'eligibleEmployeeCpfs': s.employees.map((e) => e['cpf']?.toString() ?? '').toList(),
+                        'imageBase64': serviceImageBase64,
                       });
                       Navigator.of(ctx).pop();
                     },
@@ -654,8 +738,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     final colors = theme.colorScheme;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF7F7F7),
       appBar: AppBar(
-        title: Text('Cadastro do Salão • Etapa ${s.currentStep} de 4'),
+        backgroundColor: const Color(0xFFF7F7F7),
+        elevation: 0,
+        title: Text(
+          'Cadastro do Estabelecimento • ${s.currentStep}/4',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -671,35 +761,18 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(
-                  bottom: BorderSide(color: colors.outline, width: 1.0),
-                ),
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildStepTab(1, '01 EMPRESA', s.currentStep, colors),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text('—', style: TextStyle(color: colors.outline)),
-                    ),
-                    _buildStepTab(2, '02 TITULAR', s.currentStep, colors),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text('—', style: TextStyle(color: colors.outline)),
-                    ),
-                    _buildStepTab(3, '03 EQUIPE', s.currentStep, colors),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text('—', style: TextStyle(color: colors.outline)),
-                    ),
-                    _buildStepTab(4, '04 SERVIÇOS', s.currentStep, colors),
-                  ],
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              color: const Color(0xFFF7F7F7),
+              child: Row(
+                children: [
+                  Expanded(child: _buildStepTab(1, 'Empresa', s.currentStep, colors)),
+                  const SizedBox(width: 6),
+                  Expanded(child: _buildStepTab(2, 'Titular', s.currentStep, colors)),
+                  const SizedBox(width: 6),
+                  Expanded(child: _buildStepTab(3, 'Equipe', s.currentStep, colors)),
+                  const SizedBox(width: 6),
+                  Expanded(child: _buildStepTab(4, 'Serviços', s.currentStep, colors)),
+                ],
               ),
             ),
             Expanded(
@@ -766,23 +839,38 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       onTap: () {
         ref.read(onboardingWizardProvider.notifier).setStep(stepNumber);
       },
-      borderRadius: BorderRadius.circular(6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      borderRadius: BorderRadius.circular(999),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        decoration: BoxDecoration(
+          color: isActive
+              ? const Color(0xFFB8EB0E)
+              : isDone
+                  ? const Color(0xFF242424)
+                  : Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: isActive
+                ? const Color(0xFFB8EB0E)
+                : isDone
+                    ? const Color(0xFF242424)
+                    : const Color(0xFFE4E4E7),
+          ),
+        ),
+        alignment: Alignment.center,
         child: Text(
-          label,
+          '$stepNumber. $label',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 11,
-            letterSpacing: 1.2,
-            fontWeight: isActive || isDone ? FontWeight.w800 : FontWeight.w500,
+            fontWeight: FontWeight.w700,
             color: isActive
-                ? colors.primary
+                ? const Color(0xFF242424)
                 : isDone
-                    ? colors.onSurface
-                    : colors.onSurfaceVariant.withValues(alpha: 0.5),
-            decoration:
-                isActive ? TextDecoration.underline : TextDecoration.none,
-            decorationThickness: 1.8,
+                    ? Colors.white
+                    : const Color(0xFF71717A),
           ),
         ),
       ),
@@ -793,6 +881,164 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE4E4E7)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'IDENTIDADE VISUAL',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  fontSize: 11,
+                  color: Color(0xFF71717A),
+                ),
+              ),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () async {
+                  final b64 = await _pickImageBase64(maxWidth: 1000, quality: 75);
+                  if (b64 != null) {
+                    ref.read(onboardingWizardProvider.notifier).updateState(
+                          (st) => st.copyWith(bannerBase64: b64),
+                        );
+                  }
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  height: 118,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F4F5),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: s.bannerBase64.isNotEmpty
+                          ? const Color(0xFFB8EB0E)
+                          : const Color(0xFFE4E4E7),
+                      width: s.bannerBase64.isNotEmpty ? 2 : 1,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: s.bannerBase64.isNotEmpty
+                      ? Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.memory(
+                              base64Decode(s.bannerBase64),
+                              fit: BoxFit.cover,
+                            ),
+                            Positioned(
+                              right: 10,
+                              bottom: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF242424).withValues(alpha: 0.85),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: const Text(
+                                  'Trocar banner',
+                                  style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.panorama_outlined, size: 28, color: Color(0xFF52525B)),
+                            SizedBox(height: 6),
+                            Text(
+                              'Adicionar banner de fundo',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF242424)),
+                            ),
+                            Text(
+                              'Aparece no topo da página do estabelecimento',
+                              style: TextStyle(fontSize: 11, color: Color(0xFF71717A)),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  InkWell(
+                    onTap: () async {
+                      final b64 = await _pickImageBase64(maxWidth: 480, quality: 78);
+                      if (b64 != null) {
+                        ref.read(onboardingWizardProvider.notifier).updateState(
+                              (st) => st.copyWith(logoBase64: b64),
+                            );
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(999),
+                    child: Stack(
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF242424),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: const Color(0xFFB8EB0E), width: 2.5),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: s.logoBase64.isNotEmpty
+                              ? Image.memory(
+                                  base64Decode(s.logoBase64),
+                                  fit: BoxFit.cover,
+                                )
+                              : const Icon(Icons.storefront_rounded, color: Color(0xFFB8EB0E), size: 30),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFB8EB0E),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.camera_alt_rounded, size: 13, color: Color(0xFF242424)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Logo do Estabelecimento',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF242424)),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          s.logoBase64.isNotEmpty
+                              ? 'Logo carregada • aparece no Explorar e no perfil'
+                              : 'Toque na foto para enviar a logo da sua marca',
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF71717A)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
         const Text('DADOS DO ESTABELECIMENTO & LOCALIZAÇÃO', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5, fontSize: 12)),
         const SizedBox(height: 16),
         GlowTextField(
@@ -1259,10 +1505,29 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             final idx = entry.key;
             final srv = entry.value;
             final price = srv['fullPrice'] as num? ?? 75.0;
+            final imgB64 = srv['imageBase64']?.toString() ?? '';
             return Card(
               margin: const EdgeInsets.only(bottom: 12),
-              shape: const StadiumBorder(),
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: const BorderSide(color: Color(0xFFE4E4E7)),
+              ),
               child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                leading: Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F4F5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: imgB64.isNotEmpty
+                      ? Image.memory(base64Decode(imgB64), fit: BoxFit.cover)
+                      : const Icon(Icons.spa_outlined, color: Color(0xFF71717A)),
+                ),
                 title: Text(srv['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text('${srv['durationMinutes']} min · R\$ ${price.toStringAsFixed(2)}'),
                 trailing: IconButton(

@@ -40,36 +40,40 @@ class OnboardingWizardState {
 
   final List<Map<String, dynamic>> employees;
   final List<Map<String, dynamic>> services;
+  final String logoBase64;
+  final String bannerBase64;
 
   const OnboardingWizardState({
     this.currentStep = 1,
-    this.establishmentName = 'Studio Noir Beleza & Estética',
-    this.cpfCnpj = '05689123400',
-    this.categories = const ['Cabelo', 'Barba'],
-    this.street = 'Rua da Aurora',
-    this.number = '140',
-    this.complement = 'Sala 01',
-    this.neighborhood = 'Centro',
-    this.city = 'Palmares',
-    this.cep = '55540000',
-    this.state = 'PE',
+    this.establishmentName = '',
+    this.cpfCnpj = '',
+    this.categories = const ['Cabelo'],
+    this.street = '',
+    this.number = '',
+    this.complement = '',
+    this.neighborhood = '',
+    this.city = '',
+    this.cep = '',
+    this.state = '',
     this.operatingDays = const ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'],
     this.openingHour = '09:00',
     this.closingHour = '19:00',
     this.noShowSplitRule = '100_SALON',
     this.latitude = -8.6833,
     this.longitude = -35.5922,
-    this.ownerFullName = 'Helena Valença',
-    this.ownerCpf = '05689123400',
-    this.ownerBirthDate = '15/08/1990',
-    this.ownerAddress = 'Rua da Aurora, 140',
-    this.ownerSpecialties = const ['Corte', 'Escova', 'Gestão'],
-    this.ownerPersonalEmail = 'helena@noir.com',
-    this.ownerInitialPassword = 'Glow@2026',
+    this.ownerFullName = '',
+    this.ownerCpf = '',
+    this.ownerBirthDate = '',
+    this.ownerAddress = '',
+    this.ownerSpecialties = const [],
+    this.ownerPersonalEmail = '',
+    this.ownerInitialPassword = '',
     this.ownerPixKeyType = 'CPF',
-    this.ownerPixKey = '05689123400',
+    this.ownerPixKey = '',
     this.employees = const [],
     this.services = const [],
+    this.logoBase64 = '',
+    this.bannerBase64 = '',
   });
 
   String get ownerCorporateEmail => CorporateIdentityGenerator.generateCorporateEmail(
@@ -107,6 +111,8 @@ class OnboardingWizardState {
     String? ownerPixKey,
     List<Map<String, dynamic>>? employees,
     List<Map<String, dynamic>>? services,
+    String? logoBase64,
+    String? bannerBase64,
   }) {
     return OnboardingWizardState(
       currentStep: currentStep ?? this.currentStep,
@@ -137,6 +143,8 @@ class OnboardingWizardState {
       ownerPixKey: ownerPixKey ?? this.ownerPixKey,
       employees: employees ?? this.employees,
       services: services ?? this.services,
+      logoBase64: logoBase64 ?? this.logoBase64,
+      bannerBase64: bannerBase64 ?? this.bannerBase64,
     );
   }
 
@@ -170,6 +178,8 @@ class OnboardingWizardState {
       'ownerPixKey': ownerPixKey,
       'employees': employees,
       'services': services,
+      'logoBase64': logoBase64,
+      'bannerBase64': bannerBase64,
     };
   }
 
@@ -203,6 +213,8 @@ class OnboardingWizardState {
       ownerPixKey: map['ownerPixKey'] as String? ?? '',
       employees: (map['employees'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ?? const [],
       services: (map['services'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ?? const [],
+      logoBase64: map['logoBase64'] as String? ?? '',
+      bannerBase64: map['bannerBase64'] as String? ?? '',
     );
   }
 }

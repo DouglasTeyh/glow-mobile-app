@@ -466,7 +466,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
-                            children: [5.0, 15.0, 30.0, 50.0, 100.0].map((r) {
+                            children: [5.0, 10.0, 15.0].map((r) {
                               final isSel = tempRadius == r;
                               final count = salonsCountInRadius(r, tempCoords);
                               return Padding(
@@ -1323,7 +1323,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                 ),
                                 const SizedBox(height: 22),
                                 InkWell(
-                                  onTap: () => setState(() => _radiusKm = 50.0),
+                                  onTap: () => setState(() => _radiusKm = 15.0),
                                   borderRadius: BorderRadius.circular(999),
                                   child: Container(
                                     height: 48,
@@ -1336,7 +1336,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                                     ),
                                     alignment: Alignment.center,
                                     child: const Text(
-                                      'Ampliar raio para 50 km',
+                                      'Ampliar raio para 15 km',
                                       style: TextStyle(
                                         color: Color(0xFF242424),
                                         fontSize: 13,

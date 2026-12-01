@@ -59,6 +59,19 @@ class _AnimatedBackgroundCarouselState extends State<AnimatedBackgroundCarousel>
     }
   }
 
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precached) {
+      _precached = true;
+      for (final path in widget.images) {
+        precacheImage(AssetImage(path), context);
+      }
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -108,6 +121,7 @@ class _AnimatedBackgroundCarouselState extends State<AnimatedBackgroundCarousel>
                   widget.images[_currentIndex],
                   key: ValueKey<String>(widget.images[_currentIndex]),
                   fit: BoxFit.cover,
+                  gaplessPlayback: true,
                   width: double.infinity,
                   height: double.infinity,
                 ),

@@ -579,43 +579,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      SocialAuthRow(
-                        onGoogleTap: _handleGoogleLogin,
-                        onAppleTap: _handleAppleLogin,
-                      ),
                       const SizedBox(height: 18),
-                      OutlinedButton(
-                        onPressed: () => context.push(AppRoutes.onboarding),
+                      OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _handleGoogleLogin,
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(50),
+                          minimumSize: const Size.fromHeight(54),
                           foregroundColor: const Color(0xFF242424),
+                          backgroundColor: Colors.white,
                           side: const BorderSide(
                             color: Color(0xFFE4E4E7),
                             width: 1.0,
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.storefront_outlined, size: 18),
-                            SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                'Cadastrar Estabelecimento (Parceiro)',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  letterSpacing: 0.4,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
+                        icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
+                        label: const Text(
+                          'Continuar com Google',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),

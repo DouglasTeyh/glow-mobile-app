@@ -32,7 +32,9 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: AppRoutes.welcome,
+    initialLocation: ref.read(authActiveUserProfileProvider) != null
+        ? AppRoutes.discover
+        : AppRoutes.welcome,
     redirect: (context, state) {
       final mustChange = ref.watch(authMustChangePasswordProvider);
       if (mustChange && state.matchedLocation != AppRoutes.forcePasswordChange) {

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/config/env.dart';
+import 'features/auth/presentation/providers/auth_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,5 +16,14 @@ Future<void> main() async {
     );
   }
 
-  runApp(const ProviderScope(child: GlowApp()));
+  final initialProfile = await loadPersistedAuthProfile();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        initialAuthUserProfileProvider.overrideWithValue(initialProfile),
+      ],
+      child: const GlowApp(),
+    ),
+  );
 }

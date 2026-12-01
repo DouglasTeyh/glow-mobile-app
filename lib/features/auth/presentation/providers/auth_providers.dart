@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/config/supabase_providers.dart';
 import '../../data/repositories/supabase_auth_repository.dart';
@@ -107,14 +110,58 @@ class AuthUserProfile {
       token: json['token']?.toString(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'userId': userId,
+    'fullName': fullName,
+    'email': email,
+    'cpfCnpj': cpfCnpj,
+    'phone': phone,
+    'role': role,
+    'establishmentId': establishmentId,
+    'employeeId': employeeId,
+    'mustChangePassword': mustChangePassword,
+    'token': token,
+  };
 }
+
+const _kAuthProfileKey = 'glow_auth_profile';
+
+Future<AuthUserProfile?> loadPersistedAuthProfile() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kAuthProfileKey);
+    if (raw == null || raw.isEmpty) return null;
+    final map = jsonDecode(raw) as Map<String, dynamic>;
+    final profile = AuthUserProfile.fromJson(map);
+    return profile.email.isNotEmpty ? profile : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+final initialAuthUserProfileProvider = Provider<AuthUserProfile?>((ref) => null);
 
 class AuthActiveUserProfileNotifier extends Notifier<AuthUserProfile?> {
   @override
-  AuthUserProfile? build() => null;
+  AuthUserProfile? build() => ref.read(initialAuthUserProfileProvider);
 
   @override
-  set state(AuthUserProfile? value) => super.state = value;
+  set state(AuthUserProfile? value) {
+    super.state = value;
+    _persist(value);
+  }
+
+  Future<void> _persist(AuthUserProfile? value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (value == null) {
+        await prefs.remove(_kAuthProfileKey);
+      } else {
+        await prefs.setString(_kAuthProfileKey, jsonEncode(value.toJson()));
+      }
+    } catch (_) {}
+  }
 }
 
 final authActiveUserProfileProvider =

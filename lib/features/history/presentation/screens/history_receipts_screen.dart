@@ -221,7 +221,13 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                 children: [
                   Expanded(
                     child: ChoiceChip(
-                      label: Center(child: Text('Agendados ($scheduledCount)')),
+                      shape: const StadiumBorder(),
+                      label: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Agendados ($scheduledCount)'),
+                        ),
+                      ),
                       selected: _tabIndex == 0,
                       onSelected: (_) => setState(() => _tabIndex = 0),
                     ),
@@ -229,8 +235,12 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: ChoiceChip(
+                      shape: const StadiumBorder(),
                       label: Center(
-                        child: Text('Concluídos ($completedCount)'),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Concluídos ($completedCount)'),
+                        ),
                       ),
                       selected: _tabIndex == 1,
                       onSelected: (_) => setState(() => _tabIndex = 1),

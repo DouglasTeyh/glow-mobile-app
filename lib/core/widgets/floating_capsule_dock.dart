@@ -48,24 +48,19 @@ class FloatingCapsuleDock extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: 140,
+                height: 130,
                 child: IgnorePointer(
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            stops: const [0.0, 0.55, 1.0],
-                            colors: [
-                              bg.withValues(alpha: 0.0),
-                              bg.withValues(alpha: 0.75),
-                              bg.withValues(alpha: 0.96),
-                            ],
-                          ),
-                        ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: const [0.0, 0.55, 1.0],
+                        colors: [
+                          bg.withValues(alpha: 0.0),
+                          bg.withValues(alpha: 0.82),
+                          bg,
+                        ],
                       ),
                     ),
                   ),

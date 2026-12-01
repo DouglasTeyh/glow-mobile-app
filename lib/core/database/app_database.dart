@@ -60,6 +60,8 @@ class AppDatabase extends _$AppDatabase {
   Future<void> cacheEstablishments(
     List<LocalEstablishmentsCompanion> items,
   ) async {
+    await delete(localEstablishments).go();
+    if (items.isEmpty) return;
     await batch((b) {
       b.insertAllOnConflictUpdate(localEstablishments, items);
     });

@@ -317,9 +317,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             _salons = loaded;
           });
         }
-        if (dbCompanions.isNotEmpty) {
-          await db.cacheEstablishments(dbCompanions);
-        }
+        await db.cacheEstablishments(dbCompanions);
       }
     } catch (_) {}
   }

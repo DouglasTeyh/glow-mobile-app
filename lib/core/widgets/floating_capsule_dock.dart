@@ -85,51 +85,86 @@ class FloatingCapsuleDock extends StatelessWidget {
               ),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  const gap = 6.0;
+                  const gap = 8.0;
+                  const unselectedWidth = 58.0;
+                  const selectedWidth = 122.0;
                   final count = items.length;
-                  const slotWidth = 98.0;
-                  final totalWidth = count * slotWidth + (count - 1) * gap;
+                  final totalWidth =
+                      selectedWidth + (count - 1) * (unselectedWidth + gap);
                   final clampedIndex = currentIndex.clamp(0, count - 1);
+
+                  double itemLeft(int i) {
+                    if (i <= clampedIndex) {
+                      return i * (unselectedWidth + gap);
+                    }
+                    return (i - 1) * (unselectedWidth + gap) +
+                        selectedWidth +
+                        gap;
+                  }
 
                   return SizedBox(
                     width: totalWidth,
                     height: 58,
                     child: Stack(
                       children: [
+                        for (int i = 0; i < count; i++)
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutCubic,
+                            left: itemLeft(i),
+                            top: 0,
+                            bottom: 0,
+                            width: i == clampedIndex
+                                ? selectedWidth
+                                : unselectedWidth,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2E2E2E),
+                                borderRadius: BorderRadius.circular(29),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                          ),
                         AnimatedPositioned(
-                          duration: const Duration(milliseconds: 340),
+                          duration: const Duration(milliseconds: 320),
                           curve: Curves.easeOutCubic,
-                          left: clampedIndex * (slotWidth + gap),
+                          left: clampedIndex * (unselectedWidth + gap),
                           top: 0,
                           bottom: 0,
-                          width: slotWidth,
+                          width: selectedWidth,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: const Color(0xFFB8EB0E),
                               borderRadius: BorderRadius.circular(29),
+                              border: Border.all(
+                                color: const Color(0xFFB8EB0E),
+                                width: 1,
+                              ),
                             ),
                           ),
                         ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (int i = 0; i < count; i++) ...[
-                              if (i > 0) const SizedBox(width: gap),
-                              SizedBox(
-                                width: slotWidth,
-                                height: 58,
-                                child: _CapsuleItem(
-                                  item: items[i],
-                                  isSelected: clampedIndex == i,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    onTap(i);
-                                  },
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                        for (int i = 0; i < count; i++)
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutCubic,
+                            left: itemLeft(i),
+                            top: 0,
+                            bottom: 0,
+                            width: i == clampedIndex
+                                ? selectedWidth
+                                : unselectedWidth,
+                            child: _CapsuleItem(
+                              item: items[i],
+                              isSelected: clampedIndex == i,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                onTap(i);
+                              },
+                            ),
+                          ),
                       ],
                     ),
                   );
@@ -185,12 +220,15 @@ class _CapsuleItemState extends State<_CapsuleItem> {
             curve: Curves.easeOutCubic,
             child: Container(
               height: 58,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.isSelected ? 14 : 0,
+              ),
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(29),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -199,29 +237,25 @@ class _CapsuleItemState extends State<_CapsuleItem> {
                     color: widget.isSelected
                         ? const Color(0xFF242424)
                         : const Color(0xFFA1A1AA),
-                    size: 20,
+                    size: 24,
                   ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      style: TextStyle(
-                        color: widget.isSelected
-                            ? const Color(0xFF242424)
-                            : const Color(0xFFA1A1AA),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                        height: 1.1,
-                      ),
+                  if (widget.isSelected) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
                       child: Text(
                         widget.item.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF242424),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                          height: 1.1,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

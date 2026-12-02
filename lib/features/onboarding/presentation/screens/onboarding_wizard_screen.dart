@@ -260,47 +260,101 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     ref.read(onboardingWizardProvider.notifier).clearDraft();
     setState(() => _isSubmitting = false);
 
+    final estName = s.establishmentName.trim().isNotEmpty
+        ? s.establishmentName.trim()
+        : 'seu estabelecimento';
+    final initialPass = s.ownerInitialPassword.trim().isNotEmpty
+        ? s.ownerInitialPassword.trim()
+        : 'Glow@2026';
+
     if (!mounted) return;
     showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Row(
           children: [
-            Icon(Icons.hourglass_top, color: Colors.orange),
-            SizedBox(width: 8),
-            Text('Cadastro Enviado!'),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(
+                color: Color(0xFFB8EB0E),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.check_rounded, color: Color(0xFF242424), size: 20),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'Solicitação enviada!',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF242424)),
+              ),
+            ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'O estabelecimento foi submetido com sucesso e está com status AWAITING_ADMIN_APPROVAL.',
+            Text(
+              'Recebemos o cadastro de $estName. Ele está em análise e será liberado após a aprovação.',
+              style: const TextStyle(fontSize: 13.5, color: Color(0xFF52525B), height: 1.4),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.all(12),
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFFF4F4F5),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE4E4E7)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Login Corporativo do Gestor:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                  Text(s.ownerCorporateEmail, style: const TextStyle(fontFamily: 'monospace')),
-                  const SizedBox(height: 4),
-                  const Text('Senha Inicial:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                  Text(s.ownerInitialPassword, style: const TextStyle(fontFamily: 'monospace')),
+                  const Text(
+                    'Acesso do proprietário',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFF71717A)),
+                  ),
+                  const SizedBox(height: 6),
+                  SelectableText(
+                    s.ownerCorporateEmail,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF242424)),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Senha provisória',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFF71717A)),
+                  ),
+                  const SizedBox(height: 2),
+                  SelectableText(
+                    initialPass,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF242424)),
+                  ),
                 ],
               ),
             ),
           ],
         ),
         actions: [
+          TextButton(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(
+                text: 'E-mail: ${s.ownerCorporateEmail}\nSenha: $initialPass',
+              ));
+              GlowToast.success(context, 'Dados de acesso copiados!');
+            },
+            child: const Text('Copiar acesso', style: TextStyle(color: Color(0xFF242424), fontWeight: FontWeight.w600)),
+          ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB8EB0E),
+              foregroundColor: const Color(0xFF242424),
+              elevation: 0,
+              shape: const StadiumBorder(),
+            ),
             onPressed: () {
               Navigator.of(ctx).pop();
               context.go(AppRoutes.login);
@@ -796,9 +850,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       appBar: AppBar(
         backgroundColor: const Color(0xFFF7F7F7),
         elevation: 0,
-        title: Text(
-          'Cadastro do Estabelecimento • ${s.currentStep}/4',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        title: const Text(
+          'Novo Estabelecimento',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),

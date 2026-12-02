@@ -145,10 +145,12 @@ class OfficialGoogleSignInButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(26),
-      child: Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(26),
+        child: Container(
         width: 52,
         height: 52,
         decoration: BoxDecoration(
@@ -171,6 +173,7 @@ class OfficialGoogleSignInButton extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -181,10 +184,12 @@ class OfficialAppleSignInButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(26),
-      child: Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(26),
+        child: Container(
         width: 52,
         height: 52,
         decoration: BoxDecoration(
@@ -203,6 +208,7 @@ class OfficialAppleSignInButton extends StatelessWidget {
           child: Icon(Icons.apple, size: 26, color: Colors.white),
         ),
       ),
+    ),
     );
   }
 }

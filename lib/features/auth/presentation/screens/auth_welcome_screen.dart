@@ -36,24 +36,27 @@ class AuthWelcomeScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  InkWell(
-                    onTap: () => context.go(AppRoutes.login),
-                    borderRadius: BorderRadius.circular(28),
-                    child: Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFB8EB0E),
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'Entrar',
-                        style: TextStyle(
-                          color: Color(0xFF242424),
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.3,
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => context.go(AppRoutes.login),
+                      borderRadius: BorderRadius.circular(28),
+                      child: Container(
+                        height: 60,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFB8EB0E),
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'Entrar',
+                          style: TextStyle(
+                            color: Color(0xFF242424),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                     ),

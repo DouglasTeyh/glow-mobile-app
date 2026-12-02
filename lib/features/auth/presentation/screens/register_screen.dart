@@ -636,7 +636,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               const SizedBox(width: 6),
                               const Flexible(
                                 child: Text(
-                                  'Lembrar de mim',
+                                  'Aceito os termos de uso',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -647,18 +647,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () => context.go(AppRoutes.forgotPassword),
-                        child: const Text(
-                          'Esqueceu a senha?',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF242424),
                           ),
                         ),
                       ),

@@ -106,8 +106,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.welcome;
       }
 
-      final isProfileIncomplete =
-          user.cpfCnpj.trim().isEmpty || user.phone.trim().isEmpty;
+      final role = user.role.toUpperCase();
+      final isProfileIncomplete = role == 'CUSTOMER' &&
+          (user.cpfCnpj.trim().isEmpty || user.phone.trim().isEmpty);
       if (isProfileIncomplete) {
         if (_publicRoutes.contains(loc)) return null;
         return AppRoutes.login;
@@ -118,7 +119,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return home;
       }
 
-      final role = user.role.toUpperCase();
       if (role == 'SUPER_ADMIN') return null;
       if (role == 'ESTABLISHMENT_OWNER' && !_ownerRoutes.contains(loc)) {
         return home;

@@ -31,7 +31,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('PAINEL FINANCEIRO & GESTÃO'),
+        title: const Text('Painel Financeiro'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.profile),

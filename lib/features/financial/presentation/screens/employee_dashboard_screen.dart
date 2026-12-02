@@ -45,7 +45,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('PORTAL DO PROFISSIONAL'),
+        title: const Text('Portal Profissional'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.profile),
@@ -226,7 +226,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
       children: [
         ObsidianVaultCard(
           title: 'CARTEIRA DIGITAL',
-          subtitle: 'PORTAL EXCLUSIVO DO PROFISSIONAL',
+          subtitle: 'Painel do Profissional',
           badgeText: data.payoutCycle.label.toUpperCase(),
           balanceLabel: 'SALDO DISPONÍVEL (LIBERADO)',
           formattedPrimaryBalance: data.formattedAvailableBalance,

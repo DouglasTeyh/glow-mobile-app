@@ -78,7 +78,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildProfileHeader(context, data),
+                _buildProfileHeader(context, data, profile),
                 const SizedBox(height: 20),
                 _buildBalancesCard(context, data),
                 const SizedBox(height: 20),
@@ -133,7 +133,24 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
   );
 }
 
-  Widget _buildProfileHeader(BuildContext context, EmployeeDashboardSummary data) {
+  Widget _buildProfileHeader(
+    BuildContext context,
+    EmployeeDashboardSummary data,
+    AuthUserProfile? profile,
+  ) {
+    final displayName =
+        (data.employeeName.trim().isEmpty || data.employeeName == 'Profissional') &&
+                (profile?.fullName.trim().isNotEmpty == true)
+            ? profile!.fullName.trim()
+            : data.employeeName;
+    final hasGenericEmail =
+        data.corporateEmail.trim().isEmpty ||
+        RegExp(r'^\d+@glow\.com$').hasMatch(data.corporateEmail.trim());
+    final displayEmail =
+        hasGenericEmail && (profile?.email.trim().isNotEmpty == true)
+            ? profile!.email.trim()
+            : data.corporateEmail;
+
     return Row(
       children: [
         Container(
@@ -152,7 +169,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                data.employeeName,
+                displayName,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.textPrimary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -169,7 +186,7 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
                         border: Border.all(color: AppColors.borderLight),
                       ),
                       child: Text(
-                        data.corporateEmail,
+                        displayEmail,
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

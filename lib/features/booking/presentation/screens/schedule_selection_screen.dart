@@ -294,13 +294,19 @@ class ScheduleSelectionScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
-              GlowButton(
-                label: 'Avançar para Sinal →',
-                icon: Icons.lock_outline,
-                onPressed: () => context.go(AppRoutes.checkout),
-              ),
+              const SizedBox(height: 16),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: GlowButton(
+            label: 'Avançar para Sinal →',
+            icon: Icons.lock_outline,
+            onPressed: () => context.go(AppRoutes.checkout),
           ),
         ),
       ),

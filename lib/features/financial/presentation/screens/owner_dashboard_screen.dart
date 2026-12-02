@@ -120,9 +120,11 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ObsidianVaultCard(
-          title: summary.establishmentName,
-          subtitle: 'CONTA DIGITAL PJ ASAAS',
-          badgeText: 'ESCROW GLOW ATIVO',
+          title: summary.establishmentName == 'Painel do Estabelecimento'
+              ? 'Painel do Salão'
+              : summary.establishmentName,
+          subtitle: 'CONTA PJ ASAAS',
+          badgeText: 'ESCROW ATIVO',
           balanceLabel: 'LÍQUIDO DA EMPRESA',
           formattedPrimaryBalance: summary.formattedNetSalonRevenue,
           secondaryBalanceText: 'SALDO TOTAL EM CONTA',
@@ -163,9 +165,9 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
             isDark: false,
           ),
           right: BentoCardData(
-            title: 'LUCRO REAL DO DONO',
+            title: 'LUCRO DO DONO',
             value: summary.formattedNetOwnerProfit,
-            subtitle: 'Pós-comissões da equipe',
+            subtitle: 'Pós-comissões',
             icon: Icons.trending_up,
             isDark: true,
           ),

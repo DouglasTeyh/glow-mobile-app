@@ -394,10 +394,14 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                           children: [
                             const Icon(Icons.calendar_today, size: 14),
                             const SizedBox(width: 4),
-                            Text(
-                              '${b['date']} às ${b['time']}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
+                            Expanded(
+                              child: Text(
+                                '${b['date']} às ${b['time']}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
                               ),
                             ),
                           ],
@@ -405,6 +409,7 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                         const Divider(height: 18),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Valor: ${b['total']}',
@@ -412,10 +417,16 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Text(
-                              b['deposit'] as String,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                b['deposit'] as String,
+                                textAlign: TextAlign.end,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
                               ),
                             ),
                           ],

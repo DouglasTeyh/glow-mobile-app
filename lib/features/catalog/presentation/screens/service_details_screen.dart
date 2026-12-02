@@ -242,13 +242,19 @@ class ServiceDetailsScreen extends ConsumerWidget {
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 32),
-              GlowButton(
-                label: 'Avançar para Escolha de Horário',
-                icon: Icons.calendar_month,
-                onPressed: () => context.go(AppRoutes.schedule),
-              ),
+              const SizedBox(height: 16),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: GlowButton(
+            label: 'Avançar para Escolha de Horário',
+            icon: Icons.calendar_month,
+            onPressed: () => context.go(AppRoutes.schedule),
           ),
         ),
       ),

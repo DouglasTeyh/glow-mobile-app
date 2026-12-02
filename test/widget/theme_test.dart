@@ -31,7 +31,27 @@ void main() {
 
     expect(find.byType(GlowBottomNav), findsOneWidget);
     expect(find.text('Explorar'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(
+          bottomNavigationBar: GlowBottomNav(currentIndex: 1),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Reservas'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(
+          bottomNavigationBar: GlowBottomNav(currentIndex: 2),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Perfil'), findsOneWidget);
   });
 }

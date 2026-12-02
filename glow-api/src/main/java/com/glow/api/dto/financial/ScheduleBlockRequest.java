@@ -7,3 +7,4 @@ public record ScheduleBlockRequest(
         String endTime,
         String reason
 ) {}
+

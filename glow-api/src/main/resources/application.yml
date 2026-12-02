@@ -1,0 +1,18 @@
+server:
+  port: ${PORT:${SERVER_PORT:8000}}
+
+spring:
+  application:
+    name: glow-api
+
+asaas:
+  base-url: ${ASAAS_BASE_URL:https://sandbox.asaas.com/api/v3}
+  api-key: ${ASAAS_API_KEY:}
+  webhook-access-token: ${ASAAS_WEBHOOK_ACCESS_TOKEN:}
+  pix-fee: ${ASAAS_PIX_FEE:1.99}
+  glow-fixed-fee: ${GLOW_FIXED_FEE:2.00}
+
+supabase:
+  url: ${SUPABASE_URL:}
+  service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+

@@ -9,3 +9,4 @@ public record PayoutExecutionResponse(
         String transactionDate,
         long remainingAvailableBalanceCents
 ) {}
+

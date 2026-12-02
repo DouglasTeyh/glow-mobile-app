@@ -20,3 +20,4 @@ public record EmployeeFinancialProfileDTO(
         long creditLimitCents,
         String nextScheduledPayoutDate
 ) {}
+

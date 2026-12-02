@@ -23,6 +23,8 @@ public record EstablishmentOnboardingWizardResponse(
         String city,
         String state,
         String noShowSplitRule,
-        String createdAt
+        String createdAt,
+        String logoBase64,
+        String bannerBase64
 ) {}
 

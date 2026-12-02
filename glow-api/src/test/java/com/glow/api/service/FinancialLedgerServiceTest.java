@@ -151,6 +151,11 @@ class FinancialLedgerServiceTest {
         assertNotNull(approvalResp);
         assertEquals("DONE", approvalResp.transferStatus());
 
+        financialLedgerService.settleCounterAndComplete(new CounterSettlementRequest(
+                "bk-payout-01", estId, cpf, 10000L, 2000L, 0L, 0L, new BigDecimal("40.0"),
+                CounterSettlementMethod.SALON_PIX, false, "PROPORTIONAL_COMMISSION"
+        ));
+
         OwnerDashboardSummaryDTO summary = financialLedgerService.getOwnerDashboardSummary(estId);
         assertTrue(summary.grossRevenueCents() > 0);
     }

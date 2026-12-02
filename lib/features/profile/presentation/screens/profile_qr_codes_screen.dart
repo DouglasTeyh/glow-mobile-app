@@ -506,35 +506,38 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: borderCol),
                 ),
-                child: Column(
-                  children: [
-                    SwitchListTile.adaptive(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 6,
-                      ),
-                      title: Text(
-                        'Lembretes e Notificações',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: textPrimary,
+                child: Material(
+                  color: Colors.transparent,
+                  child: Column(
+                    children: [
+                      SwitchListTile.adaptive(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 6,
                         ),
-                      ),
-                      subtitle: Text(
-                        'Avisos de agendamentos e horários',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: textMuted,
+                        title: Text(
+                          'Lembretes e Notificações',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: textPrimary,
+                          ),
                         ),
+                        subtitle: Text(
+                          'Avisos de agendamentos e horários',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: textMuted,
+                          ),
+                        ),
+                        value: _notificationsEnabled,
+                        activeTrackColor: const Color(0xFFB8EB0E),
+                        activeThumbColor: const Color(0xFF242424),
+                        onChanged: (v) =>
+                            setState(() => _notificationsEnabled = v),
                       ),
-                      value: _notificationsEnabled,
-                      activeTrackColor: const Color(0xFFB8EB0E),
-                      activeThumbColor: const Color(0xFF242424),
-                      onChanged: (v) =>
-                          setState(() => _notificationsEnabled = v),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 

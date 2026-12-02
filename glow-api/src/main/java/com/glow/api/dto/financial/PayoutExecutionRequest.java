@@ -7,3 +7,4 @@ public record PayoutExecutionRequest(
         boolean isAdvance,
         String note
 ) {}
+

@@ -5,3 +5,4 @@ public enum CounterSettlementMethod {
     SALON_POS_CARD,
     CASH_TO_EMPLOYEE
 }
+

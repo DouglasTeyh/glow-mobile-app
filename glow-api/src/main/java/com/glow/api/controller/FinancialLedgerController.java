@@ -59,3 +59,4 @@ public class FinancialLedgerController {
         return ResponseEntity.ok(financialLedgerService.getBlockedSchedule(cpf));
     }
 }
+

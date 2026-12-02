@@ -15,3 +15,4 @@ public record CounterSettlementRequest(
         boolean isNoShow,
         String noShowSplitRule
 ) {}
+

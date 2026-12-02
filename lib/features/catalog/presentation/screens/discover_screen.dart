@@ -729,8 +729,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             return distA.compareTo(distB);
           });
 
-    final isOffline = ref.watch(isOfflineProvider);
-
     return Scaffold(
       extendBody: true,
       backgroundColor: Colors.transparent,
@@ -873,44 +871,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                               ),
                             ],
                           ),
-                          if (false && isOffline) ...[
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.canvasAlabaster,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.borderLight,
-                                ),
-                              ),
-                              child: const Row(
-                                children: [
-                                  Icon(
-                                    Icons.storage_rounded,
-                                    size: 15,
-                                    color: AppColors.obsidianBlack,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      'Modo Offline Ativo · Catálogo via cache Drift SQLite.',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
                           if (_showMap) ...[
                             const SizedBox(height: 12),
                             TweenAnimationBuilder<double>(

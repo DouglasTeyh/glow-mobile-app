@@ -12,3 +12,4 @@ public record OwnerDashboardSummaryDTO(
         List<EmployeeFinancialProfileDTO> employees,
         List<PayoutRequestDTO> pendingAdvanceRequests
 ) {}
+

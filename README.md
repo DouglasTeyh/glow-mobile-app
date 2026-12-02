@@ -9,37 +9,36 @@ Projeto acadêmico da disciplina **Programação para Dispositivos Móveis** do 
 - Protótipo: [Figma - Glow Mobile Prototype](https://www.figma.com/design/3xLmCGjxBTQlFLrVnsJxMY/Glow---Mobile-Prototype)
 - Documento: `proposta-glow-mobile-app.pdf`
 
-## Status atual
+## Status atual (Entrega Final · Sprint 3)
 
-A fundação do projeto está pronta para a Sprint 1:
+Aplicativo e backend integrados para demonstração e entrega final do projeto:
 
-- Clean Architecture em três camadas (`presentation`, `domain`, `data`) por feature.
-- Doze rotas navegáveis correspondentes às 12 telas da proposta.
-- Tema centralizado Monochrome Luxury, claro e escuro.
-- Dependências de todas as integrações previstas no documento.
-- Banco local Drift/SQLite com tabelas de cache e fila de sincronização.
-- Migração Supabase com PostGIS, RLS, buckets de Storage e funções RPC.
-- Permissões nativas de câmera, localização, fotos e notificações.
-- CI no GitHub Actions com geração de código, análise estática, testes e cobertura.
-- Testes iniciais de casos de uso, formatadores e smoke test da aplicação.
+- **Arquitetura limpa & roteamento**: módulos separados em `presentation`, `domain` e `data` com `flutter_riverpod` + `go_router` e guarda de acesso por papel (`CUSTOMER`, `EMPLOYEE`, `ESTABLISHMENT_OWNER`, `SUPER_ADMIN`).
+- **Design System Monochrome Luxury**: suporte a tema claro/escuro, cápsula de navegação inferior flutuante (`FloatingCapsuleDock`) e acessibilidade (`Semantics` + `Tooltip`).
+- **Descoberta geolocalizada**: mapa interativo (`flutter_map`/OSM), filtro Haversine por raio e catálogo carregado da API de produção no Fly.io.
+- **Agendamento & Checkout Asaas Split / Pix**: grade de horários sem sobreposição, sinal anti-no-show de 20% ou 100%, QR Code Pix dinâmico e notificação/lembrete local.
+- **Check-in QR, execução e recibos PDF**: leitura de QR via `mobile_scanner`, assinatura/execução de atendimento, geração e compartilhamento de recibos em PDF (`pdf`/`printing`).
+- **Onboarding B2B2C & gestão financeira**: cadastro de estabelecimento em 4 etapas (banner/logo, titular, equipe e serviços), aprovação no painel `SuperAdmin`, painéis financeiro do Proprietário e do Profissional (`glow-api/`).
+- **Persistência local & CI**: cache offline com Drift/SQLite e pipeline GitHub Actions com análise estática e 91 testes automatizados.
 
-As telas estão conectadas ao roteador com conteúdo placeholder. A implementação visual e funcional completa segue o cronograma das três sprints em [docs/SPRINTS.md](docs/SPRINTS.md).
+> O módulo backend Spring Boot (`glow-api`) acompanha o repositório em [`glow-api/`](glow-api/) e está publicado no Fly.io em `https://glow-api-verdant-stone-2553.fly.dev`.
 
 ## Stack
 
 | Camada | Tecnologia |
 | --- | --- |
 | Aplicativo | Flutter / Dart |
-| Estado e rotas | flutter_riverpod, go_router |
-| Backend | Supabase (PostgreSQL, PostGIS, Auth e Storage) |
-| Banco local | drift, sqlite3_flutter_libs |
-| Check-in | mobile_scanner, qr_flutter |
-| Pix | functions do Supabase, qr_flutter, pdf e printing |
-| Mapas | flutter_map, latlong2 |
-| Mídia | image_picker, signature |
-| Segurança | flutter_secure_storage, permission_handler, google_sign_in |
-| Conectividade | connectivity_plus, flutter_local_notifications |
-| Testes | flutter_test, mocktail, lcov |
+| Estado e rotas | `flutter_riverpod`, `go_router` |
+| Backend Principal | Spring Boot 3 / Java 21 (`glow-api/`), Fly.io, Asaas Sandbox v3 |
+| BaaS complementar | Supabase (PostgreSQL, PostGIS, Auth e Storage) |
+| Banco local | `drift`, `sqlite3_flutter_libs` |
+| Check-in | `mobile_scanner`, `qr_flutter` |
+| Pix & PDF | Checkout `glow-api` + Asaas Split, `qr_flutter`, `pdf` e `printing` |
+| Mapas | `flutter_map`, `latlong2` |
+| Mídia | `image_picker`, `signature` |
+| Segurança & Auth | `flutter_secure_storage`, `permission_handler`, `google_sign_in` |
+| Conectividade | `connectivity_plus`, `flutter_local_notifications` |
+| Testes | `flutter_test`, `mocktail`, `lcov` |
 
 ## Estrutura do projeto
 
@@ -104,13 +103,21 @@ cp env.example.json env.json
 dart run build_runner build
 ```
 
-5. Execute o aplicativo:
+5. Execute o aplicativo (conectado por padrão à API de produção no Fly.io):
 
 ```bash
 flutter run --dart-define-from-file=env.json
 ```
 
-Sem as variáveis do Supabase, a navegação e os componentes locais continuam funcionando; os providers remotos só são avaliados quando uma funcionalidade os utiliza.
+Para executar a API backend localmente:
+
+```bash
+cd glow-api
+export ASAAS_API_KEY="sua-chave-sandbox"
+mvn spring-boot:run
+```
+
+e rode o app apontando para o host local (`--dart-define=API_BASE_URL=http://127.0.0.1:8000`).
 
 ## Banco de dados e segurança
 

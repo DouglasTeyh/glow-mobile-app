@@ -29,7 +29,9 @@ public record EstablishmentOnboardingWizardRequest(
         String ownerPixKeyType,
         String ownerPixKey,
         List<EmployeeOnboardingDTO> employees,
-        List<ServiceOnboardingDTO> services
+        List<ServiceOnboardingDTO> services,
+        String logoBase64,
+        String bannerBase64
 ) {
     public EstablishmentOnboardingWizardRequest {
         if (number == null || number.isBlank()) number = "S/N";
@@ -43,6 +45,42 @@ public record EstablishmentOnboardingWizardRequest(
         if (closingHour == null || closingHour.isBlank()) closingHour = "19:00";
         if (employees == null) employees = List.of();
         if (services == null) services = List.of();
+    }
+
+    public EstablishmentOnboardingWizardRequest(
+            String establishmentName,
+            String cpfCnpj,
+            List<String> categories,
+            String street,
+            String number,
+            String complement,
+            String neighborhood,
+            String city,
+            String cep,
+            String state,
+            List<String> operatingDays,
+            String openingHour,
+            String closingHour,
+            String noShowSplitRule,
+            Double latitude,
+            Double longitude,
+            String ownerFullName,
+            String ownerCpf,
+            String ownerBirthDate,
+            String ownerAddress,
+            List<String> ownerSpecialties,
+            String ownerPersonalEmail,
+            String ownerInitialPassword,
+            String ownerPixKeyType,
+            String ownerPixKey,
+            List<EmployeeOnboardingDTO> employees,
+            List<ServiceOnboardingDTO> services
+    ) {
+        this(establishmentName, cpfCnpj, categories, street, number, complement, neighborhood, city, cep, state,
+                operatingDays, openingHour, closingHour, noShowSplitRule, latitude, longitude,
+                ownerFullName, ownerCpf, ownerBirthDate, ownerAddress, ownerSpecialties,
+                ownerPersonalEmail, ownerInitialPassword, ownerPixKeyType, ownerPixKey,
+                employees, services, null, null);
     }
 }
 

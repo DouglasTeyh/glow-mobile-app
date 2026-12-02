@@ -143,13 +143,17 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Histórico & Recibos',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                      color: const Color(0xFF242424),
+                  Expanded(
+                    child: Text(
+                      'Histórico & Recibos',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: const Color(0xFF242424),
+                      ),
                     ),
                   ),
                   if (syncState.pendingItems.isNotEmpty)

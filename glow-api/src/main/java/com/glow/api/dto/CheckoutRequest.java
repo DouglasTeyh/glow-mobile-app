@@ -26,8 +26,37 @@ public record CheckoutRequest(
         @Min(1) @Max(6) Integer installments,
         FeePayerMode feePayerMode,
         CreditCardData creditCard,
-        CreditCardHolderData creditCardHolder
+        CreditCardHolderData creditCardHolder,
+        String bookingDate,
+        String bookingTime,
+        String serviceId,
+        String serviceName,
+        String employeeCpf
 ) {
+    public CheckoutRequest(
+            String bookingId,
+            String establishmentId,
+            String salonWalletId,
+            String salonName,
+            String customerName,
+            String customerEmail,
+            String customerCpfCnpj,
+            String customerPhone,
+            BigDecimal baseServiceAmount,
+            BookingPaymentScope paymentScope,
+            PaymentMethod paymentMethod,
+            Integer installments,
+            FeePayerMode feePayerMode,
+            CreditCardData creditCard,
+            CreditCardHolderData creditCardHolder
+    ) {
+        this(bookingId, establishmentId, salonWalletId, salonName,
+                customerName, customerEmail, customerCpfCnpj, customerPhone,
+                baseServiceAmount, paymentScope, paymentMethod, installments,
+                feePayerMode, creditCard, creditCardHolder,
+                null, null, null, null, null);
+    }
+
     public CheckoutRequest {
         if (paymentScope == null) paymentScope = BookingPaymentScope.DEPOSIT_20_PERCENT;
         if (paymentMethod == null) paymentMethod = PaymentMethod.PIX;

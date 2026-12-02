@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glow/core/database/app_database.dart';
+import 'package:glow/core/database/database_providers.dart';
 import 'package:glow/core/notifications/notification_service.dart';
 import 'package:glow/features/booking/presentation/providers/booking_flow_provider.dart';
 import 'package:glow/features/booking/presentation/screens/schedule_selection_screen.dart';
@@ -107,6 +110,12 @@ void main() {
           ProviderScope(
             overrides: [
               notificationServiceProvider.overrideWithValue(notifService),
+              isOfflineProvider.overrideWithValue(true),
+              appDatabaseProvider.overrideWith((ref) {
+                final db = AppDatabase.forTesting(NativeDatabase.memory());
+                ref.onDispose(db.close);
+                return db;
+              }),
             ],
             child: const MaterialApp(home: CheckoutPixScreen()),
           ),
@@ -117,6 +126,9 @@ void main() {
         await tester.ensureVisible(btnFinder);
         await tester.tap(btnFinder);
         await tester.pump();
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        });
         await tester.pump(const Duration(milliseconds: 500));
 
         expect(notifService.sentNotifications.length, 1);

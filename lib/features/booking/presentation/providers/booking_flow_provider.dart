@@ -389,7 +389,7 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
       'status': isOffline ? 'Fila Offline' : status,
       'isScheduled': true,
       'syncedOffline': isOffline,
-      if (paymentId != null) 'paymentId': paymentId,
+      'paymentId': ?paymentId,
     };
 
     final nextHistory = [newBooking, ...state.bookingsHistory];
@@ -445,7 +445,7 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
       'isScheduled': false,
       'completedAt': DateTime.now().toIso8601String(),
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-      if (signature != null) 'signature': signature,
+      'signature': ?signature,
     };
 
     final updated = [...state.bookingsHistory];

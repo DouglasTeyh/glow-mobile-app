@@ -2,6 +2,7 @@ package com.glow.api.service;
 
 import com.glow.api.domain.exception.BusinessValidationException;
 import com.glow.api.dto.financial.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 public class FinancialLedgerService {
 
     private final AsaasIntegrationService asaasIntegrationService;
+    private final DataPersistenceService persistenceService;
 
     private static class EmployeeState {
         String establishmentId;
@@ -39,61 +41,129 @@ public class FinancialLedgerService {
 
     private final Map<String, EmployeeState> employeesByCpf = new ConcurrentHashMap<>();
     private final Map<String, PayoutRequestDTO> payoutRequestsById = new ConcurrentHashMap<>();
-    private long totalGrossRevenueAccumulator = 385000L;
-    private long totalNetRevenueAccumulator = 345000L;
-    private long totalStaffCommissionsAccumulator = 138000L;
+    private long totalGrossRevenueAccumulator = 0L;
+    private long totalNetRevenueAccumulator = 0L;
+    private long totalStaffCommissionsAccumulator = 0L;
 
     public FinancialLedgerService(AsaasIntegrationService asaasIntegrationService) {
-        this.asaasIntegrationService = asaasIntegrationService;
-        seedDefaultStaff();
+        this(asaasIntegrationService, null);
     }
 
-    private void seedDefaultStaff() {
-        EmployeeState lucas = new EmployeeState();
-        lucas.establishmentId = "est_studio_noir";
-        lucas.employeeCpf = "12345678901";
-        lucas.employeeName = "Lucas P.";
-        lucas.corporateEmail = "lucas272006.studionoirbeleza@glow.com";
-        lucas.pixKey = "12345678901";
-        lucas.payoutCycle = PayoutCycle.SEMANAL;
-        lucas.commissionPercent = new BigDecimal("40.0");
-        lucas.availableBalanceCents = 24500L;
-        lucas.pendingFutureBalanceCents = 1500L;
-        lucas.completedProceduresToday = 3;
-        lucas.completedProceduresWeek = 14;
-        lucas.completedProceduresMonth = 52;
-        lucas.totalRevenueGeneratedCents = 390000L;
-        lucas.ratingAverage = 4.9;
-        lucas.reviewCount = 98;
-        lucas.creditLimitCents = 20000L;
-        lucas.nextScheduledPayoutDate = LocalDate.now().plusDays(2).toString();
-        employeesByCpf.put(lucas.employeeCpf, lucas);
+    @Autowired
+    public FinancialLedgerService(
+            AsaasIntegrationService asaasIntegrationService,
+            DataPersistenceService persistenceService
+    ) {
+        this.asaasIntegrationService = asaasIntegrationService;
+        this.persistenceService = persistenceService;
+        restoreLedger();
+    }
 
-        EmployeeState carla = new EmployeeState();
-        carla.establishmentId = "est_studio_noir";
-        carla.employeeCpf = "98765432100";
-        carla.employeeName = "Carla M.";
-        carla.corporateEmail = "carla101995.studionoirbeleza@glow.com";
-        carla.pixKey = "98765432100";
-        carla.payoutCycle = PayoutCycle.QUINZENAL;
-        carla.commissionPercent = new BigDecimal("45.0");
-        carla.availableBalanceCents = 41200L;
-        carla.pendingFutureBalanceCents = 3200L;
-        carla.completedProceduresToday = 2;
-        carla.completedProceduresWeek = 11;
-        carla.completedProceduresMonth = 45;
-        carla.totalRevenueGeneratedCents = 360000L;
-        carla.ratingAverage = 5.0;
-        carla.reviewCount = 112;
-        carla.creditLimitCents = 30000L;
-        carla.nextScheduledPayoutDate = LocalDate.now().plusDays(5).toString();
-        employeesByCpf.put(carla.employeeCpf, carla);
+    private synchronized void persistLedger() {
+        if (persistenceService == null) return;
+        try {
+            Map<String, Object> snapshot = new LinkedHashMap<>();
+            List<Map<String, Object>> employees = new ArrayList<>();
+            for (EmployeeState state : employeesByCpf.values()) {
+                employees.add(persistenceService.toMap(state));
+            }
+            snapshot.put("employees", employees);
+            snapshot.put("payoutRequests", new ArrayList<>(payoutRequestsById.values()));
+            snapshot.put("totalGrossRevenueAccumulator", totalGrossRevenueAccumulator);
+            snapshot.put("totalNetRevenueAccumulator", totalNetRevenueAccumulator);
+            snapshot.put("totalStaffCommissionsAccumulator", totalStaffCommissionsAccumulator);
+            persistenceService.saveLedgerSection(snapshot);
+        } catch (Exception ignored) {
+            // A ledger snapshot failure must never break a financial operation.
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private synchronized void restoreLedger() {
+        if (persistenceService == null) return;
+        Map<String, Object> snapshot = persistenceService.getLedgerSection();
+        if (snapshot == null || snapshot.isEmpty()) return;
+
+        Object employees = snapshot.get("employees");
+        if (employees instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof Map<?, ?> map) {
+                    try {
+                        Map<String, Object> typed = new HashMap<>();
+                        for (Map.Entry<?, ?> e : map.entrySet()) {
+                            typed.put(String.valueOf(e.getKey()), e.getValue());
+                        }
+                        EmployeeState state = persistenceService.fromMap(typed, EmployeeState.class);
+                        if (state != null && state.employeeCpf != null) {
+                            employeesByCpf.put(state.employeeCpf, state);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+        }
+
+        Object requests = snapshot.get("payoutRequests");
+        if (requests instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof Map<?, ?> map) {
+                    try {
+                        Map<String, Object> typed = new HashMap<>();
+                        for (Map.Entry<?, ?> e : map.entrySet()) {
+                            typed.put(String.valueOf(e.getKey()), e.getValue());
+                        }
+                        PayoutRequestDTO dto =
+                                persistenceService.fromMap(typed, PayoutRequestDTO.class);
+                        if (dto != null && dto.id() != null) {
+                            payoutRequestsById.put(dto.id(), dto);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+        }
+
+        totalGrossRevenueAccumulator = asLong(snapshot.get("totalGrossRevenueAccumulator"));
+        totalNetRevenueAccumulator = asLong(snapshot.get("totalNetRevenueAccumulator"));
+        totalStaffCommissionsAccumulator = asLong(snapshot.get("totalStaffCommissionsAccumulator"));
+    }
+
+    private static long asLong(Object value) {
+        if (value instanceof Number number) return number.longValue();
+        try {
+            return Long.parseLong(String.valueOf(value));
+        } catch (Exception e) {
+            return 0L;
+        }
+    }
+
+    public synchronized void registerEmployee(
+            String establishmentId,
+            String cpf,
+            String name,
+            String corporateEmail,
+            String pixKey,
+            BigDecimal commissionPercent,
+            PayoutCycle payoutCycle
+    ) {
+        EmployeeState e = employeesByCpf.computeIfAbsent(cpf, k -> new EmployeeState());
+        e.establishmentId = establishmentId;
+        e.employeeCpf = cpf;
+        e.employeeName = name;
+        e.corporateEmail = corporateEmail;
+        e.pixKey = pixKey;
+        e.commissionPercent = commissionPercent != null ? commissionPercent : new BigDecimal("40.0");
+        e.payoutCycle = payoutCycle != null ? payoutCycle : PayoutCycle.SEMANAL;
+        e.creditLimitCents = 20000L;
+        e.nextScheduledPayoutDate = LocalDate.now().plusDays(7).toString();
+        persistLedger();
     }
 
     public synchronized void recordBookingDepositEscrow(String establishmentId, String employeeCpf, long basePriceCents, BigDecimal commissionPercent) {
         EmployeeState employee = getOrCreateEmployee(establishmentId, employeeCpf, "Profissional", commissionPercent);
         long estimatedCommission = calculateCommissionAmount(basePriceCents, 0L, 0L, commissionPercent);
         employee.pendingFutureBalanceCents += estimatedCommission;
+        persistLedger();
     }
 
     public synchronized CounterSettlementResponse settleCounterAndComplete(CounterSettlementRequest req) {
@@ -153,6 +223,8 @@ public class FinancialLedgerService {
 
         long salonNetProfit = Math.max(0L, serviceNetAfterFees - employeeCommission);
 
+        persistLedger();
+
         return new CounterSettlementResponse(
                 req.bookingId(),
                 totalGross,
@@ -173,7 +245,7 @@ public class FinancialLedgerService {
 
         EmployeeState employee = employeesByCpf.get(req.employeeCpf());
         if (employee == null) {
-            throw new BusinessValidationException("Funcionário não localizado: " + req.employeeCpf());
+            employee = getOrCreateEmployee(establishmentId, req.employeeCpf(), "Profissional", new BigDecimal("40.0"));
         }
 
         long maxAllowed = employee.availableBalanceCents + (req.isAdvance() ? employee.creditLimitCents : 0L);
@@ -190,6 +262,8 @@ public class FinancialLedgerService {
 
         String payoutId = "pay_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         String asaasId = asaasResp.getOrDefault("id", "trf_mock_" + payoutId).toString();
+
+        persistLedger();
 
         return new PayoutExecutionResponse(
                 payoutId,
@@ -208,11 +282,12 @@ public class FinancialLedgerService {
         }
 
         EmployeeState employee = employeesByCpf.get(req.employeeCpf());
-        if (employee != null) {
-            long maxAllowed = employee.availableBalanceCents + employee.creditLimitCents;
-            if (req.amountCents() > maxAllowed) {
-                throw new BusinessValidationException("Valor excede o limite disponível para adiantamento.");
-            }
+        if (employee == null) {
+            employee = getOrCreateEmployee(req.establishmentId(), req.employeeCpf(), req.employeeName(), new BigDecimal("40.0"));
+        }
+        long maxAllowed = employee.availableBalanceCents + employee.creditLimitCents;
+        if (req.amountCents() > maxAllowed) {
+            throw new BusinessValidationException("Valor excede o limite disponível para adiantamento.");
         }
 
         String id = req.id() != null && !req.id().isBlank() ? req.id() : "req_" + UUID.randomUUID().toString().substring(0, 8);
@@ -231,6 +306,7 @@ public class FinancialLedgerService {
         );
 
         payoutRequestsById.put(id, created);
+        persistLedger();
         return created;
     }
 
@@ -265,6 +341,7 @@ public class FinancialLedgerService {
         );
         payoutRequestsById.put(requestId, updated);
 
+        persistLedger();
         return response;
     }
 
@@ -288,6 +365,7 @@ public class FinancialLedgerService {
                 LocalDate.now().toString()
         );
         payoutRequestsById.put(requestId, updated);
+        persistLedger();
         return updated;
     }
 
@@ -306,8 +384,8 @@ public class FinancialLedgerService {
         long netProfit = Math.max(0L, totalNetRevenueAccumulator - staffCommissions);
 
         return new OwnerDashboardSummaryDTO(
-                establishmentId != null ? establishmentId : "est_studio_noir",
-                "Studio Noir Beleza & Estética",
+                establishmentId != null ? establishmentId : "",
+                "Painel do Estabelecimento",
                 totalGrossRevenueAccumulator,
                 totalNetRevenueAccumulator,
                 staffCommissions,
@@ -351,10 +429,21 @@ public class FinancialLedgerService {
         );
     }
 
-    public synchronized void blockSchedule(String employeeCpf, ScheduleBlockRequest req) {
-        EmployeeState employee = employeesByCpf.get(employeeCpf);
+    /** First employee registered for an establishment (used to attribute a booking). */
+    public synchronized String findFirstEmployeeCpf(String establishmentId) {
+        return employeesByCpf.values().stream()
+                .filter(e -> establishmentId == null || establishmentId.isBlank()
+                        || establishmentId.equals(e.establishmentId))
+                .map(e -> e.employeeCpf)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public synchronized void blockSchedule(String employeeCpf, ScheduleBlockRequest req) {        EmployeeState employee = employeesByCpf.get(employeeCpf);
         if (employee != null) {
             employee.blockedWindows.add(req);
+            persistLedger();
         }
     }
 
@@ -414,3 +503,4 @@ public class FinancialLedgerService {
         );
     }
 }
+

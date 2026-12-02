@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glow/features/auth/presentation/widgets/auth_design_primitives.dart';
 
 void main() {
-  testWidgets('SocialAuthRow displays both Google and Apple ID buttons on iOS',
+  testWidgets('SocialAuthRow displays Google button on iOS',
       (WidgetTester tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
 
@@ -20,7 +20,7 @@ void main() {
     );
 
     expect(find.byType(OfficialGoogleSignInButton), findsOneWidget);
-    expect(find.byType(OfficialAppleSignInButton), findsOneWidget);
+    expect(find.byType(OfficialAppleSignInButton), findsNothing);
 
     debugDefaultTargetPlatformOverride = null;
   });

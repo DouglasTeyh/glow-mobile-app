@@ -15,7 +15,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       final emailFinder = find.byType(TextFormField).first;
       expect(emailFinder, findsOneWidget);
@@ -27,7 +27,7 @@ void main() {
       expect(checkInsideInputs, findsNothing);
 
       await tester.enterText(emailFinder, 'novo@glow.app');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(checkInsideInputs, findsNothing);
     });

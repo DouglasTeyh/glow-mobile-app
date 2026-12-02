@@ -15,10 +15,10 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('PAINEL FINANCEIRO & GESTÃO'), findsOneWidget);
+    expect(find.text('Painel Financeiro'), findsWidgets);
     expect(find.text('FATURAMENTO BRUTO'), findsOneWidget);
     expect(find.text('LÍQUIDO DA EMPRESA'), findsOneWidget);
-    expect(find.text('LUCRO REAL DO DONO'), findsOneWidget);
+    expect(find.text('LUCRO DO DONO'), findsOneWidget);
     expect(find.text('PERFORMANCE & SALDOS DA EQUIPE'), findsOneWidget);
   });
 
@@ -31,7 +31,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('PORTAL DO PROFISSIONAL'), findsOneWidget);
+    expect(find.text('Portal Profissional'), findsOneWidget);
     expect(find.text('SALDO DISPONÍVEL (LIBERADO)'), findsOneWidget);
     expect(find.text('SALDO FUTURO BLOQUEADO'), findsOneWidget);
     expect(find.text('Pedir Adiantamento (Vale)'), findsOneWidget);

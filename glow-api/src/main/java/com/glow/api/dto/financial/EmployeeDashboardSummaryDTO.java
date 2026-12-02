@@ -20,3 +20,4 @@ public record EmployeeDashboardSummaryDTO(
         String nextScheduledPayoutDate,
         List<PayoutRequestDTO> recentPayoutRequests
 ) {}
+

@@ -38,3 +38,4 @@ public class PayoutRequestController {
         return ResponseEntity.ok(financialLedgerService.rejectPayoutRequest(id));
     }
 }
+

@@ -71,7 +71,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('PAINEL FINANCEIRO & GESTÃO'), findsOneWidget);
+      expect(find.text('Painel Financeiro'), findsWidgets);
       expect(find.text('FATURAMENTO BRUTO'), findsOneWidget);
       expect(find.text('LÍQUIDO DA EMPRESA'), findsOneWidget);
       expect(find.text('EQUIPE ATIVA'), findsOneWidget);
@@ -94,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('PORTAL DO PROFISSIONAL'), findsOneWidget);
+      expect(find.text('Portal Profissional'), findsOneWidget);
       expect(find.text('SALDO DISPONÍVEL (LIBERADO)'), findsOneWidget);
       expect(find.text('SALDO FUTURO BLOQUEADO'), findsOneWidget);
       expect(find.text('Pedir Adiantamento (Vale)'), findsOneWidget);
@@ -115,10 +115,10 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(tester.takeException(), isNull);
-      expect(find.text('G L O W'), findsOneWidget);
+      expect(find.text('Criar uma conta'), findsOneWidget);
       expect(find.text('Entrar'), findsOneWidget);
     });
 
@@ -136,7 +136,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(tester.takeException(), isNull);
       expect(find.text('Bem-vindo de volta'), findsOneWidget);

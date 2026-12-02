@@ -5,3 +5,4 @@ public enum PayoutRequestStatus {
     APPROVED_PAID,
     REJECTED
 }
+

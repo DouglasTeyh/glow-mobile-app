@@ -28,14 +28,4 @@ public class EstablishmentOnboardingController {
     public ResponseEntity<List<EstablishmentOnboardingWizardResponse>> getActive() {
         return ResponseEntity.ok(onboardingWizardService.getActiveEstablishments());
     }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<EstablishmentOnboardingWizardResponse> getById(@PathVariable String id) {
-        EstablishmentOnboardingWizardResponse est = onboardingWizardService.getEstablishment(id);
-        if (est == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(est);
-    }
 }
-

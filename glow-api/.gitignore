@@ -7,4 +7,5 @@ target/
 !.env.example
 .idea/
 *.iml
+data/
 

@@ -6,3 +6,4 @@ public enum PayoutCycle {
     QUINZENAL,
     MENSAL
 }
+

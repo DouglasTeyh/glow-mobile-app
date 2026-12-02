@@ -1,13 +1,13 @@
 package com.glow.api.service;
 
 import com.glow.api.dto.EstablishmentRequest;
+import com.glow.api.dto.financial.PayoutCycle;
 import com.glow.api.dto.onboarding.EmployeeOnboardingDTO;
 import com.glow.api.dto.onboarding.EstablishmentOnboardingWizardRequest;
 import com.glow.api.dto.onboarding.EstablishmentOnboardingWizardResponse;
-import com.glow.api.dto.onboarding.ServiceOnboardingDTO;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,14 +17,46 @@ public class OnboardingWizardService {
 
     private final CorporateIdentityService corporateIdentityService;
     private final AsaasIntegrationService asaasIntegrationService;
+    private final DataPersistenceService persistenceService;
+    private final FinancialLedgerService financialLedgerService;
 
     private final Map<String, EstablishmentOnboardingWizardResponse> store = new ConcurrentHashMap<>();
     private final Set<String> registeredCorporateEmails = Collections.synchronizedSet(new HashSet<>());
 
-    public OnboardingWizardService(CorporateIdentityService corporateIdentityService, AsaasIntegrationService asaasIntegrationService) {
+    @Autowired
+    public OnboardingWizardService(
+            CorporateIdentityService corporateIdentityService,
+            AsaasIntegrationService asaasIntegrationService,
+            DataPersistenceService persistenceService,
+            FinancialLedgerService financialLedgerService
+    ) {
         this.corporateIdentityService = corporateIdentityService;
         this.asaasIntegrationService = asaasIntegrationService;
-        seedDefaultActiveEstablishments();
+        this.persistenceService = persistenceService;
+        this.financialLedgerService = financialLedgerService;
+
+        if (persistenceService != null) {
+            for (EstablishmentOnboardingWizardResponse est : persistenceService.getAllEstablishments()) {
+                store.put(est.establishmentId(), est);
+                if (est.ownerCorporateEmail() != null) {
+                    registeredCorporateEmails.add(est.ownerCorporateEmail());
+                }
+                if (est.employees() != null) {
+                    for (EmployeeOnboardingDTO emp : est.employees()) {
+                        if (emp.corporateEmail() != null) {
+                            registeredCorporateEmails.add(emp.corporateEmail());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public OnboardingWizardService(
+            CorporateIdentityService corporateIdentityService,
+            AsaasIntegrationService asaasIntegrationService
+    ) {
+        this(corporateIdentityService, asaasIntegrationService, null, null);
     }
 
     public EstablishmentOnboardingWizardResponse register(EstablishmentOnboardingWizardRequest req) {
@@ -49,7 +81,59 @@ public class OnboardingWizardService {
                 );
                 registeredCorporateEmails.add(empEmail);
                 enrichedEmployees.add(emp.withCorporateCredentials(empEmail, true));
+
+                if (persistenceService != null) {
+                    DataPersistenceService.UserRecord empUser = new DataPersistenceService.UserRecord(
+                            "usr_" + UUID.randomUUID().toString().substring(0, 8),
+                            emp.fullName(),
+                            empEmail,
+                            emp.cpf(),
+                            "",
+                            emp.initialPassword() != null && !emp.initialPassword().isBlank() ? emp.initialPassword() : "Glow@123",
+                            "EMPLOYEE",
+                            estId,
+                            emp.cpf(),
+                            true,
+                            "tok_" + UUID.randomUUID().toString().replace("-", "")
+                    );
+                    persistenceService.saveUser(empUser);
+                }
+
+                if (financialLedgerService != null) {
+                    PayoutCycle cycle = PayoutCycle.SEMANAL;
+                    if (emp.payoutCycle() != null) {
+                        try {
+                            cycle = PayoutCycle.valueOf(emp.payoutCycle().toUpperCase());
+                        } catch (Exception ignored) {}
+                    }
+                    financialLedgerService.registerEmployee(
+                            estId,
+                            emp.cpf(),
+                            emp.fullName(),
+                            empEmail,
+                            emp.pixKey() != null ? emp.pixKey() : emp.cpf(),
+                            emp.commissionPercentage(),
+                            cycle
+                    );
+                }
             }
+        }
+
+        if (persistenceService != null) {
+            DataPersistenceService.UserRecord ownerUser = new DataPersistenceService.UserRecord(
+                    "usr_" + UUID.randomUUID().toString().substring(0, 8),
+                    req.ownerFullName(),
+                    ownerEmail,
+                    req.ownerCpf(),
+                    "",
+                    req.ownerInitialPassword() != null && !req.ownerInitialPassword().isBlank() ? req.ownerInitialPassword() : "Glow@123",
+                    "ESTABLISHMENT_OWNER",
+                    estId,
+                    null,
+                    true,
+                    "tok_" + UUID.randomUUID().toString().replace("-", "")
+            );
+            persistenceService.saveUser(ownerUser);
         }
 
         String addressSummary = req.street() + ", " + req.number()
@@ -77,10 +161,15 @@ public class OnboardingWizardService {
                 req.city(),
                 req.state(),
                 req.noShowSplitRule(),
-                Instant.now().toString()
+                Instant.now().toString(),
+                req.logoBase64(),
+                req.bannerBase64()
         );
 
         store.put(estId, response);
+        if (persistenceService != null) {
+            persistenceService.saveEstablishment(response);
+        }
         return response;
     }
 
@@ -150,10 +239,15 @@ public class OnboardingWizardService {
                 existing.city(),
                 existing.state(),
                 existing.noShowSplitRule(),
-                existing.createdAt()
+                existing.createdAt(),
+                existing.logoBase64(),
+                existing.bannerBase64()
         );
 
         store.put(id, approved);
+        if (persistenceService != null) {
+            persistenceService.saveEstablishment(approved);
+        }
         return approved;
     }
 
@@ -184,125 +278,15 @@ public class OnboardingWizardService {
                 existing.city(),
                 existing.state(),
                 existing.noShowSplitRule(),
-                existing.createdAt()
+                existing.createdAt(),
+                existing.logoBase64(),
+                existing.bannerBase64()
         );
 
         store.put(id, rejected);
+        if (persistenceService != null) {
+            persistenceService.saveEstablishment(rejected);
+        }
         return rejected;
     }
-
-    private void seedDefaultActiveEstablishments() {
-        String ownerEmail = corporateIdentityService.generateCorporateEmail(
-                "Helena Valença",
-                "15/08/1990",
-                "Studio Noir Beleza",
-                registeredCorporateEmails
-        );
-        registeredCorporateEmails.add(ownerEmail);
-
-        String empEmail1 = corporateIdentityService.generateCorporateEmail(
-                "Carla M.",
-                "12/03/1996",
-                "Studio Noir Beleza",
-                registeredCorporateEmails
-        );
-        registeredCorporateEmails.add(empEmail1);
-
-        String empEmail2 = corporateIdentityService.generateCorporateEmail(
-                "Lucas P.",
-                "27/04/2006",
-                "Studio Noir Beleza",
-                registeredCorporateEmails
-        );
-        registeredCorporateEmails.add(empEmail2);
-
-        List<EmployeeOnboardingDTO> employees = List.of(
-                new EmployeeOnboardingDTO(
-                        "Carla M.",
-                        "11122233344",
-                        "12/03/1996",
-                        "Rua das Flores, 40",
-                        List.of("Corte", "Escova"),
-                        "CPF",
-                        "11122233344",
-                        "carla@gmail.com",
-                        "Carla@123",
-                        new BigDecimal("50.00"),
-                        "WEEKLY",
-                        List.of("SEG", "TER", "QUA", "QUI", "SEX", "SAB"),
-                        "09:00",
-                        "12:00-13:00",
-                        "18:00",
-                        empEmail1,
-                        false
-                ),
-                new EmployeeOnboardingDTO(
-                        "Lucas P.",
-                        "55566677788",
-                        "27/04/2006",
-                        "Av. Central, 120",
-                        List.of("Barba", "Coloração"),
-                        "PIX_KEY",
-                        "lucas.pix@banco.com",
-                        "lucas@gmail.com",
-                        "Lucas@123",
-                        new BigDecimal("50.00"),
-                        "WEEKLY",
-                        List.of("SEG", "TER", "QUA", "QUI", "SEX", "SAB"),
-                        "10:00",
-                        "13:00-14:00",
-                        "19:00",
-                        empEmail2,
-                        false
-                )
-        );
-
-        List<ServiceOnboardingDTO> services = List.of(
-                new ServiceOnboardingDTO(
-                        "Corte Feminino + Escova Modeladora",
-                        "Lavagem especial com corte visagista e escova",
-                        45,
-                        5,
-                        new BigDecimal("10.00"),
-                        new BigDecimal("75.00"),
-                        List.of("11122233344")
-                ),
-                new ServiceOnboardingDTO(
-                        "Corte Degradê / Fade",
-                        "Corte degradê navalhado com acabamento de precisão",
-                        35,
-                        5,
-                        new BigDecimal("5.00"),
-                        new BigDecimal("40.00"),
-                        List.of("55566677788")
-                )
-        );
-
-        EstablishmentOnboardingWizardResponse noir = new EstablishmentOnboardingWizardResponse(
-                "est_studio_noir",
-                "Studio Noir Beleza & Estética",
-                "APPROVED_ACTIVE",
-                "Helena Valença",
-                "05689123400",
-                "helena@studionoir.com",
-                ownerEmail,
-                "Helena@123",
-                false,
-                "CPF",
-                "05689123400",
-                "wal_studio_noir_001",
-                employees,
-                services,
-                "Rua da Aurora, 140 - Centro, Palmares/PE - CEP: 55540000",
-                -8.6833,
-                -35.5922,
-                "Palmares",
-                "PE",
-                "100_SALON",
-                Instant.now().toString()
-        );
-
-        store.put("est_studio_noir", noir);
-    }
 }
-

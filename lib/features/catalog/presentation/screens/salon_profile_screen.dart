@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +9,15 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
+
+Uint8List? _tryDecodeBase64(String raw) {
+  if (raw.isEmpty) return null;
+  try {
+    return base64Decode(raw);
+  } catch (_) {
+    return null;
+  }
+}
 
 class SalonProfileScreen extends ConsumerStatefulWidget {
   const SalonProfileScreen({super.key});
@@ -66,9 +78,13 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
   Widget build(BuildContext context) {
     final flow = ref.watch(bookingFlowProvider);
     final salon = flow.salon;
+    final baseServices =
+        salon.services.isNotEmpty ? salon.services : _catalogServices;
     final filteredServices = _selectedCategory == 'Todos'
-        ? _catalogServices
-        : _catalogServices.where((s) => s.category == _selectedCategory).toList();
+        ? baseServices
+        : baseServices.where((s) => s.category == _selectedCategory).toList();
+    final bannerBytes = _tryDecodeBase64(salon.bannerBase64);
+    final logoBytes = _tryDecodeBase64(salon.logoBase64);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7F7),
@@ -129,10 +145,55 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (bannerBytes != null || logoBytes != null) ...[
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          height: 150,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF242424),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: bannerBytes != null
+                              ? Image.memory(bannerBytes, fit: BoxFit.cover)
+                              : const Center(
+                                  child: Icon(
+                                    Icons.storefront_rounded,
+                                    color: Color(0xFFB8EB0E),
+                                    size: 40,
+                                  ),
+                                ),
+                        ),
+                        if (logoBytes != null)
+                          Positioned(
+                            left: 14,
+                            bottom: -24,
+                            child: Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF242424),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFFB8EB0E),
+                                  width: 2.5,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Image.memory(logoBytes, fit: BoxFit.cover),
+                            ),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: logoBytes != null ? 32 : 16),
+                  ],
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -340,11 +401,28 @@ class _SalonProfileScreenState extends ConsumerState<SalonProfileScreen> {
               ),
               itemBuilder: (context, index) {
                 final item = filteredServices[index];
+                final srvImageBytes = _tryDecodeBase64(item.imageBase64);
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (srvImageBytes != null) ...[
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF4F4F5),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: Image.memory(
+                            srvImageBytes,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                      ],
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

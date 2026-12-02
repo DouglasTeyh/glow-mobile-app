@@ -25,8 +25,12 @@ class _EmployeeDashboardScreenState extends ConsumerState<EmployeeDashboardScree
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final activeEmail = ref.watch(authActiveUserEmailProvider);
-    final employeeCpf = activeEmail.contains('carla') ? '98765432100' : '12345678901';
+    final profile = ref.watch(authActiveUserProfileProvider);
+    final profileCpf =
+        profile?.cpfCnpj.replaceAll(RegExp(r'[^0-9]'), '') ?? '';
+    final employeeCpf = profileCpf.length == 11
+        ? profileCpf
+        : ref.watch(activeEmployeeCpfProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (ref.read(activeEmployeeCpfProvider) != employeeCpf) {

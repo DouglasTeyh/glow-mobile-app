@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
+import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
-class ExecutionSignatureScreen extends StatefulWidget {
+class ExecutionSignatureScreen extends ConsumerStatefulWidget {
   const ExecutionSignatureScreen({super.key});
 
   @override
-  State<ExecutionSignatureScreen> createState() =>
+  ConsumerState<ExecutionSignatureScreen> createState() =>
       _ExecutionSignatureScreenState();
 }
 
-class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
-  final _notesController = TextEditingController(
-    text: 'Aplicação de shampoo nutritivo e hidratação com máscara de argan. Corte e escova modelada.',
-  );
-  bool _hasBeforePhoto = true;
-  bool _hasAfterPhoto = true;
+class _ExecutionSignatureScreenState
+    extends ConsumerState<ExecutionSignatureScreen> {
+  final _notesController = TextEditingController();
+  bool _hasBeforePhoto = false;
+  bool _hasAfterPhoto = false;
   bool _isFinalizing = false;
 
   @override
@@ -27,43 +28,69 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
     super.dispose();
   }
 
-  void _finishService() {
+  Future<void> _finishService() async {
     setState(() => _isFinalizing = true);
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (!mounted) return;
-      setState(() => _isFinalizing = false);
-      showDialog(
+    final completed = ref
+        .read(bookingFlowProvider.notifier)
+        .completeCurrentBooking(notes: _notesController.text);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    setState(() => _isFinalizing = false);
+
+    if (completed == null) {
+      showDialog<void>(
         context: context,
-        barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: Row(
-            children: [
-              Icon(Icons.check_circle, color: Theme.of(ctx).colorScheme.primary),
-              const SizedBox(width: 8),
-              const Text('Serviço Concluído!'),
-            ],
-          ),
+          title: const Text('Nenhum atendimento em andamento'),
           content: const Text(
-            'Atendimento finalizado com sucesso. O comprovante em PDF com chave de autenticidade foi gerado e registrado no histórico.',
+            'Faça o check-in de um agendamento para iniciar a execução do serviço.',
           ),
           actions: [
-            FilledButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                context.go(AppRoutes.history);
-              },
-              child: const Text('Ver no Histórico'),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Fechar'),
             ),
           ],
         ),
       );
-    });
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.check_circle, color: Theme.of(ctx).colorScheme.primary),
+            const SizedBox(width: 8),
+            const Text('Serviço Concluído!'),
+          ],
+        ),
+        content: Text(
+          'Atendimento de ${completed['service']} finalizado e registrado no histórico. Recibo disponível na aba Concluídos.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.go(AppRoutes.history);
+            },
+            child: const Text('Ver no Histórico'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final flow = ref.watch(bookingFlowProvider);
+    final current = flow.bookingsHistory
+        .where((b) => b['isScheduled'] == true)
+        .firstOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -129,21 +156,26 @@ class _ExecutionSignatureScreenState extends State<ExecutionSignatureScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Corte Feminino + Escova',
+                      current?['service']?.toString() ??
+                          flow.service.name,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Cliente: Douglas Tranquilino · Profissional: Lucas P.',
+                      current == null
+                          ? 'Nenhum agendamento em atendimento'
+                          : 'Profissional: ${current['professional']}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Data: Hoje, às 10:30 · Valor Total: R\$ 75,00',
+                      current == null
+                          ? 'Faça o check-in para iniciar a execução.'
+                          : 'Data: ${current['date']} às ${current['time']} · Valor: ${current['total']}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

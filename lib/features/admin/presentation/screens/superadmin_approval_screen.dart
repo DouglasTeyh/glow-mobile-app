@@ -15,52 +15,25 @@ import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
 
-final pendingEstablishmentsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+final pendingEstablishmentsProvider =
+    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
   try {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
-    final req = await client.getUrl(Uri.parse('${Env.apiBaseUrl}/api/v1/admin/establishments/pending'));
+    final req = await client.getUrl(
+      Uri.parse('${Env.apiBaseUrl}/api/v1/admin/establishments/pending'),
+    );
     final res = await req.close();
-    if (res.statusCode == 200) {
-      final body = await res.transform(utf8.decoder).join();
-      final list = jsonDecode(body) as List;
-      return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    final body = await res.transform(utf8.decoder).join();
+    if (res.statusCode != 200) {
+      throw Exception(
+        'Falha ao carregar aprovações (HTTP ${res.statusCode}).',
+      );
     }
-  } catch (_) {}
-
-  return [
-    {
-      'establishmentId': 'est_mock_pending_01',
-      'establishmentName': 'Studio Belle Estética Avançada',
-      'status': 'AWAITING_ADMIN_APPROVAL',
-      'ownerFullName': 'Mariana Souza',
-      'ownerCpf': '05689123400',
-      'ownerPersonalEmail': 'mariana@gmail.com',
-      'ownerCorporateEmail': 'mariana151990.studiobelle@glow.com',
-      'ownerInitialPassword': 'Glow@2026',
-      'ownerPixKeyType': 'CPF',
-      'ownerPixKey': '05689123400',
-      'addressSummary': 'Rua da Aurora, 140 - Centro, Palmares/PE',
-      'city': 'Palmares',
-      'state': 'PE',
-      'latitude': -8.6833,
-      'longitude': -35.5922,
-      'employees': [
-        {
-          'fullName': 'Lucas P.',
-          'cpf': '55566677788',
-          'corporateEmail': 'lucas272006.studiobelle@glow.com',
-          'commissionPercentage': 50.0,
-        }
-      ],
-      'services': [
-        {
-          'name': 'Corte Feminino + Escova',
-          'durationMinutes': 45,
-          'fullPrice': 75.0,
-        }
-      ],
-    }
-  ];
+    final list = jsonDecode(body) as List;
+    return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  } finally {
+    client.close(force: true);
+  }
 });
 
 class SuperAdminApprovalScreen extends ConsumerStatefulWidget {
@@ -78,20 +51,38 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
     final estId = est['establishmentId'] as String;
     setState(() => _processingIds.add(estId));
 
-    String walletId = 'wal_approved_${DateTime.now().millisecondsSinceEpoch}';
+    String? walletId;
+    String? failure;
 
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
       final req = await client.patchUrl(
         Uri.parse('${Env.apiBaseUrl}/api/v1/admin/establishments/$estId/approve'),
       );
       final res = await req.close();
+      final body = await res.transform(utf8.decoder).join();
       if (res.statusCode == 200) {
-        final body = await res.transform(utf8.decoder).join();
         final map = jsonDecode(body) as Map<String, dynamic>;
-        walletId = map['asaasWalletId']?.toString() ?? walletId;
+        walletId = map['asaasWalletId']?.toString();
+      } else {
+        failure = 'HTTP ${res.statusCode}';
       }
-    } catch (_) {}
+    } catch (e) {
+      failure = e.toString();
+    } finally {
+      client.close(force: true);
+    }
+
+    if (failure != null) {
+      if (!mounted) return;
+      setState(() => _processingIds.remove(estId));
+      GlowToast.error(
+        context,
+        'Não foi possível aprovar "${est['establishmentName']}": $failure',
+        title: 'Aprovação não concluída',
+      );
+      return;
+    }
 
     final db = ref.read(appDatabaseProvider);
     try {
@@ -125,22 +116,42 @@ class _SuperAdminApprovalScreenState extends ConsumerState<SuperAdminApprovalScr
     if (!mounted) return;
     GlowToast.success(
       context,
-      'Salão "${est['establishmentName']}" aprovado com sucesso! Carteira vinculada: $walletId',
+      walletId == null || walletId.isEmpty
+          ? 'Salão "${est['establishmentName']}" aprovado. A carteira Asaas ainda será vinculada.'
+          : 'Salão "${est['establishmentName']}" aprovado com sucesso! Carteira vinculada: $walletId',
       title: 'Estabelecimento Aprovado',
     );
   }
 
   Future<void> _rejectEstablishment(String estId) async {
     setState(() => _processingIds.add(estId));
+    String? failure;
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
       final req = await client.patchUrl(
         Uri.parse('${Env.apiBaseUrl}/api/v1/admin/establishments/$estId/reject'),
       );
-      await req.close();
-    } catch (_) {}
+      final res = await req.close();
+      await res.drain();
+      if (res.statusCode != 200) failure = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      failure = e.toString();
+    } finally {
+      client.close(force: true);
+    }
 
     setState(() => _processingIds.remove(estId));
+
+    if (failure != null) {
+      if (!mounted) return;
+      GlowToast.error(
+        context,
+        'Não foi possível recusar o estabelecimento: $failure',
+        title: 'Recusa não concluída',
+      );
+      return;
+    }
+
     ref.invalidate(pendingEstablishmentsProvider);
 
     if (!mounted) return;

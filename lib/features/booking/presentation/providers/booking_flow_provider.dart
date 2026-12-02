@@ -1,8 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/formatters.dart';
+import '../../data/booking_store.dart';
 import '../../domain/usecases/create_booking.dart';
 import '../../domain/usecases/get_available_slots.dart';
+
+/// Bookings restored from the local store during app bootstrap.
+final initialBookingsProvider =
+    Provider<List<Map<String, dynamic>>>((ref) => const []);
 
 class SelectedSalonData {
   const SelectedSalonData({
@@ -13,6 +18,10 @@ class SelectedSalonData {
     required this.city,
     required this.rating,
     required this.reviews,
+    this.logoBase64 = '',
+    this.bannerBase64 = '',
+    this.services = const [],
+    this.professionals = const [],
   });
 
   final String id;
@@ -22,6 +31,10 @@ class SelectedSalonData {
   final String city;
   final double rating;
   final int reviews;
+  final String logoBase64;
+  final String bannerBase64;
+  final List<SelectedServiceData> services;
+  final List<String> professionals;
 }
 
 class SelectedServiceData {
@@ -32,6 +45,7 @@ class SelectedServiceData {
     required this.durationMinutes,
     required this.priceCents,
     required this.category,
+    this.imageBase64 = '',
   });
 
   final String id;
@@ -40,6 +54,7 @@ class SelectedServiceData {
   final int durationMinutes;
   final int priceCents;
   final String category;
+  final String imageBase64;
 
   int get depositCents => CreateBooking.calculateDepositCents(priceCents);
   int get remainingCents => priceCents - depositCents;
@@ -88,20 +103,65 @@ class BookingFlowState {
     );
   }
 
-  static const List<Map<String, String>> scheduleDays = [
-    {'day': 'SEG', 'num': '03', 'full': '03 de Novembro'},
-    {'day': 'TER', 'num': '04', 'full': '04 de Novembro'},
-    {'day': 'QUA', 'num': '05', 'full': '05 de Novembro'},
-    {'day': 'QUI', 'num': '06', 'full': '06 de Novembro'},
-    {'day': 'SEX', 'num': '07', 'full': '07 de Novembro'},
-    {'day': 'SÁB', 'num': '08', 'full': '08 de Novembro'},
+  static const _weekdayLabels = [
+    'SEG',
+    'TER',
+    'QUA',
+    'QUI',
+    'SEX',
+    'SÁB',
+    'DOM',
   ];
+
+  static const _monthLabels = [
+    'Janeiro',
+    'Fevereiro',
+    'Março',
+    'Abril',
+    'Maio',
+    'Junho',
+    'Julho',
+    'Agosto',
+    'Setembro',
+    'Outubro',
+    'Novembro',
+    'Dezembro',
+  ];
+
+  /// First day of the booking window (today, at midnight).
+  static DateTime get firstScheduleDate {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  /// Real calendar date for a given index of the booking window.
+  static DateTime dateForIndex(int index) =>
+      firstScheduleDate.add(Duration(days: index.clamp(0, 5)));
+
+  /// The next six days, always computed from the current date.
+  static List<Map<String, String>> get scheduleDays {
+    final first = firstScheduleDate;
+    return List<Map<String, String>>.generate(6, (index) {
+      final date = first.add(Duration(days: index));
+      final day = date.day.toString().padLeft(2, '0');
+      final monthNum = date.month.toString().padLeft(2, '0');
+      return {
+        'day': _weekdayLabels[date.weekday - 1],
+        'num': day,
+        'full': '$day de ${_monthLabels[date.month - 1]}',
+        'dateShort': '$day/$monthNum',
+        'monthNum': monthNum,
+        'monthYear': '${_monthLabels[date.month - 1]} / ${date.year}',
+        'iso': '${date.year}-$monthNum-$day',
+      };
+    }, growable: false);
+  }
 
   String get currentOccupancyKey =>
       '${salon.id}_${selectedProfessional}_$selectedDayIndex';
 
   List<({String time, String endTime, bool available})> computeCurrentSlots() {
-    final baseDate = DateTime(2026, 11, 3 + selectedDayIndex);
+    final baseDate = dateForIndex(selectedDayIndex);
     final occupiedSet = occupiedMap[currentOccupancyKey] ?? const <String>{};
 
     final rawSlots = GetAvailableSlots.computeSlotGrid(
@@ -177,11 +237,48 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
       selectedDayIndex: 1,
       selectedSlotTime: '10:30',
       occupiedMap: const {},
-      bookingsHistory: const [],
+      bookingsHistory: ref.read(initialBookingsProvider),
     );
   }
 
   void selectSalon(Map<String, dynamic> salonMap) {
+    final raw = salonMap['raw'] as Map<String, dynamic>?;
+    final logoBase64 = raw?['logoBase64']?.toString() ??
+        salonMap['logoBase64']?.toString() ??
+        '';
+    final bannerBase64 = raw?['bannerBase64']?.toString() ??
+        salonMap['bannerBase64']?.toString() ??
+        '';
+
+    final rawServices = raw?['services'] as List<dynamic>? ?? const [];
+    final mappedServices = <SelectedServiceData>[];
+    for (var i = 0; i < rawServices.length; i++) {
+      final item = rawServices[i];
+      if (item is Map) {
+        final fullPrice = (item['fullPrice'] as num?)?.toDouble() ?? 75.0;
+        mappedServices.add(
+          SelectedServiceData(
+            id: item['id']?.toString() ?? 'srv-${i + 1}',
+            name: item['name']?.toString() ?? 'Serviço',
+            description: item['description']?.toString() ?? '',
+            durationMinutes: (item['durationMinutes'] as num?)?.toInt() ?? 45,
+            priceCents: (fullPrice * 100).round(),
+            category: salonMap['category']?.toString() ?? 'Beleza',
+            imageBase64: item['imageBase64']?.toString() ?? '',
+          ),
+        );
+      }
+    }
+
+    final rawEmployees = raw?['employees'] as List<dynamic>? ?? const [];
+    final professionals = <String>[];
+    for (final emp in rawEmployees) {
+      if (emp is Map) {
+        final fullName = emp['fullName']?.toString().trim() ?? '';
+        if (fullName.isNotEmpty) professionals.add(fullName);
+      }
+    }
+
     state = state.copyWith(
       salon: SelectedSalonData(
         id: salonMap['id']?.toString() ?? 'salon-1',
@@ -191,7 +288,15 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
         city: salonMap['city']?.toString() ?? 'Palmares, PE',
         rating: (salonMap['rating'] as num?)?.toDouble() ?? 4.9,
         reviews: (salonMap['reviews'] as num?)?.toInt() ?? 100,
+        logoBase64: logoBase64,
+        bannerBase64: bannerBase64,
+        services: mappedServices,
+        professionals: professionals,
       ),
+      service: mappedServices.isNotEmpty ? mappedServices.first : state.service,
+      selectedProfessional: professionals.isNotEmpty
+          ? professionals.first
+          : state.selectedProfessional,
     );
   }
 
@@ -249,7 +354,13 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
     state = state.copyWith(selectedSlotTime: time);
   }
 
-  Map<String, dynamic> confirmCurrentBooking({required bool isOffline}) {
+  Map<String, dynamic> confirmCurrentBooking({
+    required bool isOffline,
+    String? bookingId,
+    String status = 'Confirmado',
+    String? paymentId,
+    String? establishmentId,
+  }) {
     final key = state.currentOccupancyKey;
     final currentSet = {...(state.occupiedMap[key] ?? const <String>{})};
     currentSet.add(state.selectedSlotTime);
@@ -261,17 +372,24 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
 
     final dayInfo = BookingFlowState.scheduleDays[state.selectedDayIndex];
     final newBooking = <String, dynamic>{
-      'id': 'bk-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}',
+      'id':
+          bookingId ??
+          'bk-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}',
       'salon': state.salon.name,
+      'salonId': establishmentId ?? state.salon.id,
       'service': state.service.name,
       'professional': state.selectedProfessional,
       'date': '${dayInfo['day']}, ${dayInfo['full']}',
+      'dateIso': dayInfo['iso'],
       'time': state.selectedSlotTime,
       'total': state.service.formattedPrice,
-      'deposit': '${state.service.formattedDeposit} (Pago via Pix)',
-      'status': isOffline ? 'Fila Offline (Drift)' : 'Confirmado',
+      'deposit': isOffline
+          ? '${state.service.formattedDeposit} (Pendente)'
+          : '${state.service.formattedDeposit} (${status == 'Confirmado' ? 'Pago via Pix' : 'Aguardando pagamento'})',
+      'status': isOffline ? 'Fila Offline' : status,
       'isScheduled': true,
       'syncedOffline': isOffline,
+      if (paymentId != null) 'paymentId': paymentId,
     };
 
     final nextHistory = [newBooking, ...state.bookingsHistory];
@@ -289,23 +407,78 @@ class BookingFlowNotifier extends Notifier<BookingFlowState> {
     state = nextState.copyWith(
       selectedSlotTime: remainingFree ?? state.selectedSlotTime,
     );
+    _persistHistory();
 
     return newBooking;
   }
 
-  void completeLastBooking() {
-    if (state.bookingsHistory.isEmpty) return;
-    final updated = state.bookingsHistory.map((b) {
-      if (b['isScheduled'] == true) {
-        return {
-          ...b,
-          'status': 'Em Atendimento',
-          'isScheduled': false,
-        };
-      }
-      return b;
-    }).toList();
+  /// Marks the most recent scheduled booking as checked in.
+  /// Returns `false` when there is nothing to check in.
+  bool checkInLastBooking() {
+    final index = state.bookingsHistory.indexWhere(
+      (b) => b['isScheduled'] == true,
+    );
+    if (index < 0) return false;
+
+    final updated = [...state.bookingsHistory];
+    updated[index] = {
+      ...updated[index],
+      'status': 'Em Atendimento',
+      'checkedInAt': DateTime.now().toIso8601String(),
+    };
     state = state.copyWith(bookingsHistory: updated);
+    _persistHistory();
+    return true;
+  }
+
+  /// Marks the booking currently being executed as completed.
+  /// Returns the completed booking, or `null` when none exists.
+  Map<String, dynamic>? completeCurrentBooking({String? notes, String? signature}) {
+    final index = state.bookingsHistory.indexWhere(
+      (b) => b['isScheduled'] == true,
+    );
+    if (index < 0) return null;
+
+    final completed = {
+      ...state.bookingsHistory[index],
+      'status': 'Concluído',
+      'isScheduled': false,
+      'completedAt': DateTime.now().toIso8601String(),
+      if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      if (signature != null) 'signature': signature,
+    };
+
+    final updated = [...state.bookingsHistory];
+    updated[index] = completed;
+    state = state.copyWith(bookingsHistory: updated);
+    _persistHistory();
+    return completed;
+  }
+
+  /// Kept for compatibility with screens that only need the status flip.
+  void completeLastBooking() {
+    checkInLastBooking();
+  }
+
+  /// Updates a booking that was queued offline after it reached the API.
+  void markBookingSynced(String bookingId) {
+    final index =
+        state.bookingsHistory.indexWhere((b) => b['id'] == bookingId);
+    if (index < 0) return;
+
+    final updated = [...state.bookingsHistory];
+    updated[index] = {
+      ...updated[index],
+      'status': 'Confirmado',
+      'syncedOffline': false,
+    };
+    state = state.copyWith(bookingsHistory: updated);
+    _persistHistory();
+  }
+
+  void _persistHistory() {
+    // Fire-and-forget: the UI must stay responsive even if the disk is slow.
+    BookingStore.save(state.bookingsHistory);
   }
 }
 

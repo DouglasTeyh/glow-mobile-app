@@ -87,6 +87,7 @@ void main() {
       final dataSource = GlowApiPaymentDataSource(baseUrl: baseUrl);
       final res = await dataSource.checkout(
         bookingId: 'bk-999',
+        establishmentId: 'est_salon_1',
         salonWalletId: 'wal_noir_001',
         salonName: 'Studio Noir',
         customerName: 'Douglas T',
@@ -116,6 +117,7 @@ void main() {
 
       final checkoutRes = await dataSource.checkout(
         bookingId: 'bk-0',
+        establishmentId: 'est_salon_1',
         salonWalletId: 'w-0',
         salonName: 'S',
         customerName: 'C',

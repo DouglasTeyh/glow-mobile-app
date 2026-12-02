@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/notifications/notification_service.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/datasources/financial_remote_datasource.dart';
 import '../../domain/entities/financial_entities.dart';
 
@@ -10,24 +11,40 @@ final financialDataSourceProvider = Provider<FinancialRemoteDataSource>((ref) {
   return FinancialRemoteDataSource(db: db);
 });
 
+/// Establishment tied to the signed-in profile.
+///
+/// Falls back to the demo establishment only when the account has no
+/// establishment linked (e.g. a customer account), so production data is
+/// always scoped to the real owner.
+final activeEstablishmentIdProvider = Provider<String>((ref) {
+  final profile = ref.watch(authActiveUserProfileProvider);
+  final id = profile?.establishmentId;
+  if (id != null && id.trim().isNotEmpty) return id.trim();
+  return const String.fromEnvironment(
+    'DEMO_ESTABLISHMENT_ID',
+    defaultValue: 'est_studio_noir',
+  );
+});
+
 class OwnerDashboardNotifier extends AsyncNotifier<OwnerDashboardSummary> {
   @override
   Future<OwnerDashboardSummary> build() async {
     final ds = ref.watch(financialDataSourceProvider);
-    return ds.fetchOwnerDashboard('est_studio_noir');
+    return ds.fetchOwnerDashboard(ref.watch(activeEstablishmentIdProvider));
   }
 
   Future<void> refresh() async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final ds = ref.read(financialDataSourceProvider);
-      return ds.fetchOwnerDashboard('est_studio_noir');
+      return ds.fetchOwnerDashboard(ref.read(activeEstablishmentIdProvider));
     });
   }
 
   Future<CounterSettlementResult> settleCounter(Map<String, dynamic> payload) async {
     final ds = ref.read(financialDataSourceProvider);
-    final result = await ds.settleCounter('est_studio_noir', payload);
+    final result =
+        await ds.settleCounter(ref.read(activeEstablishmentIdProvider), payload);
 
     final notifNotifier = ref.read(teamNotificationsProvider.notifier);
     await notifNotifier.notify(
@@ -48,7 +65,7 @@ class OwnerDashboardNotifier extends AsyncNotifier<OwnerDashboardSummary> {
     required String note,
   }) async {
     final ds = ref.read(financialDataSourceProvider);
-    await ds.executePayout('est_studio_noir', {
+    await ds.executePayout(ref.read(activeEstablishmentIdProvider), {
       'employeeCpf': employeeCpf,
       'amountCents': amountCents,
       'pixKey': pixKey,
@@ -102,7 +119,15 @@ final ownerDashboardProvider =
 
 class ActiveEmployeeCpfNotifier extends Notifier<String> {
   @override
-  String build() => '12345678901';
+  String build() {
+    final profile = ref.read(authActiveUserProfileProvider);
+    final digits = profile?.cpfCnpj.replaceAll(RegExp(r'[^0-9]'), '') ?? '';
+    if (digits.length == 11) return digits;
+    return const String.fromEnvironment(
+      'DEMO_EMPLOYEE_CPF',
+      defaultValue: '12345678901',
+    );
+  }
 
   void setCpf(String cpf) => state = cpf;
 }
@@ -117,7 +142,10 @@ class EmployeeDashboardNotifier extends AsyncNotifier<EmployeeDashboardSummary> 
   Future<EmployeeDashboardSummary> build() async {
     final cpf = ref.watch(activeEmployeeCpfProvider);
     final ds = ref.watch(financialDataSourceProvider);
-    return ds.fetchEmployeeDashboard('est_studio_noir', cpf);
+    return ds.fetchEmployeeDashboard(
+      ref.watch(activeEstablishmentIdProvider),
+      cpf,
+    );
   }
 
   Future<void> refresh() async {
@@ -125,7 +153,10 @@ class EmployeeDashboardNotifier extends AsyncNotifier<EmployeeDashboardSummary> 
     state = await AsyncValue.guard(() async {
       final cpf = ref.read(activeEmployeeCpfProvider);
       final ds = ref.read(financialDataSourceProvider);
-      return ds.fetchEmployeeDashboard('est_studio_noir', cpf);
+      return ds.fetchEmployeeDashboard(
+        ref.read(activeEstablishmentIdProvider),
+        cpf,
+      );
     });
   }
 
@@ -139,7 +170,7 @@ class EmployeeDashboardNotifier extends AsyncNotifier<EmployeeDashboardSummary> 
     final cpf = ref.read(activeEmployeeCpfProvider);
     final ds = ref.read(financialDataSourceProvider);
     await ds.requestPayout({
-      'establishmentId': 'est_studio_noir',
+      'establishmentId': ref.read(activeEstablishmentIdProvider),
       'employeeCpf': cpf,
       'employeeName': employeeName,
       'corporateEmail': corporateEmail,

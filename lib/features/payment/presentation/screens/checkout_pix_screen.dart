@@ -12,6 +12,7 @@ import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 import '../../domain/entities/checkout_quote.dart';
 import '../../domain/usecases/create_pix_charge.dart';
@@ -34,11 +35,12 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
   bool _isProcessing = false;
   int _remainingSeconds = 600;
   Timer? _countdownTimer;
+  String? _serverPixCode;
 
-  final _cardNumberController = TextEditingController(text: '4532 1178 9012 3456');
-  final _cardHolderController = TextEditingController(text: 'DOUGLAS TRANQUILINO');
-  final _cardExpiryController = TextEditingController(text: '12/28');
-  final _cardCvvController = TextEditingController(text: '889');
+  final _cardNumberController = TextEditingController();
+  final _cardHolderController = TextEditingController();
+  final _cardExpiryController = TextEditingController();
+  final _cardCvvController = TextEditingController();
 
   @override
   void initState() {
@@ -83,20 +85,41 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
     setState(() => _isProcessing = true);
     final isOffline = ref.read(isOfflineProvider);
     final flow = ref.read(bookingFlowProvider);
+    final profile = ref.read(authActiveUserProfileProvider);
 
-    final bookingRecord = ref
-        .read(bookingFlowProvider.notifier)
-        .confirmCurrentBooking(isOffline: isOffline);
+    final bookingId = 'bk-${DateTime.now().millisecondsSinceEpoch}';
+    final bookingDate = BookingFlowState.dateForIndex(flow.selectedDayIndex);
+    final dayInfo = BookingFlowState.scheduleDays[flow.selectedDayIndex];
 
     if (!isOffline) {
+      final customerName = profile?.fullName.trim() ?? '';
+      final customerEmail = profile?.email.trim() ?? '';
+      final customerCpf = profile?.cpfCnpj.replaceAll(RegExp(r'[^0-9]'), '') ?? '';
+
+      if (customerName.isEmpty || customerEmail.isEmpty || customerCpf.length != 11) {
+        setState(() => _isProcessing = false);
+        if (!mounted) return;
+        await _showPaymentError(
+          'Complete seu perfil (nome, e-mail e CPF) antes de concluir o pagamento.',
+        );
+        return;
+      }
+
       final glowApi = ref.read(glowApiPaymentDataSourceProvider);
-      await glowApi.checkout(
-        bookingId: bookingRecord['id'] as String,
-        salonWalletId: 'wal_studio_noir_001',
+      final salonWalletId =
+          await glowApi.fetchSalonWalletId(flow.salon.id) ?? 'NO_SPLIT';
+      final response = await glowApi.checkout(
+        bookingId: bookingId,
+        establishmentId: flow.salon.id,
+        salonWalletId: salonWalletId,
         salonName: flow.salon.name,
-        customerName: 'Douglas Tranquilino',
-        customerEmail: 'douglas@glow.app',
-        customerCpfCnpj: '05689123400',
+        bookingDate: dayInfo['iso'],
+        bookingTime: flow.selectedSlotTime,
+        serviceId: flow.service.id,
+        serviceName: flow.service.name,
+        customerName: customerName,
+        customerEmail: customerEmail,
+        customerCpfCnpj: customerCpf,
         totalServiceCents: flow.service.priceCents,
         scope: _scope,
         method: _method,
@@ -104,38 +127,215 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
         installments: _installments,
         cardData: _method == CheckoutPaymentMethod.card
             ? {
-                'holderName': _cardHolderController.text,
-                'number': _cardNumberController.text,
-                'expiryMonth': '12',
-                'expiryYear': '2028',
-                'ccv': _cardCvvController.text,
+                'holderName': _cardHolderController.text.trim(),
+                'number': _cardNumberController.text.replaceAll(' ', ''),
+                'expiryMonth': _cardExpiryController.text.split('/').first.trim(),
+                'expiryYear': _cardExpiryController.text.contains('/')
+                    ? '20${_cardExpiryController.text.split('/').last.trim()}'
+                    : '',
+                'ccv': _cardCvvController.text.trim(),
               }
             : null,
       );
-    } else {
-      await ref.read(offlineSyncControllerProvider.notifier).enqueueOperation(
-        entity: 'bookings',
-        operation: 'CREATE_AND_CONFIRM_PAYMENT',
-        payload: {
-          ...bookingRecord,
-          'pix_payload': pixCode,
-          'method': _method.name,
-          'scope': _scope.name,
-          'finalChargeCents': quote.finalChargeCents,
-        },
+
+      if (response == null) {
+        setState(() => _isProcessing = false);
+        if (!mounted) return;
+        await _showPaymentError(
+          'Não foi possível processar o pagamento agora. Nenhuma reserva foi criada. Tente novamente.',
+        );
+        return;
+      }
+
+      final status = (response['status']?.toString() ?? '').toUpperCase();
+      final confirmed = status == 'CONFIRMED' ||
+          status == 'RECEIVED' ||
+          status == 'RECEIVED_IN_CASH';
+      final pix = response['pix'];
+      if (pix is Map && pix['payload'] != null) {
+        final payload = pix['payload'].toString();
+        if (payload.isNotEmpty) {
+          setState(() => _serverPixCode = payload);
+        }
+      }
+
+      final bookingRecord = ref
+          .read(bookingFlowProvider.notifier)
+          .confirmCurrentBooking(
+            isOffline: false,
+            bookingId: bookingId,
+            status: confirmed ? 'Confirmado' : 'Aguardando Pagamento',
+            paymentId: response['paymentId']?.toString(),
+            establishmentId: flow.salon.id,
+          );
+
+      await _scheduleReminder(
+        bookingRecord: bookingRecord,
+        flow: flow,
+        quote: quote,
+        bookingDate: bookingDate,
+        dayInfo: dayInfo,
       );
+
+      setState(() => _isProcessing = false);
+      if (!mounted) return;
+      await _showPaymentResult(
+        confirmed: confirmed,
+        flow: flow,
+        quote: quote,
+        method: _method,
+        status: status,
+      );
+      return;
     }
 
+    final bookingRecord = ref
+        .read(bookingFlowProvider.notifier)
+        .confirmCurrentBooking(
+          isOffline: true,
+          bookingId: bookingId,
+          establishmentId: flow.salon.id,
+        );
+
+    await ref.read(offlineSyncControllerProvider.notifier).enqueueOperation(
+      entity: 'bookings',
+      operation: 'CREATE_AND_CONFIRM_PAYMENT',
+      payload: {
+        ...bookingRecord,
+        'pix_payload': pixCode,
+        'method': _method.name,
+        'scope': _scope.name,
+        'finalChargeCents': quote.finalChargeCents,
+        'totalServiceCents': flow.service.priceCents,
+      },
+    );
+
+    await _scheduleReminder(
+      bookingRecord: bookingRecord,
+      flow: flow,
+      quote: quote,
+      bookingDate: bookingDate,
+      dayInfo: dayInfo,
+    );
+
+    setState(() => _isProcessing = false);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.cloud_upload_outlined, color: Colors.orange),
+            SizedBox(width: 8),
+            Expanded(child: Text('Salvo na Fila Offline!')),
+          ],
+        ),
+        content: Text(
+          'Sua reserva de ${Formatters.currencyFromCents(quote.finalChargeCents)} foi gravada no dispositivo e será enviada quando a conexão voltar.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.go(AppRoutes.history);
+            },
+            child: const Text('Ver Meus Agendamentos'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showPaymentError(String message) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.error_outline, color: Colors.redAccent),
+            SizedBox(width: 8),
+            Expanded(child: Text('Pagamento não concluído')),
+          ],
+        ),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Fechar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showPaymentResult({
+    required bool confirmed,
+    required BookingFlowState flow,
+    required CheckoutQuote quote,
+    required CheckoutPaymentMethod method,
+    required String status,
+  }) {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(
+              confirmed ? Icons.check_circle : Icons.schedule,
+              color: confirmed ? Colors.green : Colors.orange,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                confirmed ? 'Reserva Confirmada!' : 'Aguardando Pagamento',
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          confirmed
+              ? 'Pagamento de ${Formatters.currencyFromCents(quote.finalChargeCents)} via ${method == CheckoutPaymentMethod.pix ? 'Pix' : 'Cartão'} confirmado. Seu horário em ${flow.salon.name} está garantido.'
+              : 'Cobrança de ${Formatters.currencyFromCents(quote.finalChargeCents)} gerada (status: $status). Escaneie o QR Pix e aguarde a confirmação do pagamento para garantir o horário em ${flow.salon.name}.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.go(AppRoutes.history);
+            },
+            child: const Text('Ver Meus Agendamentos'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _scheduleReminder({
+    required Map<String, dynamic> bookingRecord,
+    required BookingFlowState flow,
+    required CheckoutQuote quote,
+    required DateTime bookingDate,
+    required Map<String, String> dayInfo,
+  }) async {
     final notifService = ref.read(notificationServiceProvider);
     final isDeposit = _scope == PaymentScope.deposit20Percent;
-    final formattedAmount = (quote.finalChargeCents / 100.0).toStringAsFixed(2).replaceAll('.', ',');
-    final dayInfo = BookingFlowState.scheduleDays[flow.selectedDayIndex];
-    final timeStr = '${dayInfo['num']}/${dayInfo['day']} às ${flow.selectedSlotTime}';
+    final formattedAmount = (quote.finalChargeCents / 100.0)
+        .toStringAsFixed(2)
+        .replaceAll('.', ',');
+    final timeStr = '${dayInfo['dateShort']} às ${flow.selectedSlotTime}';
 
     final slotParts = flow.selectedSlotTime.split(':');
     final hour = int.tryParse(slotParts[0]) ?? 9;
     final minute = slotParts.length > 1 ? (int.tryParse(slotParts[1]) ?? 0) : 0;
-    final appointmentTime = DateTime(2026, 11, 3 + flow.selectedDayIndex, hour, minute);
+    final appointmentTime = DateTime(
+      bookingDate.year,
+      bookingDate.month,
+      bookingDate.day,
+      hour,
+      minute,
+    );
 
     unawaited(
       notifService.showBookingConfirmation(
@@ -153,45 +353,6 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
         salonName: flow.salon.name,
         serviceName: flow.service.name,
         appointmentTime: appointmentTime,
-      ),
-    );
-
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
-    setState(() => _isProcessing = false);
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(
-              isOffline ? Icons.cloud_upload_outlined : Icons.check_circle,
-              color: isOffline ? Colors.orange : Colors.green,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                isOffline ? 'Salvo na Fila Offline!' : 'Reserva Confirmada!',
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          isOffline
-              ? 'Modo Avião ativo: sua reserva de ${Formatters.currencyFromCents(quote.finalChargeCents)} foi gravada no SQLite (Drift) e será liquidada via Asaas ao reconectar.'
-              : 'Seu pagamento de ${Formatters.currencyFromCents(quote.finalChargeCents)} via ${_method == CheckoutPaymentMethod.pix ? 'Pix' : 'Cartão'} foi compensado com Split Asaas. Slot garantido em ${flow.salon.name}.',
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              context.go(AppRoutes.history);
-            },
-            child: const Text('Ver Meus Agendamentos'),
-          ),
-        ],
       ),
     );
   }
@@ -213,12 +374,13 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
       installments: _installments,
     );
 
-    final pixCode = CreatePixCharge.generateEmvBrCode(
+    final localPixCode = CreatePixCharge.generateEmvBrCode(
       amountCents: quote.finalChargeCents,
       merchantName: flow.salon.name,
       merchantCity: flow.salon.city.split(',').first,
-      txid: 'GLOW${flow.service.id.replaceAll('-', '').toUpperCase()}',
+      txid: 'GLOW${DateTime.now().millisecondsSinceEpoch}',
     );
+    final pixCode = _serverPixCode ?? localPixCode;
 
     return Scaffold(
       appBar: AppBar(
@@ -487,7 +649,7 @@ class _CheckoutPixScreenState extends ConsumerState<CheckoutPixScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${flow.service.name} (${dayInfo['day']} ${dayInfo['num']}/11 às ${flow.selectedSlotTime})',
+                      '${flow.service.name} (${dayInfo['day']} ${dayInfo['dateShort']} às ${flow.selectedSlotTime})',
                       style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const Divider(height: 20),

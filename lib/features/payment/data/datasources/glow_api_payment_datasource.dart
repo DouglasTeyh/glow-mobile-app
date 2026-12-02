@@ -70,10 +70,38 @@ class GlowApiPaymentDataSource {
     return null;
   }
 
+  /// Returns the Asaas wallet linked to the establishment, when available.
+  ///
+  /// A wallet is only eligible for split when it is a real Asaas identifier;
+  /// callers should treat `null` as "charge without split".
+  Future<String?> fetchSalonWalletId(String establishmentId) async {
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 3);
+      final request = await client.getUrl(
+        Uri.parse('$baseUrl/establishments/$establishmentId'),
+      );
+      final response = await request.close();
+      if (response.statusCode != 200) return null;
+      final body = await response.transform(utf8.decoder).join();
+      final map = jsonDecode(body) as Map<String, dynamic>;
+      final wallet = map['asaasWalletId']?.toString();
+      return (wallet != null && wallet.isNotEmpty) ? wallet : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>?> checkout({
     required String bookingId,
+    required String establishmentId,
     required String salonWalletId,
     required String salonName,
+    String? bookingDate,
+    String? bookingTime,
+    String? serviceId,
+    String? serviceName,
+    String? employeeCpf,
     required String customerName,
     required String customerEmail,
     required String customerCpfCnpj,
@@ -91,9 +119,14 @@ class GlowApiPaymentDataSource {
 
       final body = {
         'bookingId': bookingId,
-        'establishmentId': 'est_salon_1',
+        'establishmentId': establishmentId,
         'salonWalletId': salonWalletId,
         'salonName': salonName,
+        if (bookingDate != null) 'bookingDate': bookingDate,
+        if (bookingTime != null) 'bookingTime': bookingTime,
+        if (serviceId != null) 'serviceId': serviceId,
+        if (serviceName != null) 'serviceName': serviceName,
+        if (employeeCpf != null) 'employeeCpf': employeeCpf,
         'customerName': customerName,
         'customerEmail': customerEmail,
         'customerCpfCnpj': customerCpfCnpj,

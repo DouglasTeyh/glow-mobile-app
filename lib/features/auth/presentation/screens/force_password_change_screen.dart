@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/config/env.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_button.dart';
 import '../../../../shared/widgets/glow_text_field.dart';
@@ -32,22 +36,68 @@ class _ForcePasswordChangeScreenState
     super.dispose();
   }
 
-  void _submit() {
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() => _isLoading = true);
-      Future.delayed(const Duration(milliseconds: 400), () {
-        if (!mounted) return;
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _isLoading = true);
+
+    final email = ref.read(authActiveUserProfileProvider)?.email ??
+        ref.read(authActiveUserEmailProvider) ??
+        '';
+    final role =
+        ref.read(authActiveUserProfileProvider)?.role.toUpperCase() ?? '';
+
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 6);
+      final req = await client.postUrl(
+        Uri.parse('${Env.apiBaseUrl}/api/v1/auth/change-password'),
+      );
+      req.headers.contentType = ContentType.json;
+      req.write(jsonEncode({
+        'email': email.trim().toLowerCase(),
+        'oldPassword': _currentPasswordController.text,
+        'newPassword': _newPasswordController.text,
+      }));
+      final res = await req.close();
+      final body = await res.transform(utf8.decoder).join();
+      client.close();
+
+      if (!mounted) return;
+      if (res.statusCode == 200) {
         ref.read(authMustChangePasswordProvider.notifier).state = false;
         setState(() => _isLoading = false);
-
         GlowToast.success(
           context,
           'Senha redefinida com sucesso! Acesso liberado.',
           title: 'Senha Atualizada',
         );
+        if (role == 'ESTABLISHMENT_OWNER') {
+          context.go(AppRoutes.ownerDashboard);
+        } else if (role == 'EMPLOYEE') {
+          context.go(AppRoutes.employeeDashboard);
+        } else if (role == 'SUPER_ADMIN') {
+          context.go(AppRoutes.adminApprovals);
+        } else {
+          context.go(AppRoutes.discover);
+        }
+        return;
+      }
 
-        context.go(AppRoutes.dashboard);
-      });
+      String msg = 'Não foi possível atualizar a senha.';
+      try {
+        final decoded = jsonDecode(body) as Map<String, dynamic>;
+        msg = decoded['message']?.toString() ?? msg;
+      } catch (_) {}
+      setState(() => _isLoading = false);
+      GlowToast.error(context, msg, title: 'Erro ao redefinir senha');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      GlowToast.error(
+        context,
+        'Falha de conexão com o servidor. Tente novamente.',
+        title: 'Erro de Rede',
+      );
     }
   }
 

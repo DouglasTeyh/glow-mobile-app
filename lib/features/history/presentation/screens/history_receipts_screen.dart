@@ -10,6 +10,7 @@ import '../../../../core/database/database_providers.dart';
 import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../../shared/widgets/glow_bottom_nav.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../booking/presentation/providers/booking_flow_provider.dart';
 
 class HistoryReceiptsScreen extends ConsumerStatefulWidget {
@@ -32,23 +33,24 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
 
   Future<void> _downloadReceipt(Map<String, dynamic> booking) async {
     try {
-      final totalStr = (booking['total'] as String? ?? 'R\$ 75,00')
+      final totalStr = (booking['total'] as String? ?? '0,00')
           .replaceAll('R\$', '')
           .replaceAll(',', '.')
           .trim();
-      final totalVal = double.tryParse(totalStr) ?? 75.0;
+      final totalVal = double.tryParse(totalStr) ?? 0.0;
       final depositVal = totalVal * 0.20;
+      final profile = ref.read(authActiveUserProfileProvider);
 
       await GlowPdfService.showReceiptViewer(
         context,
-        bookingId: booking['id'] as String? ?? 'BKG-001',
-        salonName: booking['salon'] as String? ?? 'Studio Noir Beleza',
-        serviceTitle: booking['service'] as String? ?? 'Corte de Cabelo',
-        professionalName: booking['professional'] as String? ?? 'Lucas P.',
+        bookingId: booking['id'] as String? ?? 'BKG-000',
+        salonName: booking['salon'] as String? ?? 'Estabelecimento',
+        serviceTitle: booking['service'] as String? ?? 'Serviço',
+        professionalName: booking['professional'] as String? ?? '-',
         dateTimeFormatted: '${booking['date']} às ${booking['time']}',
         totalAmount: totalVal,
         depositAmount: depositVal,
-        customerName: 'Douglas Tranquilino',
+        customerName: profile?.fullName ?? 'Cliente GLOW',
         status: booking['status'] as String? ?? 'Concluído',
       );
     } catch (e) {
@@ -157,14 +159,21 @@ class _HistoryReceiptsScreenState extends ConsumerState<HistoryReceiptsScreen> {
                         'Sincronizar (${syncState.pendingItems.length})',
                       ),
                       onPressed: () async {
-                        final count = await ref
-                            .read(offlineSyncControllerProvider.notifier)
-                            .syncPendingOperations();
-                        if (context.mounted && count > 0) {
+                        final controller =
+                            ref.read(offlineSyncControllerProvider.notifier);
+                        final count = await controller.syncPendingOperations();
+                        if (!context.mounted) return;
+                        if (count > 0) {
                           GlowToast.success(
                             context,
-                            '$count reserva(s) sincronizada(s) do Drift para nuvem!',
-                            title: 'Sincronização Drift',
+                            '$count reserva(s) sincronizada(s) com a API GLOW.',
+                            title: 'Sincronização concluída',
+                          );
+                        } else {
+                          GlowToast.error(
+                            context,
+                            'Nenhuma reserva foi sincronizada. Verifique a conexão e os dados do seu perfil (CPF e e-mail).',
+                            title: 'Sincronização pendente',
                           );
                         }
                       },

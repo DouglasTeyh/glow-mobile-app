@@ -117,7 +117,7 @@ class ScheduleSelectionScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'DATA (NOVEMBRO / 2026)',
+                'DATA (${days.first['monthYear']!.toUpperCase()})',
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,
@@ -285,7 +285,7 @@ class ScheduleSelectionScreen extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Slot selecionado: ${days[flow.selectedDayIndex]['day']} ${days[flow.selectedDayIndex]['num']}/11 às ${flow.selectedSlotTime} com ${flow.selectedProfessional} · Sinal Pix: ${flow.service.formattedDeposit}',
+                        'Slot selecionado: ${days[flow.selectedDayIndex]['day']} ${days[flow.selectedDayIndex]['dateShort']} às ${flow.selectedSlotTime} com ${flow.selectedProfessional} · Sinal Pix: ${flow.service.formattedDeposit}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),

@@ -54,7 +54,6 @@ const _customerRoutes = <String>{
   AppRoutes.history,
   AppRoutes.profile,
   AppRoutes.scanner,
-  AppRoutes.dashboard,
   AppRoutes.execution,
 };
 

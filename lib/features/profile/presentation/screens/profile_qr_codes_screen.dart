@@ -17,7 +17,6 @@ import '../../../../core/services/glow_pdf_service.dart';
 import '../../../../core/widgets/glow_toast.dart';
 import '../../../auth/data/services/social_auth_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
-import 'dart:convert';
 
 const _kProfilePhotoKey = 'glow_profile_photo_path';
 const _kProfilePhotoB64Key = 'glow_profile_photo_b64';
@@ -534,41 +533,6 @@ class _ProfileQrCodesScreenState extends ConsumerState<ProfileQrCodesScreen> {
                       activeThumbColor: const Color(0xFF242424),
                       onChanged: (v) =>
                           setState(() => _notificationsEnabled = v),
-                    ),
-                    Divider(
-                      height: 1,
-                      indent: 18,
-                      endIndent: 18,
-                      color: borderCol,
-                    ),
-                    SwitchListTile.adaptive(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 6,
-                      ),
-                      title: Text(
-                        'Tema Escuro',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: textPrimary,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Alternar entre modo claro e escuro',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: textMuted,
-                        ),
-                      ),
-                      value: isDarkMode,
-                      activeTrackColor: const Color(0xFFB8EB0E),
-                      activeThumbColor: const Color(0xFF242424),
-                      onChanged: (v) {
-                        ref.read(themeModeProvider.notifier).state = v
-                            ? ThemeMode.dark
-                            : ThemeMode.light;
-                      },
                     ),
                   ],
                 ),

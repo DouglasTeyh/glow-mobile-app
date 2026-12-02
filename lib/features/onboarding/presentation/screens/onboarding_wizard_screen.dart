@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
 import '../../../../core/config/env.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,10 +27,12 @@ class OnboardingWizardScreen extends ConsumerStatefulWidget {
   const OnboardingWizardScreen({super.key});
 
   @override
-  ConsumerState<OnboardingWizardScreen> createState() => _OnboardingWizardScreenState();
+  ConsumerState<OnboardingWizardScreen> createState() =>
+      _OnboardingWizardScreenState();
 }
 
-class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen> {
+class _OnboardingWizardScreenState
+    extends ConsumerState<OnboardingWizardScreen> {
   final MapController _mapController = MapController();
   bool _isSubmitting = false;
 
@@ -116,8 +120,11 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     double lng = -35.5922;
 
     try {
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
-      final req = await client.getUrl(Uri.parse('https://viacep.com.br/ws/$clean/json/'));
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 3);
+      final req = await client.getUrl(
+        Uri.parse('https://viacep.com.br/ws/$clean/json/'),
+      );
       final res = await req.close();
       if (res.statusCode == 200) {
         final body = await res.transform(utf8.decoder).join();
@@ -148,9 +155,12 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     // Geocode the ViaCEP city/street via Nominatim so the map moves automatically.
     try {
       final query = Uri.encodeComponent('$city, $uf, Brasil');
-      final geoClient = HttpClient()..connectionTimeout = const Duration(seconds: 4);
+      final geoClient = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 4);
       final geoReq = await geoClient.getUrl(
-        Uri.parse('https://nominatim.openstreetmap.org/search?q=$query&format=json&limit=1'),
+        Uri.parse(
+          'https://nominatim.openstreetmap.org/search?q=$query&format=json&limit=1',
+        ),
       );
       geoReq.headers.set('User-Agent', 'GlowApp/1.0');
       final geoRes = await geoReq.close();
@@ -175,20 +185,27 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     _cityController.text = city;
     _stateController.text = uf;
 
-    ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(
-          cep: clean,
-          street: street,
-          neighborhood: neigh,
-          city: city,
-          state: uf,
-          latitude: lat,
-          longitude: lng,
-        ));
+    ref
+        .read(onboardingWizardProvider.notifier)
+        .updateState(
+          (s) => s.copyWith(
+            cep: clean,
+            street: street,
+            neighborhood: neigh,
+            city: city,
+            state: uf,
+            latitude: lat,
+            longitude: lng,
+          ),
+        );
 
     _mapController.move(LatLng(lat, lng), 15.0);
   }
 
-  Future<String?> _pickImageBase64({int maxWidth = 720, int quality = 75}) async {
+  Future<String?> _pickImageBase64({
+    int maxWidth = 720,
+    int quality = 75,
+  }) async {
     try {
       final picked = await ImagePicker().pickImage(
         source: ImageSource.gallery,
@@ -240,13 +257,40 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     };
 
     try {
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
-      final req = await client.postUrl(Uri.parse('${Env.apiBaseUrl}/api/v1/establishments/onboarding'));
-      req.headers.contentType = ContentType.json;
-      req.write(jsonEncode(payload));
-      final res = await req.close();
-      await res.drain();
-    } catch (_) {}
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10);
+      try {
+        final req = await client.postUrl(
+          Uri.parse('${Env.apiBaseUrl}/api/v1/establishments/onboarding'),
+        );
+        req.headers.contentType = ContentType.json;
+        req.write(jsonEncode(payload));
+        final res = await req.close();
+        final body = await res.transform(utf8.decoder).join();
+
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          String detail = 'HTTP ${res.statusCode}';
+          try {
+            final map = jsonDecode(body);
+            if (map is Map && map['message'] != null) {
+              detail = map['message'].toString();
+            }
+          } catch (_) {}
+          throw Exception(detail);
+        }
+      } finally {
+        client.close(force: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      GlowToast.error(
+        context,
+        'Não foi possível enviar o cadastro: $e. Seus dados foram mantidos, tente novamente.',
+        title: 'Cadastro não enviado',
+      );
+      return;
+    }
 
     final notif = ref.read(notificationServiceProvider);
     await notif.showBookingConfirmation(
@@ -263,9 +307,6 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     final estName = s.establishmentName.trim().isNotEmpty
         ? s.establishmentName.trim()
         : 'seu estabelecimento';
-    final initialPass = s.ownerInitialPassword.trim().isNotEmpty
-        ? s.ownerInitialPassword.trim()
-        : 'Glow@2026';
 
     if (!mounted) return;
     showDialog<void>(
@@ -283,13 +324,21 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 color: Color(0xFFB8EB0E),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_rounded, color: Color(0xFF242424), size: 20),
+              child: const Icon(
+                Icons.check_rounded,
+                color: Color(0xFF242424),
+                size: 20,
+              ),
             ),
             const SizedBox(width: 10),
             const Expanded(
               child: Text(
                 'Solicitação enviada!',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF242424)),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF242424),
+                ),
               ),
             ),
           ],
@@ -300,7 +349,11 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           children: [
             Text(
               'Recebemos o cadastro de $estName. Ele está em análise e será liberado após a aprovação.',
-              style: const TextStyle(fontSize: 13.5, color: Color(0xFF52525B), height: 1.4),
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: Color(0xFF52525B),
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 14),
             Container(
@@ -316,22 +369,29 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 children: [
                   const Text(
                     'Acesso do proprietário',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFF71717A)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: Color(0xFF71717A),
+                    ),
                   ),
                   const SizedBox(height: 6),
                   SelectableText(
                     s.ownerCorporateEmail,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF242424)),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: Color(0xFF242424),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Senha provisória',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFF71717A)),
-                  ),
-                  const SizedBox(height: 2),
-                  SelectableText(
-                    initialPass,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF242424)),
+                    'Use a senha definida neste cadastro para o primeiro acesso.',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                      color: Color(0xFF71717A),
+                    ),
                   ),
                 ],
               ),
@@ -341,12 +401,20 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         actions: [
           TextButton(
             onPressed: () {
-              Clipboard.setData(ClipboardData(
-                text: 'E-mail: ${s.ownerCorporateEmail}\nSenha: $initialPass',
-              ));
-              GlowToast.success(context, 'Dados de acesso copiados!');
+              Clipboard.setData(
+                ClipboardData(
+                  text: 'E-mail: ${s.ownerCorporateEmail}',
+                ),
+              );
+              GlowToast.success(context, 'E-mail de acesso copiado!');
             },
-            child: const Text('Copiar acesso', style: TextStyle(color: Color(0xFF242424), fontWeight: FontWeight.w600)),
+            child: const Text(
+              'Copiar acesso',
+              style: TextStyle(
+                color: Color(0xFF242424),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -382,11 +450,12 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
           final s = ref.read(onboardingWizardProvider);
-          final previewEmail = CorporateIdentityGenerator.generateCorporateEmail(
-            fullName: nameCtrl.text,
-            birthDate: birthCtrl.text,
-            establishmentName: s.establishmentName,
-          );
+          final previewEmail =
+              CorporateIdentityGenerator.generateCorporateEmail(
+                fullName: nameCtrl.text,
+                birthDate: birthCtrl.text,
+                establishmentName: s.establishmentName,
+              );
 
           return Padding(
             padding: EdgeInsets.only(
@@ -400,7 +469,11 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Adicionar Profissional / Staff', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Adicionar Profissional / Staff',
+                    style: Theme.of(ctx).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 12),
                   GlowTextField(
                     label: 'Nome Completo',
@@ -454,8 +527,21 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Login Corporativo GLOW (Gerado):', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                        Text(previewEmail, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: Colors.blueAccent)),
+                        const Text(
+                          'Login Corporativo GLOW (Gerado):',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          previewEmail,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                            color: Colors.blueAccent,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -474,9 +560,17 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                         'initialPassword': passCtrl.text.trim(),
                         'pixKeyType': 'CPF',
                         'pixKey': pixKeyCtrl.text.trim(),
-                        'commissionPercentage': double.tryParse(commCtrl.text) ?? 50.0,
+                        'commissionPercentage':
+                            double.tryParse(commCtrl.text) ?? 50.0,
                         'payoutCycle': 'WEEKLY',
-                        'workingDays': ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'],
+                        'workingDays': [
+                          'SEG',
+                          'TER',
+                          'QUA',
+                          'QUI',
+                          'SEX',
+                          'SAB',
+                        ],
                         'entryTime': '09:00',
                         'breakTime': '12:00-13:00',
                         'exitTime': '18:00',
@@ -510,7 +604,8 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         builder: (ctx, setModalState) {
           final colors = Theme.of(ctx).colorScheme;
           final s = ref.read(onboardingWizardProvider);
-          final rawPrice = double.tryParse(priceCtrl.text.replaceAll(',', '.')) ?? 0.0;
+          final rawPrice =
+              double.tryParse(priceCtrl.text.replaceAll(',', '.')) ?? 0.0;
           final priceCents = (rawPrice * 100).round();
 
           CheckoutQuote? quote;
@@ -527,299 +622,338 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               quoteError = e.toString().replaceFirst('ValidationFailure: ', '');
             }
           } else {
-            quoteError = 'Informe um valor a partir de R\$ 10,00 para simular o split.';
+            quoteError =
+                'Informe um valor a partir de R\$ 10,00 para simular o split.';
           }
 
           return SafeArea(
             top: true,
             child: Padding(
-            padding: EdgeInsets.only(
-              left: 20,
-              right: 20,
-              top: 20,
-              bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Adicionar Serviço', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 12),
-                  InkWell(
-                    onTap: () async {
-                      final b64 = await _pickImageBase64(maxWidth: 600, quality: 72);
-                      if (b64 != null) {
-                        setModalState(() => serviceImageBase64 = b64);
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      height: 112,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF4F4F5),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: serviceImageBase64.isNotEmpty
-                              ? const Color(0xFFB8EB0E)
-                              : const Color(0xFFE4E4E7),
-                          width: serviceImageBase64.isNotEmpty ? 2 : 1,
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Adicionar Serviço',
+                      style: Theme.of(ctx).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 12),
+                    InkWell(
+                      onTap: () async {
+                        final b64 = await _pickImageBase64(
+                          maxWidth: 600,
+                          quality: 72,
+                        );
+                        if (b64 != null) {
+                          setModalState(() => serviceImageBase64 = b64);
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        height: 112,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF4F4F5),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: serviceImageBase64.isNotEmpty
+                                ? const Color(0xFFB8EB0E)
+                                : const Color(0xFFE4E4E7),
+                            width: serviceImageBase64.isNotEmpty ? 2 : 1,
+                          ),
                         ),
+                        clipBehavior: Clip.antiAlias,
+                        child: serviceImageBase64.isNotEmpty
+                            ? Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image.memory(
+                                    base64Decode(serviceImageBase64),
+                                    fit: BoxFit.cover,
+                                  ),
+                                  Positioned(
+                                    right: 8,
+                                    bottom: 8,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF242424)
+                                            .withValues(alpha: 0.85),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Trocar foto',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.add_photo_alternate_outlined,
+                                    size: 28,
+                                    color: Color(0xFF52525B),
+                                  ),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Adicionar foto do serviço',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF242424),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Mostre ao cliente o resultado do procedimento',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF71717A),
+                                    ),
+                                  ),
+                                ],
+                              ),
                       ),
-                      clipBehavior: Clip.antiAlias,
-                      child: serviceImageBase64.isNotEmpty
-                          ? Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                Image.memory(
-                                  base64Decode(serviceImageBase64),
-                                  fit: BoxFit.cover,
+                    ),
+                    const SizedBox(height: 12),
+                    GlowTextField(
+                      label: 'Nome do Serviço',
+                      hintText: 'Corte Feminino + Escova',
+                      controller: nameCtrl,
+                    ),
+                    const SizedBox(height: 8),
+                    GlowTextField(
+                      label: 'Duração em Minutos',
+                      hintText: '45',
+                      controller: durCtrl,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 8),
+                    GlowTextField(
+                      label: 'Preço Total (R\$)',
+                      hintText: '75.00',
+                      controller: priceCtrl,
+                      keyboardType: TextInputType.number,
+                      onChanged: (_) => setModalState(() {}),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest.withValues(
+                          alpha: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: colors.outline, width: 1.0),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'DEMONSTRATIVO ASAAS + GLOW SPLIT',
+                            style: TextStyle(
+                              fontSize: 10,
+                              letterSpacing: 1.5,
+                              fontWeight: FontWeight.w800,
+                              color: colors.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Preço do Cliente (+ R\$ 0,00 taxa):',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.onSurface,
                                 ),
-                                Positioned(
-                                  right: 8,
-                                  bottom: 8,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF242424).withValues(alpha: 0.85),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: const Text(
-                                      'Trocar foto',
-                                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
-                                    ),
+                              ),
+                              Text(
+                                Formatters.currencyFromCents(
+                                  quote?.finalChargeCents ?? priceCents,
+                                ),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontFamily: 'monospace',
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          if (quote == null)
+                            Text(
+                              quoteError ??
+                                  'Informe um preço válido para ver o split.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.error,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          else ...[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Sinal 20% (Anti-No-Show App):',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                                Text(
+                                  Formatters.currencyFromCents(
+                                    quote.targetBaseCents,
+                                  ),
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    color: colors.onSurface,
                                   ),
                                 ),
                               ],
-                            )
-                          : const Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Icon(Icons.add_photo_alternate_outlined, size: 28, color: Color(0xFF52525B)),
-                                SizedBox(height: 6),
                                 Text(
-                                  'Adicionar foto do serviço',
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF242424)),
+                                  'Restante no Balcão (80%):',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.onSurfaceVariant,
+                                  ),
                                 ),
                                 Text(
-                                  'Mostre ao cliente o resultado do procedimento',
-                                  style: TextStyle(fontSize: 11, color: Color(0xFF71717A)),
+                                  Formatters.currencyFromCents(
+                                    quote.remainingAtSalonCents,
+                                  ),
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    color: colors.onSurface,
+                                  ),
                                 ),
                               ],
                             ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  GlowTextField(
-                    label: 'Nome do Serviço',
-                    hintText: 'Corte Feminino + Escova',
-                    controller: nameCtrl,
-                  ),
-                  const SizedBox(height: 8),
-                  GlowTextField(
-                    label: 'Duração em Minutos',
-                    hintText: '45',
-                    controller: durCtrl,
-                    keyboardType: TextInputType.number,
-                  ),
-                  const SizedBox(height: 8),
-                  GlowTextField(
-                    label: 'Preço Total (R\$)',
-                    hintText: '75.00',
-                    controller: priceCtrl,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setModalState(() {}),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHighest.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: colors.outline, width: 1.0),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'DEMONSTRATIVO ASAAS + GLOW SPLIT',
-                          style: TextStyle(
-                            fontSize: 10,
-                            letterSpacing: 1.5,
-                            fontWeight: FontWeight.w800,
-                            color: colors.primary,
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Taxa Plataforma GLOW:',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                                Text(
+                                  Formatters.currencyFromCents(
+                                    quote.glowNetProfitCents,
+                                  ),
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Taxa Gateway Asaas (absorvida):',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                                Text(
+                                  Formatters.currencyFromCents(
+                                    quote.asaasEstimatedFeeCents,
+                                  ),
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          Divider(color: colors.outline, thickness: 1.0),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Líquido do Estabelecimento (Sinal + Balcão):',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                  color: colors.primary,
+                                ),
+                              ),
+                              Text(
+                                Formatters.currencyFromCents(
+                                  quote?.salonNetPayoutCents ?? priceCents,
+                                ),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontFamily: 'monospace',
+                                  fontSize: 13,
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Preço do Cliente (+ R\$ 0,00 taxa):',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.onSurface,
-                              ),
-                            ),
-                            Text(
-                              Formatters.currencyFromCents(
-                                quote?.finalChargeCents ?? priceCents,
-                              ),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontFamily: 'monospace',
-                                color: colors.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        if (quote == null)
-                          Text(
-                            quoteError ?? 'Informe um preço válido para ver o split.',
-                            style: TextStyle(fontSize: 12, color: colors.error, fontWeight: FontWeight.w600),
-                          )
-                        else ...[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Sinal 20% (Anti-No-Show App):',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            Text(
-                              Formatters.currencyFromCents(
-                                quote.targetBaseCents,
-                              ),
-                              style: TextStyle(
-                                fontFamily: 'monospace',
-                                color: colors.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Restante no Balcão (80%):',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            Text(
-                              Formatters.currencyFromCents(
-                                quote.remainingAtSalonCents,
-                              ),
-                              style: TextStyle(
-                                fontFamily: 'monospace',
-                                color: colors.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Taxa Plataforma GLOW:',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            Text(
-                              Formatters.currencyFromCents(
-                                quote.glowNetProfitCents,
-                              ),
-                              style: TextStyle(
-                                fontFamily: 'monospace',
-                                color: colors.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Taxa Gateway Asaas (absorvida):',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            Text(
-                              Formatters.currencyFromCents(
-                                quote.asaasEstimatedFeeCents,
-                              ),
-                              style: TextStyle(
-                                fontFamily: 'monospace',
-                                color: colors.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
                         ],
-                        const SizedBox(height: 8),
-                        Divider(color: colors.outline, thickness: 1.0),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Líquido do Estabelecimento (Sinal + Balcão):',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 12,
-                                color: colors.primary,
-                              ),
-                            ),
-                            Text(
-                              Formatters.currencyFromCents(
-                                quote?.salonNetPayoutCents ?? priceCents,
-                              ),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontFamily: 'monospace',
-                                fontSize: 13,
-                                color: colors.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  GlowButton(
-                    label: 'Salvar Serviço',
-                    icon: Icons.check,
-                    onPressed: () {
-                      if (nameCtrl.text.trim().isEmpty) return;
-                      ref.read(onboardingWizardProvider.notifier).addService({
-                        'name': nameCtrl.text.trim(),
-                        'description': descCtrl.text.trim(),
-                        'durationMinutes': int.tryParse(durCtrl.text) ?? 45,
-                        'bufferMinutes': int.tryParse(buffCtrl.text) ?? 5,
-                        'supplyFixedCost': double.tryParse(supplyCtrl.text) ?? 0.0,
-                        'fullPrice': rawPrice,
-                        'eligibleEmployeeCpfs': s.employees.map((e) => e['cpf']?.toString() ?? '').toList(),
-                        'imageBase64': serviceImageBase64,
-                      });
-                      Navigator.of(ctx).pop();
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    GlowButton(
+                      label: 'Salvar Serviço',
+                      icon: Icons.check,
+                      onPressed: () {
+                        if (nameCtrl.text.trim().isEmpty) return;
+                        ref.read(onboardingWizardProvider.notifier).addService({
+                          'name': nameCtrl.text.trim(),
+                          'description': descCtrl.text.trim(),
+                          'durationMinutes': int.tryParse(durCtrl.text) ?? 45,
+                          'bufferMinutes': int.tryParse(buffCtrl.text) ?? 5,
+                          'supplyFixedCost':
+                              double.tryParse(supplyCtrl.text) ?? 0.0,
+                          'fullPrice': rawPrice,
+                          'eligibleEmployeeCpfs': s.employees
+                              .map((e) => e['cpf']?.toString() ?? '')
+                              .toList(),
+                          'imageBase64': serviceImageBase64,
+                        });
+                        Navigator.of(ctx).pop();
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
             ),
           );
         },
@@ -830,7 +964,8 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
   void _shareEmployeeAccess(Map<String, dynamic> emp) {
     final email = emp['corporateEmail'] ?? '';
     final pass = emp['initialPassword'] ?? '';
-    final text = 'Olá ${emp['fullName']}! Seu acesso corporativo ao GLOW:\nLogin: $email\nSenha Inicial: $pass\nAcesse pelo app GLOW e redefina sua senha no primeiro acesso.';
+    final text =
+        'Olá ${emp['fullName']}! Seu acesso corporativo ao GLOW:\nLogin: $email\nSenha Inicial: $pass\nAcesse pelo app GLOW e redefina sua senha no primeiro acesso.';
     Clipboard.setData(ClipboardData(text: text));
     GlowToast.success(
       context,
@@ -858,7 +993,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             if (s.currentStep > 1) {
-              ref.read(onboardingWizardProvider.notifier).setStep(s.currentStep - 1);
+              ref
+                  .read(onboardingWizardProvider.notifier)
+                  .setStep(s.currentStep - 1);
             } else {
               context.pop();
             }
@@ -873,13 +1010,21 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               color: const Color(0xFFF7F7F7),
               child: Row(
                 children: [
-                  Expanded(child: _buildStepTab(1, 'Empresa', s.currentStep, colors)),
+                  Expanded(
+                    child: _buildStepTab(1, 'Empresa', s.currentStep, colors),
+                  ),
                   const SizedBox(width: 6),
-                  Expanded(child: _buildStepTab(2, 'Titular', s.currentStep, colors)),
+                  Expanded(
+                    child: _buildStepTab(2, 'Titular', s.currentStep, colors),
+                  ),
                   const SizedBox(width: 6),
-                  Expanded(child: _buildStepTab(3, 'Equipe', s.currentStep, colors)),
+                  Expanded(
+                    child: _buildStepTab(3, 'Equipe', s.currentStep, colors),
+                  ),
                   const SizedBox(width: 6),
-                  Expanded(child: _buildStepTab(4, 'Serviços', s.currentStep, colors)),
+                  Expanded(
+                    child: _buildStepTab(4, 'Serviços', s.currentStep, colors),
+                  ),
                 ],
               ),
             ),
@@ -899,26 +1044,36 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: colors.surface,
-                border: Border(top: BorderSide(color: colors.outline.withValues(alpha: 0.2))),
+                border: Border(
+                  top: BorderSide(color: colors.outline.withValues(alpha: 0.2)),
+                ),
               ),
               child: Row(
                 children: [
                   if (s.currentStep > 1)
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => ref.read(onboardingWizardProvider.notifier).setStep(s.currentStep - 1),
+                        onPressed: () => ref
+                            .read(onboardingWizardProvider.notifier)
+                            .setStep(s.currentStep - 1),
                         child: const Text('Voltar'),
                       ),
                     ),
                   if (s.currentStep > 1) const SizedBox(width: 12),
                   Expanded(
                     child: GlowButton(
-                      label: s.currentStep == 4 ? 'Concluir Cadastro' : 'Avançar',
+                      label: s.currentStep == 4
+                          ? 'Concluir Cadastro'
+                          : 'Avançar',
                       isLoading: _isSubmitting,
-                      icon: s.currentStep == 4 ? Icons.check_circle : Icons.arrow_forward,
+                      icon: s.currentStep == 4
+                          ? Icons.check_circle
+                          : Icons.arrow_forward,
                       onPressed: () {
                         if (s.currentStep < 4) {
-                          ref.read(onboardingWizardProvider.notifier).setStep(s.currentStep + 1);
+                          ref
+                              .read(onboardingWizardProvider.notifier)
+                              .setStep(s.currentStep + 1);
                         } else {
                           _submitOnboarding();
                         }
@@ -955,15 +1110,15 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           color: isActive
               ? const Color(0xFFB8EB0E)
               : isDone
-                  ? const Color(0xFF242424)
-                  : Colors.white,
+              ? const Color(0xFF242424)
+              : Colors.white,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: isActive
                 ? const Color(0xFFB8EB0E)
                 : isDone
-                    ? const Color(0xFF242424)
-                    : const Color(0xFFE4E4E7),
+                ? const Color(0xFF242424)
+                : const Color(0xFFE4E4E7),
           ),
         ),
         alignment: Alignment.center,
@@ -977,8 +1132,8 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             color: isActive
                 ? const Color(0xFF242424)
                 : isDone
-                    ? Colors.white
-                    : const Color(0xFF71717A),
+                ? Colors.white
+                : const Color(0xFF71717A),
           ),
         ),
       ),
@@ -1011,11 +1166,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               const SizedBox(height: 12),
               InkWell(
                 onTap: () async {
-                  final b64 = await _pickImageBase64(maxWidth: 1000, quality: 75);
+                  final b64 = await _pickImageBase64(
+                    maxWidth: 1000,
+                    quality: 75,
+                  );
                   if (b64 != null) {
-                    ref.read(onboardingWizardProvider.notifier).updateState(
-                          (st) => st.copyWith(bannerBase64: b64),
-                        );
+                    ref
+                        .read(onboardingWizardProvider.notifier)
+                        .updateState((st) => st.copyWith(bannerBase64: b64));
                   }
                 },
                 borderRadius: BorderRadius.circular(16),
@@ -1045,14 +1203,22 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                               right: 10,
                               bottom: 10,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF242424).withValues(alpha: 0.85),
+                                  color: const Color(0xFF242424)
+                                      .withValues(alpha: 0.85),
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: const Text(
                                   'Trocar banner',
-                                  style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1061,15 +1227,26 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                       : const Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.panorama_outlined, size: 28, color: Color(0xFF52525B)),
+                            Icon(
+                              Icons.panorama_outlined,
+                              size: 28,
+                              color: Color(0xFF52525B),
+                            ),
                             SizedBox(height: 6),
                             Text(
                               'Adicionar banner de fundo',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF242424)),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF242424),
+                              ),
                             ),
                             Text(
                               'Aparece no topo da página do estabelecimento',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF71717A)),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF71717A),
+                              ),
                             ),
                           ],
                         ),
@@ -1080,11 +1257,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 children: [
                   InkWell(
                     onTap: () async {
-                      final b64 = await _pickImageBase64(maxWidth: 480, quality: 78);
+                      final b64 = await _pickImageBase64(
+                        maxWidth: 480,
+                        quality: 78,
+                      );
                       if (b64 != null) {
-                        ref.read(onboardingWizardProvider.notifier).updateState(
-                              (st) => st.copyWith(logoBase64: b64),
-                            );
+                        ref
+                            .read(onboardingWizardProvider.notifier)
+                            .updateState((st) => st.copyWith(logoBase64: b64));
                       }
                     },
                     borderRadius: BorderRadius.circular(999),
@@ -1096,7 +1276,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                           decoration: BoxDecoration(
                             color: const Color(0xFF242424),
                             shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFFB8EB0E), width: 2.5),
+                            border: Border.all(
+                              color: const Color(0xFFB8EB0E),
+                              width: 2.5,
+                            ),
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: s.logoBase64.isNotEmpty
@@ -1104,7 +1287,11 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                                   base64Decode(s.logoBase64),
                                   fit: BoxFit.cover,
                                 )
-                              : const Icon(Icons.storefront_rounded, color: Color(0xFFB8EB0E), size: 30),
+                              : const Icon(
+                                  Icons.storefront_rounded,
+                                  color: Color(0xFFB8EB0E),
+                                  size: 30,
+                                ),
                         ),
                         Positioned(
                           right: 0,
@@ -1116,7 +1303,11 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                               color: Color(0xFFB8EB0E),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.camera_alt_rounded, size: 13, color: Color(0xFF242424)),
+                            child: const Icon(
+                              Icons.camera_alt_rounded,
+                              size: 13,
+                              color: Color(0xFF242424),
+                            ),
                           ),
                         ),
                       ],
@@ -1129,14 +1320,21 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                       children: [
                         const Text(
                           'Logo do Estabelecimento',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF242424)),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF242424),
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           s.logoBase64.isNotEmpty
                               ? 'Logo carregada • aparece no Explorar e no perfil'
                               : 'Toque na foto para enviar a logo da sua marca',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF71717A)),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF71717A),
+                          ),
                         ),
                       ],
                     ),
@@ -1147,13 +1345,22 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           ),
         ),
         const SizedBox(height: 18),
-        const Text('DADOS DO ESTABELECIMENTO & LOCALIZAÇÃO', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5, fontSize: 12)),
+        const Text(
+          'DADOS DO ESTABELECIMENTO & LOCALIZAÇÃO',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.5,
+            fontSize: 12,
+          ),
+        ),
         const SizedBox(height: 16),
         GlowTextField(
           label: 'Nome do Estabelecimento',
           hintText: 'Ex: Studio Noir Beleza',
           controller: _estNameController,
-          onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(establishmentName: v)),
+          onChanged: (v) => ref
+              .read(onboardingWizardProvider.notifier)
+              .updateState((s) => s.copyWith(establishmentName: v)),
         ),
         const SizedBox(height: 12),
         GlowTextField(
@@ -1162,7 +1369,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           controller: _cpfCnpjController,
           keyboardType: TextInputType.number,
           inputFormatters: [_CpfCnpjInputFormatter()],
-          onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(cpfCnpj: v)),
+          onChanged: (v) => ref
+              .read(onboardingWizardProvider.notifier)
+              .updateState((s) => s.copyWith(cpfCnpj: v)),
         ),
         const SizedBox(height: 12),
         Row(
@@ -1193,7 +1402,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 label: 'Logradouro / Rua',
                 hintText: 'Rua da Aurora',
                 controller: _streetController,
-                onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(street: v)),
+                onChanged: (v) => ref
+                    .read(onboardingWizardProvider.notifier)
+                    .updateState((s) => s.copyWith(street: v)),
               ),
             ),
             const SizedBox(width: 8),
@@ -1203,7 +1414,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 label: 'Nº',
                 hintText: '140',
                 controller: _numberController,
-                onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(number: v)),
+                onChanged: (v) => ref
+                    .read(onboardingWizardProvider.notifier)
+                    .updateState((s) => s.copyWith(number: v)),
               ),
             ),
           ],
@@ -1216,7 +1429,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 label: 'Bairro',
                 hintText: 'Centro',
                 controller: _neighController,
-                onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(neighborhood: v)),
+                onChanged: (v) => ref
+                    .read(onboardingWizardProvider.notifier)
+                    .updateState((s) => s.copyWith(neighborhood: v)),
               ),
             ),
             const SizedBox(width: 8),
@@ -1225,13 +1440,18 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 label: 'Cidade / UF',
                 hintText: 'Palmares, PE',
                 controller: _cityController,
-                onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(city: v)),
+                onChanged: (v) => ref
+                    .read(onboardingWizardProvider.notifier)
+                    .updateState((s) => s.copyWith(city: v)),
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        const Text('PIN DE LOCALIZAÇÃO NO MAPA (ARRASTE OU TOQUE)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+        const Text(
+          'PIN DE LOCALIZAÇÃO NO MAPA (ARRASTE OU TOQUE)',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+        ),
         const SizedBox(height: 8),
         Container(
           height: 220,
@@ -1246,10 +1466,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               initialCenter: LatLng(s.latitude, s.longitude),
               initialZoom: 15.0,
               onTap: (pos, point) {
-                ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(
-                      latitude: point.latitude,
-                      longitude: point.longitude,
-                    ));
+                ref
+                    .read(onboardingWizardProvider.notifier)
+                    .updateState(
+                      (st) => st.copyWith(
+                        latitude: point.latitude,
+                        longitude: point.longitude,
+                      ),
+                    );
               },
             ),
             children: [
@@ -1263,7 +1487,11 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                     point: LatLng(s.latitude, s.longitude),
                     width: 40,
                     height: 40,
-                    child: const Icon(Icons.location_on, size: 40, color: Colors.black),
+                    child: const Icon(
+                      Icons.location_on,
+                      size: 40,
+                      color: Colors.black,
+                    ),
                   ),
                 ],
               ),
@@ -1271,12 +1499,19 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           ),
         ),
         const SizedBox(height: 6),
-        Text('Coordenadas: ${s.latitude.toStringAsFixed(4)}, ${s.longitude.toStringAsFixed(4)}', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        Text(
+          'Coordenadas: ${s.latitude.toStringAsFixed(4)}, ${s.longitude.toStringAsFixed(4)}',
+          style: const TextStyle(fontSize: 11, color: Colors.grey),
+        ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           initialValue: s.noShowSplitRule,
           isExpanded: true,
-          style: const TextStyle(fontSize: 13, color: Color(0xFF242424), fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: 13,
+            color: Color(0xFF242424),
+            fontWeight: FontWeight.w500,
+          ),
           decoration: const InputDecoration(
             labelText: 'Regra de Retenção Anti-No-Show',
             border: OutlineInputBorder(),
@@ -1285,20 +1520,31 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           items: const [
             DropdownMenuItem(
               value: 'PROPORTIONAL_COMMISSION',
-              child: Text('Divisão proporcional à comissão', overflow: TextOverflow.ellipsis),
+              child: Text(
+                'Divisão proporcional à comissão',
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             DropdownMenuItem(
               value: '100_SALON',
-              child: Text('100% retido pelo estabelecimento', overflow: TextOverflow.ellipsis),
+              child: Text(
+                '100% retido pelo estabelecimento',
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             DropdownMenuItem(
               value: '100_EMPLOYEE',
-              child: Text('100% para o profissional', overflow: TextOverflow.ellipsis),
+              child: Text(
+                '100% para o profissional',
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
           onChanged: (v) {
             if (v != null) {
-              ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(noShowSplitRule: v));
+              ref
+                  .read(onboardingWizardProvider.notifier)
+                  .updateState((st) => st.copyWith(noShowSplitRule: v));
             }
           },
         ),
@@ -1311,13 +1557,22 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('PERFIL DO GESTOR & CHAVE PIX MASTER', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5, fontSize: 12)),
+        const Text(
+          'PERFIL DO GESTOR & CHAVE PIX MASTER',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.5,
+            fontSize: 12,
+          ),
+        ),
         const SizedBox(height: 16),
         GlowTextField(
           label: 'Nome Completo do Gestor',
           hintText: 'Helena Valença',
           controller: _ownerNameController,
-          onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerFullName: v)),
+          onChanged: (v) => ref
+              .read(onboardingWizardProvider.notifier)
+              .updateState((st) => st.copyWith(ownerFullName: v)),
         ),
         const SizedBox(height: 12),
         Row(
@@ -1329,7 +1584,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 controller: _ownerCpfController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [_CpfInputFormatter()],
-                onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerCpf: v)),
+                onChanged: (v) => ref
+                    .read(onboardingWizardProvider.notifier)
+                    .updateState((st) => st.copyWith(ownerCpf: v)),
               ),
             ),
             const SizedBox(width: 8),
@@ -1340,7 +1597,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 controller: _ownerBirthController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [_DateInputFormatter()],
-                onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerBirthDate: v)),
+                onChanged: (v) => ref
+                    .read(onboardingWizardProvider.notifier)
+                    .updateState((st) => st.copyWith(ownerBirthDate: v)),
               ),
             ),
           ],
@@ -1351,14 +1610,18 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           hintText: 'contato@estabelecimento.com.br',
           controller: _ownerEmailController,
           keyboardType: TextInputType.emailAddress,
-          onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerPersonalEmail: v)),
+          onChanged: (v) => ref
+              .read(onboardingWizardProvider.notifier)
+              .updateState((st) => st.copyWith(ownerPersonalEmail: v)),
         ),
         const SizedBox(height: 12),
         GlowTextField(
           label: 'Chave Pix Master do Estabelecimento',
           hintText: 'CPF, CNPJ, Telefone ou Aleatória',
           controller: _ownerPixKeyController,
-          onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerPixKey: v)),
+          onChanged: (v) => ref
+              .read(onboardingWizardProvider.notifier)
+              .updateState((st) => st.copyWith(ownerPixKey: v)),
         ),
         const SizedBox(height: 20),
         Container(
@@ -1376,7 +1639,11 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                   Expanded(
                     child: Row(
                       children: [
-                        Icon(Icons.badge_outlined, size: 18, color: colors.primary),
+                        Icon(
+                          Icons.badge_outlined,
+                          size: 18,
+                          color: colors.primary,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -1397,14 +1664,23 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                   const SizedBox(width: 4),
                   IconButton(
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                    icon: Icon(Icons.copy_rounded, size: 16, color: colors.primary),
+                    constraints: const BoxConstraints(
+                      minWidth: 28,
+                      minHeight: 28,
+                    ),
+                    icon: Icon(
+                      Icons.copy_rounded,
+                      size: 16,
+                      color: colors.primary,
+                    ),
                     tooltip: 'Copiar Credencial',
                     onPressed: () {
-                      Clipboard.setData(ClipboardData(
-                        text:
-                            'Login: ${s.ownerCorporateEmail}\nSenha Inicial: Glow@2026',
-                      ));
+                      Clipboard.setData(
+                        ClipboardData(
+                          text:
+                              'Login: ${s.ownerCorporateEmail}\nSenha Inicial: Glow@2026',
+                        ),
+                      );
                       GlowToast.success(
                         context,
                         'Credencial copiada com sucesso!',
@@ -1436,10 +1712,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               const SizedBox(height: 6),
               Text(
                 'No primeiro acesso com esta credencial, a troca de senha será exigida automaticamente.',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: colors.onSurfaceVariant,
-                ),
+                style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
               ),
             ],
           ),
@@ -1483,7 +1756,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(
-              child: Text('Nenhum profissional cadastrado além do gestor.\nToque no botão + para adicionar membros da equipe.', textAlign: TextAlign.center),
+              child: Text(
+                'Nenhum profissional cadastrado além do gestor.\nToque no botão + para adicionar membros da equipe.',
+                textAlign: TextAlign.center,
+              ),
             ),
           )
         else
@@ -1506,7 +1782,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                             emp['fullName'] ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
                         IconButton(
@@ -1527,10 +1806,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                     const SizedBox(height: 4),
                     Text(
                       'Chave Pix: ${emp['pixKey']} · Comissão: ${emp['commissionPercentage']}%',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.onSurface,
-                      ),
+                      style: TextStyle(fontSize: 12, color: colors.onSurface),
                     ),
                     const SizedBox(height: 8),
                     Container(
@@ -1539,8 +1815,9 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest
-                            .withValues(alpha: 0.4),
+                        color: colors.surfaceContainerHighest.withValues(
+                          alpha: 0.4,
+                        ),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: colors.outline.withValues(alpha: 0.3),
@@ -1622,7 +1899,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(
-              child: Text('Nenhum serviço cadastrado ainda.\nToque em + para adicionar os serviços e definir o split.', textAlign: TextAlign.center),
+              child: Text(
+                'Nenhum serviço cadastrado ainda.\nToque em + para adicionar os serviços e definir o split.',
+                textAlign: TextAlign.center,
+              ),
             ),
           )
         else
@@ -1640,7 +1920,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 side: const BorderSide(color: Color(0xFFE4E4E7)),
               ),
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 leading: Container(
                   width: 52,
                   height: 52,
@@ -1651,13 +1934,23 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                   clipBehavior: Clip.antiAlias,
                   child: imgB64.isNotEmpty
                       ? Image.memory(base64Decode(imgB64), fit: BoxFit.cover)
-                      : const Icon(Icons.spa_outlined, color: Color(0xFF71717A)),
+                      : const Icon(
+                          Icons.spa_outlined,
+                          color: Color(0xFF71717A),
+                        ),
                 ),
-                title: Text(srv['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('${srv['durationMinutes']} min · R\$ ${price.toStringAsFixed(2)}'),
+                title: Text(
+                  srv['name'] ?? '',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  '${srv['durationMinutes']} min · R\$ ${price.toStringAsFixed(2)}',
+                ),
                 trailing: IconButton(
                   icon: Icon(Icons.delete_outline, color: colors.error),
-                  onPressed: () => ref.read(onboardingWizardProvider.notifier).removeService(idx),
+                  onPressed: () => ref
+                      .read(onboardingWizardProvider.notifier)
+                      .removeService(idx),
                 ),
               ),
             );
@@ -1675,7 +1968,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
 
 class _CpfInputFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     var d = newValue.text.replaceAll(RegExp(r'\D'), '');
     if (d.length > 11) d = d.substring(0, 11);
     final b = StringBuffer();
@@ -1685,13 +1981,19 @@ class _CpfInputFormatter extends TextInputFormatter {
       b.write(d[i]);
     }
     final s = b.toString();
-    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
+    return TextEditingValue(
+      text: s,
+      selection: TextSelection.collapsed(offset: s.length),
+    );
   }
 }
 
 class _CpfCnpjInputFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     var d = newValue.text.replaceAll(RegExp(r'\D'), '');
     if (d.length > 14) d = d.substring(0, 14);
     final b = StringBuffer();
@@ -1710,23 +2012,35 @@ class _CpfCnpjInputFormatter extends TextInputFormatter {
       }
     }
     final s = b.toString();
-    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
+    return TextEditingValue(
+      text: s,
+      selection: TextSelection.collapsed(offset: s.length),
+    );
   }
 }
 
 class _CepInputFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     var d = newValue.text.replaceAll(RegExp(r'\D'), '');
     if (d.length > 8) d = d.substring(0, 8);
     final s = d.length > 5 ? '${d.substring(0, 5)}-${d.substring(5)}' : d;
-    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
+    return TextEditingValue(
+      text: s,
+      selection: TextSelection.collapsed(offset: s.length),
+    );
   }
 }
 
 class _DateInputFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     var d = newValue.text.replaceAll(RegExp(r'\D'), '');
     if (d.length > 8) d = d.substring(0, 8);
     final b = StringBuffer();
@@ -1735,6 +2049,9 @@ class _DateInputFormatter extends TextInputFormatter {
       b.write(d[i]);
     }
     final s = b.toString();
-    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
+    return TextEditingValue(
+      text: s,
+      selection: TextSelection.collapsed(offset: s.length),
+    );
   }
 }

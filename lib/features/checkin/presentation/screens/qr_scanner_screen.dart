@@ -49,9 +49,29 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
 
   void _confirmCheckin(String code) {
     if (_isProcessing) return;
-    setState(() => _isProcessing = true);
 
-    ref.read(bookingFlowProvider.notifier).completeLastBooking();
+    final checkedIn =
+        ref.read(bookingFlowProvider.notifier).checkInLastBooking();
+    if (!checkedIn) {
+      showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Nenhum agendamento ativo'),
+          content: const Text(
+            'Você precisa ter um agendamento confirmado para validar o check-in.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Fechar'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isProcessing = true);
 
     showDialog<void>(
       context: context,

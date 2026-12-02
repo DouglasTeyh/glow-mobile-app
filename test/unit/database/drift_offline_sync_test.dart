@@ -108,6 +108,7 @@ void main() {
         final count = await db.syncAllPending((entry) async {
           final map = jsonDecode(entry.payload) as Map<String, dynamic>;
           dispatchedIds.add(map['id'] as String);
+          return true;
         });
 
         expect(count, 2);
@@ -143,7 +144,7 @@ void main() {
       expect(payload['finalChargeCents'], 1500);
       expect(payload['salonWalletId'], 'wal_studio_noir_001');
 
-      final syncedCount = await db.syncAllPending();
+      final syncedCount = await db.syncAllPending((_) async => true);
       expect(syncedCount, 1);
       expect(await db.getPendingSyncEntries(), isEmpty);
     });

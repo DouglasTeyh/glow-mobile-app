@@ -329,31 +329,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return d2 == int.parse(digits[10]);
   }
 
-  Future<void> _handleAppleLogin() async {
-    setState(() => _isLoading = true);
-    final profile = await _socialAuthService.signInWithApple();
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-
-    if (profile == null) {
-      GlowToast.error(context, 'Não foi possível autenticar com o Apple ID.', title: 'Apple Sign In');
-      return;
-    }
-
-    ref.read(authActiveUserProfileProvider.notifier).state = profile;
-    ref.read(authActiveUserEmailProvider.notifier).state = profile.email;
-    ref.read(authMustChangePasswordProvider.notifier).state = profile.mustChangePassword;
-    if (profile.cpfCnpj.isEmpty || profile.phone.isEmpty) {
-      await _promptCompleteProfile(profile);
-    }
-    final activeProfile = ref.read(authActiveUserProfileProvider) ?? profile;
-    final firstName =
-        activeProfile.fullName.trim().split(RegExp(r'\s+')).firstOrNull ?? 'você';
-    await GlowNotificationService.showWelcomeNotification(firstName);
-    if (!mounted) return;
-    context.go(AppRoutes.discover);
-  }
-
   Future<void> _handleLogin({String? destination}) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
@@ -420,51 +395,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-
-      if (email == 'admin@glow.com' && pass == 'admin123') {
-        const adminProfile = AuthUserProfile(
-          userId: 'usr_superadmin',
-          fullName: 'SuperAdmin GLOW',
-          email: 'admin@glow.com',
-          cpfCnpj: '00000000000',
-          phone: '',
-          role: 'SUPER_ADMIN',
-        );
-        ref.read(authActiveUserProfileProvider.notifier).state = adminProfile;
-        ref.read(authActiveUserEmailProvider.notifier).state = email;
-        context.go(AppRoutes.adminApprovals);
-        return;
-      }
-
-      if (email.endsWith('@glow.com')) {
-        ref.read(authActiveUserEmailProvider.notifier).state = email;
-        if (email.startsWith('novo') || email.startsWith('sivirino')) {
-          ref.read(authMustChangePasswordProvider.notifier).state = true;
-          context.go(AppRoutes.forcePasswordChange);
-          return;
-        }
-        if (email.startsWith('admin')) {
-          context.go(AppRoutes.adminApprovals);
-          return;
-        }
-        if (email.contains('owner') || email.contains('gestor') || email.contains('dono')) {
-          context.go(AppRoutes.ownerDashboard);
-          return;
-        }
-        context.go(AppRoutes.employeeDashboard);
-        return;
-      }
-
-      final custProfile = AuthUserProfile(
-        userId: 'usr_offline',
-        fullName: 'Cliente GLOW',
-        email: email,
-        cpfCnpj: '000.000.000-00',
-        phone: '',
-        role: 'CUSTOMER',
+      GlowToast.error(
+        context,
+        'Não foi possível falar com o servidor. Verifique sua conexão e tente novamente.',
+        title: 'Sem conexão',
       );
-      ref.read(authActiveUserProfileProvider.notifier).state = custProfile;
-      context.go(destination ?? AppRoutes.discover);
     }
   }
 

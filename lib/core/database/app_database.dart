@@ -167,15 +167,23 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Dispatches every pending entry and only marks the ones that were really
+  /// accepted by the API. Entries whose dispatcher returns `false` (or throws)
+  /// stay in the queue so nothing is silently lost.
   Future<int> syncAllPending([
-    Future<void> Function(SyncQueueEntry entry)? remoteDispatcher,
+    Future<bool> Function(SyncQueueEntry entry)? remoteDispatcher,
   ]) async {
     final pending = await getPendingSyncEntries();
     var syncedCount = 0;
     for (final entry in pending) {
-      if (remoteDispatcher != null) {
-        await remoteDispatcher(entry);
+      if (remoteDispatcher == null) break;
+      var accepted = false;
+      try {
+        accepted = await remoteDispatcher(entry);
+      } catch (_) {
+        accepted = false;
       }
+      if (!accepted) continue;
       await markEntrySynced(entry.id);
       syncedCount++;
     }

@@ -37,6 +37,12 @@ class CorporateIdentityGenerator {
           year4Digits = _parseLeadingInt(parts[2], 2000).toString().padLeft(4, '0');
         }
       }
+    } else {
+      final digits = trimmedDate.replaceAll(RegExp(r'\D'), '');
+      if (digits.length == 8) {
+        day2Digits = digits.substring(0, 2);
+        year4Digits = digits.substring(4, 8);
+      }
     }
 
     var establishmentSlug = normalizeSlug(establishmentName);

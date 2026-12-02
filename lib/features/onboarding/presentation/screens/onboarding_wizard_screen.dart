@@ -122,13 +122,18 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       if (res.statusCode == 200) {
         final body = await res.transform(utf8.decoder).join();
         final map = jsonDecode(body) as Map<String, dynamic>;
-        if (map['erro'] != true && map['logradouro'] != null) {
-          street = map['logradouro'] as String? ?? street;
-          neigh = map['bairro'] as String? ?? neigh;
-          city = map['localidade'] as String? ?? city;
-          uf = map['uf'] as String? ?? uf;
+        if (map['erro'] != true && map['localidade'] != null) {
+          final apiStreet = map['logradouro']?.toString() ?? '';
+          final apiNeigh = map['bairro']?.toString() ?? '';
+          final apiCity = map['localidade']?.toString() ?? '';
+          final apiUf = map['uf']?.toString() ?? '';
+          if (apiStreet.isNotEmpty) street = apiStreet;
+          if (apiNeigh.isNotEmpty) neigh = apiNeigh;
+          if (apiCity.isNotEmpty) city = apiCity;
+          if (apiUf.isNotEmpty) uf = apiUf;
         }
       }
+      client.close();
     } catch (_) {
       if (clean == '50000000') {
         street = 'Av. Conde da Boa Vista';
@@ -139,6 +144,31 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         lng = -34.8800;
       }
     }
+
+    // Geocode the ViaCEP city/street via Nominatim so the map moves automatically.
+    try {
+      final query = Uri.encodeComponent('$city, $uf, Brasil');
+      final geoClient = HttpClient()..connectionTimeout = const Duration(seconds: 4);
+      final geoReq = await geoClient.getUrl(
+        Uri.parse('https://nominatim.openstreetmap.org/search?q=$query&format=json&limit=1'),
+      );
+      geoReq.headers.set('User-Agent', 'GlowApp/1.0');
+      final geoRes = await geoReq.close();
+      if (geoRes.statusCode == 200) {
+        final geoBody = await geoRes.transform(utf8.decoder).join();
+        final list = jsonDecode(geoBody) as List<dynamic>;
+        if (list.isNotEmpty) {
+          final first = list.first as Map<String, dynamic>;
+          final parsedLat = double.tryParse(first['lat']?.toString() ?? '');
+          final parsedLng = double.tryParse(first['lon']?.toString() ?? '');
+          if (parsedLat != null && parsedLng != null) {
+            lat = parsedLat;
+            lng = parsedLng;
+          }
+        }
+      }
+      geoClient.close();
+    } catch (_) {}
 
     _streetController.text = street;
     _neighController.text = neigh;
@@ -330,12 +360,15 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                     hintText: '000.000.000-00',
                     controller: cpfCtrl,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [_CpfInputFormatter()],
                   ),
                   const SizedBox(height: 8),
                   GlowTextField(
                     label: 'Data de Nascimento (DD/MM/AAAA)',
                     hintText: '27/04/2006',
                     controller: birthCtrl,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [_DateInputFormatter()],
                     onChanged: (_) => setModalState(() {}),
                   ),
                   const SizedBox(height: 8),
@@ -418,21 +451,34 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
           final colors = Theme.of(ctx).colorScheme;
           final s = ref.read(onboardingWizardProvider);
-          final rawPrice = double.tryParse(priceCtrl.text) ?? 75.0;
+          final rawPrice = double.tryParse(priceCtrl.text.replaceAll(',', '.')) ?? 0.0;
           final priceCents = (rawPrice * 100).round();
 
-          final quote = const CalculateCheckoutQuote()(
-            totalServiceCents: priceCents,
-            scope: PaymentScope.deposit20Percent,
-            method: CheckoutPaymentMethod.pix,
-            mode: FeePayerMode.absorbedBySalon,
-          );
+          CheckoutQuote? quote;
+          String? quoteError;
+          if (priceCents >= 500) {
+            try {
+              quote = const CalculateCheckoutQuote()(
+                totalServiceCents: priceCents,
+                scope: PaymentScope.deposit20Percent,
+                method: CheckoutPaymentMethod.pix,
+                mode: FeePayerMode.absorbedBySalon,
+              );
+            } catch (e) {
+              quoteError = e.toString().replaceFirst('ValidationFailure: ', '');
+            }
+          } else {
+            quoteError = 'Informe um valor a partir de R\$ 10,00 para simular o split.';
+          }
 
-          return Padding(
+          return SafeArea(
+            top: true,
+            child: Padding(
             padding: EdgeInsets.only(
               left: 20,
               right: 20,
@@ -563,7 +609,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                             ),
                             Text(
                               Formatters.currencyFromCents(
-                                quote.finalChargeCents,
+                                quote?.finalChargeCents ?? priceCents,
                               ),
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
@@ -574,6 +620,12 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                           ],
                         ),
                         const SizedBox(height: 4),
+                        if (quote == null)
+                          Text(
+                            quoteError ?? 'Informe um preço válido para ver o split.',
+                            style: TextStyle(fontSize: 12, color: colors.error, fontWeight: FontWeight.w600),
+                          )
+                        else ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -661,6 +713,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                             ),
                           ],
                         ),
+                        ],
                         const SizedBox(height: 8),
                         Divider(color: colors.outline, thickness: 1.0),
                         const SizedBox(height: 4),
@@ -668,7 +721,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Líquido do Salão (Sinal + Balcão):',
+                              'Líquido do Estabelecimento (Sinal + Balcão):',
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 12,
@@ -677,7 +730,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                             ),
                             Text(
                               Formatters.currencyFromCents(
-                                quote.salonNetPayoutCents,
+                                quote?.salonNetPayoutCents ?? priceCents,
                               ),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
@@ -712,6 +765,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                   ),
                 ],
               ),
+            ),
             ),
           );
         },
@@ -1053,6 +1107,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           hintText: '00.000.000/0001-00',
           controller: _cpfCnpjController,
           keyboardType: TextInputType.number,
+          inputFormatters: [_CpfCnpjInputFormatter()],
           onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((s) => s.copyWith(cpfCnpj: v)),
         ),
         const SizedBox(height: 12),
@@ -1064,6 +1119,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 hintText: '55540-000',
                 controller: _cepController,
                 keyboardType: TextInputType.number,
+                inputFormatters: [_CepInputFormatter()],
                 onChanged: _lookupCep,
               ),
             ),
@@ -1165,14 +1221,26 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           initialValue: s.noShowSplitRule,
+          isExpanded: true,
+          style: const TextStyle(fontSize: 13, color: Color(0xFF242424), fontWeight: FontWeight.w500),
           decoration: const InputDecoration(
             labelText: 'Regra de Retenção Anti-No-Show',
             border: OutlineInputBorder(),
+            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           ),
           items: const [
-            DropdownMenuItem(value: '100_SALON', child: Text('100% Retido pelo Salão')),
-            DropdownMenuItem(value: '100_EMPLOYEE', child: Text('100% Repassado ao Profissional')),
-            DropdownMenuItem(value: 'PROPORTIONAL_COMMISSION', child: Text('Divisão Proporcional à Comissão')),
+            DropdownMenuItem(
+              value: 'PROPORTIONAL_COMMISSION',
+              child: Text('Divisão proporcional à comissão', overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: '100_SALON',
+              child: Text('100% retido pelo estabelecimento', overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: '100_EMPLOYEE',
+              child: Text('100% para o profissional', overflow: TextOverflow.ellipsis),
+            ),
           ],
           onChanged: (v) {
             if (v != null) {
@@ -1206,6 +1274,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 hintText: '000.000.000-00',
                 controller: _ownerCpfController,
                 keyboardType: TextInputType.number,
+                inputFormatters: [_CpfInputFormatter()],
                 onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerCpf: v)),
               ),
             ),
@@ -1213,8 +1282,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             Expanded(
               child: GlowTextField(
                 label: 'Nascimento (DD/MM/AAAA)',
-                hintText: '15/08/1990',
+                hintText: '10/01/1990',
                 controller: _ownerBirthController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [_DateInputFormatter()],
                 onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerBirthDate: v)),
               ),
             ),
@@ -1223,14 +1294,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         const SizedBox(height: 12),
         GlowTextField(
           label: 'E-mail Pessoal do Gestor',
-          hintText: 'helena@gmail.com',
+          hintText: 'contato@estabelecimento.com.br',
           controller: _ownerEmailController,
           keyboardType: TextInputType.emailAddress,
           onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerPersonalEmail: v)),
         ),
         const SizedBox(height: 12),
         GlowTextField(
-          label: 'Chave Pix Master do Salão (Recebimentos Asaas)',
+          label: 'Chave Pix Master do Estabelecimento',
           hintText: 'CPF, CNPJ, Telefone ou Aleatória',
           controller: _ownerPixKeyController,
           onChanged: (v) => ref.read(onboardingWizardProvider.notifier).updateState((st) => st.copyWith(ownerPixKey: v)),
@@ -1545,5 +1616,71 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         ),
       ],
     );
+  }
+}
+
+class _CpfInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var d = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (d.length > 11) d = d.substring(0, 11);
+    final b = StringBuffer();
+    for (var i = 0; i < d.length; i++) {
+      if (i == 3 || i == 6) b.write('.');
+      if (i == 9) b.write('-');
+      b.write(d[i]);
+    }
+    final s = b.toString();
+    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
+  }
+}
+
+class _CpfCnpjInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var d = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (d.length > 14) d = d.substring(0, 14);
+    final b = StringBuffer();
+    if (d.length <= 11) {
+      for (var i = 0; i < d.length; i++) {
+        if (i == 3 || i == 6) b.write('.');
+        if (i == 9) b.write('-');
+        b.write(d[i]);
+      }
+    } else {
+      for (var i = 0; i < d.length; i++) {
+        if (i == 2 || i == 5) b.write('.');
+        if (i == 8) b.write('/');
+        if (i == 12) b.write('-');
+        b.write(d[i]);
+      }
+    }
+    final s = b.toString();
+    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
+  }
+}
+
+class _CepInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var d = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (d.length > 8) d = d.substring(0, 8);
+    final s = d.length > 5 ? '${d.substring(0, 5)}-${d.substring(5)}' : d;
+    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
+  }
+}
+
+class _DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var d = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (d.length > 8) d = d.substring(0, 8);
+    final b = StringBuffer();
+    for (var i = 0; i < d.length; i++) {
+      if (i == 2 || i == 4) b.write('/');
+      b.write(d[i]);
+    }
+    final s = b.toString();
+    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
   }
 }

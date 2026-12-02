@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class GlowTextField extends StatefulWidget {
   const GlowTextField({
@@ -15,6 +16,7 @@ class GlowTextField extends StatefulWidget {
     this.maxLines = 1,
     this.readOnly = false,
     this.onTap,
+    this.inputFormatters,
   });
 
   final String label;
@@ -29,6 +31,7 @@ class GlowTextField extends StatefulWidget {
   final int maxLines;
   final bool readOnly;
   final VoidCallback? onTap;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<GlowTextField> createState() => _GlowTextFieldState();
@@ -64,6 +67,7 @@ class _GlowTextFieldState extends State<GlowTextField> {
           validator: widget.validator,
           onChanged: widget.onChanged,
           keyboardType: widget.keyboardType,
+          inputFormatters: widget.inputFormatters,
           obscureText: widget.isPassword && _obscured,
           maxLines: widget.isPassword ? 1 : widget.maxLines,
           readOnly: widget.readOnly,
